@@ -1,9 +1,9 @@
 @spec
 Feature: @raea/shell, the agent's shell
   just-bash (vercel-labs, Apache-2.0, pinned at 3.6.0 and used unmodified as a dependency) runs the bash: parsing,
-  pipes, redirections, functions, loops and its ~80 text tools, in TypeScript on raea's V8 (raea-native's runtime, the
-  same on the Mac and the iPhone). Under it the filesystem is the project folder through raea-native, and raea's own
-  tools are commands that call the engine natively. The shell is the agent's hands in a space; docs/media.feature's
+  pipes, redirections, functions, loops and its ~80 text tools, in TypeScript on raea's V8 (raea-runtime-native's runtime, the
+  same on the Mac and the iPhone). Under it the filesystem is the project folder through raea-runtime-native, and raea's own
+  tools are commands that call the engine natively. The shell is the agent's hands in a space; the media plane's
   "sandbox boundary and the action rows" is the rule it keeps.
 
   Rule: The project folder is the filesystem, and nothing else
@@ -35,12 +35,12 @@ Feature: @raea/shell, the agent's shell
 
   Rule: raea's tools are commands, run natively in process
     Scenario: The engine's command lines
-      Then `raea` is one command (docs/sdk.feature S1e): the project's own verbs (init, part, cut, brand, check, craft,
+      Then `raea` is one command: the project's own verbs (init, part, cut, brand, check, craft,
         the record) are @raea/cli's, and every other verb is the engine's command line, run in this process (no
         subprocess, so the same on the iPhone) in the shell's folder, with its stdout and stderr captured; an absolute or
         climbing path argument is the project's file, and the project's root never shows in what it prints
       And `raea render FILE.tsx` (a file, or -o) and `raea media probe|...` are the engine's, while bare `raea render` and
-        `raea media` are the project's; `raea add` is npm packages, and the registry's parts are `raea part add`
+        `raea media` are the project's; `raea add` is npm packages, and the registry's parts are `raea make component add`
       And there's no `raea-motion` command in the shell, nor a binary of that name any more
     Scenario: The engine's libraries as small command lines
       Then `solid EXPR [volume|bounds|triangles|empty|slice Z]` builds a Manifold solid from the engine's shape expression
@@ -57,12 +57,12 @@ Feature: @raea/shell, the agent's shell
       And an error ends the script with exit 1 and "Error: ..." on stderr
     Scenario: js-exec
       Then `js-exec -c CODE | FILE [ARGS]` runs JavaScript or TypeScript as an ES module in a fresh V8 isolate on its own
-        thread (transpiled in process by raea-modules, deno_ast: no bun, so the same on the iPhone), with console to
+        thread (transpiled in process by raea_runtime_native::modules, deno_ast: no bun, so the same on the iPhone), with console to
         stdout and stderr, process.argv, env, exit and stdin.text, and timers
       And imports resolve only to files in the project; native calls are limited to the web shims' (no filesystem, no
         network: a call outside the list throws "not allowed here"); a run past --timeout MS (30000) ends with exit 124
     Scenario: curl
-      Then curl exists only when the host gives the Shell a network policy, and goes through raea-native's net.fetch:
+      Then curl exists only when the host gives the Shell a network policy, and goes through raea-runtime-native's net.fetch:
         a request is sent only when its URL's origin and path prefix and its method are allowed (GET and HEAD unless
         listed), and every redirect hop is checked again
       And the policy's headers are added at the boundary, a secret named by the host's environment variable

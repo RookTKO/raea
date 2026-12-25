@@ -1,5 +1,5 @@
 // A three.js shader on a mesh (docs/r3f.feature R3F11): a ShaderMaterial's GLSL or a node material's WGSL, drawn by
-// raea's engine with three's built-ins (raea-sys-three-shader). <R3F> makes one from a ShaderMaterial,
+// raea's engine with three's built-ins (raea_sys_shader::three). <R3F> makes one from a ShaderMaterial,
 // RawShaderMaterial or node material in an R3F scene; written by hand, it runs a three.js shader as it is:
 //   <Mesh><Sphere /><ThreeShaderMaterial glsl={{ vertex, fragment }} uniforms={{ uTime: t }} /></Mesh>
 import { node3d } from "./all";
@@ -13,8 +13,10 @@ export interface ThreeShaderMaterialProps {
    * RawShaderMaterial (which declares three's built-ins itself), `vertexColors` as the material's */
   glsl?: { vertex: string; fragment: string; raw?: boolean; vertexColors?: boolean };
   /** a node material's WGSL, as three's TSL builder writes it for raea (sdk/r3f's input/tsl.ts): the contract's
-   * `three_vertex` and `three_fragment`, its uniforms' types, the mesh attributes it reads beyond the standard four */
-  wgsl?: { vertex: string; fragment: string; uniforms?: { name: string; type: string; array?: number }[]; attributes?: string[] };
+   * `three_vertex` and `three_fragment`, its uniforms' types, the mesh attributes it reads beyond the standard four,
+   * whether it is a lit surface (three_surface), and the storage buffers it reads (`tsl_s0`, `tsl_s1`: each a buffer
+   * a <Compute>'s kernels share by key, its size in bytes and first contents) */
+  wgsl?: { vertex: string; fragment: string; uniforms?: { name: string; type: string; array?: number }[]; attributes?: string[]; lit?: boolean; storage?: { name: string; key: string; size: number; f32?: number[]; u32?: number[]; i32?: number[] }[] };
   /** each uniform's value this frame */
   uniforms?: Record<string, ThreeUniform>;
   /** each sampler's picture: a file, a data URL, "render:NAME" (at most four); `colorSpace: "linear"` for one three

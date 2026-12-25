@@ -1,6 +1,6 @@
-//! A song's energy map from the command line (systems/song/src/song/; raea's song(), useSong() and <SongPlot>).
+//! A song's energy map from the command line (engine/systems/vision/src/song/song/; raea's song(), useSong() and <SongPlot>).
 //!
-//!   raea song FILE [-o OUT.song.json] [--srt S.srt | --srt none] [--plot OUT.png] [--size 2400x1350]
+//!   raea song FILE   (its flags: zoo/prompts/cli.md, cli.song.usage)
 //!
 //! The map is raea-perceive's (`raea-perceive song`: Beat This! for beats, downbeats and bars; per-beat loudness,
 //! onsets, brightness, low end and energy; sections; builds, drops, stops, hits, dips and breaks; cuts per bar),
@@ -10,11 +10,11 @@
 //! same engine a composition's render uses, so a human can check the map against the song.
 
 use std::path::{Path, PathBuf};
-use raea_runtime_bundle::flag;
+use raea_core_args::flag;
 
 type R<T> = Result<T, String>;
 
-pub const USAGE: &str = "raea song FILE [-o OUT.song.json] [--srt S.srt|none] [--plot OUT.png] [--size 2400x1350]";
+pub const USAGE: &str = raea_zoo_prompts::cli::song::USAGE.text;
 const WITH_VALUE: [&str; 5] = ["-o", "--srt", "--plot", "--size", "--backend"];
 
 /// The song file and the map's path from the arguments, checked.
@@ -56,7 +56,7 @@ pub fn song(args: &[String]) -> R<String> {
     }
     let bin = raea_io_assets::perceive_bin();
     if !bin.is_file() {
-        return Err("song: the map is made by raea-perceive, which isn't installed beside raea. Update raea (`curl -fsSL https://raea.io/install | sh`: releases ship it in ~/.raea/bin), or from a checkout `cargo build --release -p raea-perceive`, or point RAEA_PERCEIVE at one".into());
+        return Err("song: the map is made by raea-perceive, which isn't installed beside raea. Update raea (`curl -fsSL https://raea.io/install | sh`: releases ship it in ~/.raea/bin), or point RAEA_PERCEIVE at one".into());
     }
     // its beat model (Beat This!, MIT): an install keeps it in share/raea/models; raea-perceive reads it from
     // raea_io_home::models() (~/.local/share/raea-models; %LOCALAPPDATA%\raea\models on Windows)

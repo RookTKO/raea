@@ -1,8 +1,8 @@
 #!/bin/bash
-# A tool raea and the feed run that a clean Mac doesn't have (docs/app.feature AP6), its path printed, installed first
-# if it isn't there: one place, so `raea cut` (engine/cli/src/native.ts), the feed's host (apps/app host/tools.ts) and
+# A tool raea and the feed run that a clean Mac doesn't have, its path printed, installed first
+# if it isn't there: one place, so `raea cut` (apps/cli/src/native.ts), the feed's host (apps/app host/tools.ts) and
 # raea.app ask the same way. Each install is pinned and its download's sha256 checked, under $RAEA_TOOLS_CACHE (else
-# ~/.cache/raea-tools)/NAME, once; RAEA_AUDIO_AUTOSETUP=0 (raea's one switch for local tools installing themselves)
+# ~/.cache/raea-tools)/NAME, once; RAEA_LOCAL_AUTOSETUP=0 (raea's one switch for local tools installing themselves)
 # refuses instead. A working one already on PATH is used as it is.
 #   tools/ensure.sh git            git with git-lfs (GitHub Desktop's portable build, dugite-native: git 2.56.0, lfs 3.8.1)
 #   tools/ensure.sh parakeet-mlx   the take transcriber (parakeet-mlx 0.5.2 in its own venv; its model loads on first use)
@@ -20,7 +20,9 @@ GIT_SHA=1110de343de11cc6f469b782b60f36217b9199b5e06875dd65baa26dd60563c7
 PARAKEET_VER=0.5.2
 
 say() { echo "raea: $*" >&2; }
-refuse() { say "$name isn't installed, and RAEA_AUDIO_AUTOSETUP=0 keeps it from installing itself (into $cache/$name)"; exit 1; }
+# raea's switch, as raea_io_assets::autosetup reads it (its old name, RAEA_AUDIO_AUTOSETUP, for one release: B118)
+auto=${RAEA_LOCAL_AUTOSETUP:-${RAEA_AUDIO_AUTOSETUP:-1}}
+refuse() { say "$name isn't installed, and RAEA_LOCAL_AUTOSETUP=0 keeps it from installing itself (into $cache/$name)"; exit 1; }
 
 # a download, its sha256 checked, at $2
 fetch() {
@@ -30,16 +32,15 @@ fetch() {
   mv "$out.part" "$out"
 }
 
-# one install at a time per tool (two renders asking at once): a lock directory, released on exit
+# one install at a time per tool (two renders asking at once): flock(2) on fd 9, held by this shell until it ends.
+# The kernel drops the lock with the holder however it ends (kill -9 too), so a dead install never blocks the next.
+# A second lock() in one shell releases the first.
 lock() {
   mkdir -p "$cache"
-  local l="$cache/.$1.lock" n=0
-  until mkdir "$l" 2>/dev/null; do
-    n=$((n + 1))
-    [ $n -gt 1200 ] && { say "$l: another install has held it for 10 minutes (remove it if none is running)"; exit 1; }
-    sleep 0.5
-  done
-  trap "rmdir '$l' 2>/dev/null" EXIT
+  exec 9>>"$cache/.$1.flock"
+  perl -MFcntl=:flock -e 'open(my $f, ">&=9") or die "fd 9: $!\n"; $SIG{ALRM} = sub { exit 1 }; alarm 600;
+    flock($f, LOCK_EX) or die "flock: $!\n"' ||
+    { say "$cache/.$1.flock: another install has held it for 10 minutes"; exit 1; }
 }
 
 # git on PATH, if it works without asking for anything: /usr/bin/git is a stub that opens the Command Line Tools
@@ -47,7 +48,7 @@ lock() {
 path_git() {
   local g
   g=$(command -v git 2>/dev/null) || return 1
-  if [ "$g" = /usr/bin/git ]; then xcode-select -p >/dev/null 2>&1 || return 1; fi
+  if [ "$g" = /usr/bin/git ] && [ "$(uname)" = Darwin ]; then xcode-select -p >/dev/null 2>&1 || return 1; fi
   "$g" --version >/dev/null 2>&1 && "$g" lfs version >/dev/null 2>&1 || return 1
   echo "$g"
 }
@@ -57,11 +58,11 @@ ensure_uv() {
   if [ -x "$d/uv" ]; then echo "$d/uv"; return; fi
   local u
   if u=$(command -v uv 2>/dev/null); then echo "$u"; return; fi
-  [ "${RAEA_AUDIO_AUTOSETUP:-1}" = 0 ] && refuse
+  [ "$auto" = 0 ] && refuse
   lock uv
   if [ ! -x "$d/uv" ]; then
     say "installing uv $UV_VER into $d"
-    mkdir -p "$d.part"
+    rm -rf "$d.part" && mkdir -p "$d.part"
     fetch "https://github.com/astral-sh/uv/releases/download/$UV_VER/uv-aarch64-apple-darwin.tar.gz" "$d.part/uv.tgz" $UV_SHA
     tar xzf "$d.part/uv.tgz" -C "$d.part" --strip-components 1
     rm "$d.part/uv.tgz"
@@ -74,7 +75,7 @@ ensure_git() {
   local d=$cache/git
   if [ -x "$d/raea-git" ]; then echo "$d/raea-git"; return; fi
   path_git && return
-  [ "${RAEA_AUDIO_AUTOSETUP:-1}" = 0 ] && refuse
+  [ "$auto" = 0 ] && refuse
   lock git
   if [ ! -x "$d/raea-git" ]; then
     say "installing git (dugite-native $GIT_TAG, with git-lfs, 150 MB) into $d"
@@ -101,7 +102,7 @@ ensure_parakeet() {
   if [ -f "$d/.ready" ]; then echo "$d/parakeet-mlx"; return; fi
   local p
   if p=$(command -v parakeet-mlx 2>/dev/null); then echo "$p"; return; fi
-  [ "${RAEA_AUDIO_AUTOSETUP:-1}" = 0 ] && refuse
+  [ "$auto" = 0 ] && refuse
   local uv
   uv=$(ensure_uv)
   lock parakeet-mlx

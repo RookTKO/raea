@@ -31,7 +31,6 @@ export {
 export {
   Audio,
   Img,
-  MEDIA_ROOT,
   Video,
   staticFile,
   type AudioProps,
@@ -41,6 +40,10 @@ export {
   type VolumeProp,
 } from "@raea/video/media";
 export { word, useWords, findPhrase, type WordOptions } from "@raea/video/words";
+export { Captions, groupWords, captionAt, type CaptionsProps } from "@raea/video/captions";
+export { takes, Clip, type Take, type TakeSource, type TakeOptions, type ClipProps, type Places } from "@raea/video/take";
+// names a project moving from another React video tool uses (#176)
+export { random, interpolateColors, OffthreadVideo, type OffthreadVideoProps } from "./random-colors";
 export {
   song, songAt, useSong, SongPlot,
   type Song, type SongMap, type SongMoment, type SongEvent, type SongEventKind, type SongSection, type SongBar, type SongHit,
@@ -50,17 +53,34 @@ export {
   Composition,
   getCompositions,
   registerRoot,
+  useControl,
+  getInputProps,
+  type CalculateMetadata,
   type CompositionProps,
   type Edit,
   type RegisteredComposition,
+  type Control,
+  type Controls,
+  type ControlCost,
+  type RegisteredControl,
+  type NumberControl,
+  type SwitchControl,
+  type ChoiceControl,
+  type ColourControl,
+  type TextControl,
 } from "@raea/video/registry";
 
+export { Effect, effectAt, type EffectProps } from "@raea/video/effect";
+export { EFFECTS, effectFilter, effectPartsError, partsFilter, type EffectKind, type EffectPart } from "@raea/video/effects";
 export { Nudge, type NudgeProps } from "@raea/video/nudge";
-export { Region, useRegion, proofBoxes, regionBand, type RegionName, type RegionBox, type RegionProps, type ProofInput, type ProofPart } from "@raea/video/region";
+export { speedLength, speedPoints, type SpeedPoint } from "@raea/video/speed";
+export { Transition, type TransitionProps, type TransitionEdge, type TransitionKind } from "@raea/video/transition";
+export { Region, useRegion, proofBoxes, type RegionName, type RegionBox, type RegionProps, type ProofInput, type ProofPart } from "@raea/video/region";
 export { InputRegion } from "@raea/video/input-region";
-export { lyria, sao, fish, isGeneratedAsset, type AssetKind, type GeneratedAsset } from "@raea/asset/assets";
-export { useInput, useGameState, useGameEvents, stepAll, keyEdges, type Playtest } from "@raea/app/games";
-export { actionsIn, applyActions, feedIn, ACTION_KEY, SPACE_KEY, FEED_KEY, type PanelAction, type PanelActions } from "@raea/video/panel";
+export { HugText, EmojiText, type HugTextProps } from "./hug-text";
+export { sao, isGeneratedAsset, type AssetKind, type GeneratedAsset } from "@raea/app/assets";
+export { useInput, useGameState, useGameEvents, stepAll, keyEdges } from "@raea/app/games";
+export { actionsIn, ACTION_KEY, type PanelAction, type PanelActions } from "@raea/video/panel";
 export {
   machine, firstDecider, replayDecider, stateOf, inState, transitionOf,
   type Machine, type MachineConfig, type StateConfig, type TransitionConfig, type Transitions, type Guard, type Action,
@@ -70,9 +90,11 @@ export {
 export { Overlay, overlays } from "@raea/video/overlay";
 export type { FrameInput, InputTimeline, Perception, Rect } from "@raea/app/clock";
 export { Mix, type MixProps } from "@raea/audio/mix";
+// a frame held until the composition continues it (docs/layout-reads.feature LR9)
+export { delayRender, continueRender, cancelRender, HOLD_TIMEOUT_MS } from "./hold";
 export {
-  Animate, Stagger, propsFingerprint, track, move, delay, reverse, curve, curveFn, timeline, sequence, sequenceGap, parallel, stagger, gridDelay, sampleAnimation,
-  rise, pop, slam, slide, wipe, fill, tick, strike, pushIn, fade, moves, toMove,
+  Animate, Stagger, propsFingerprint, track, move, reverse, curve, curveFn, timeline, sequence, parallel, stagger, gridDelay, sampleAnimation,
+  rise, pop, slam, slide, wipe, fill, tick, strike, pushIn, fade, moves,
   type AnimateProps, type AnimateOwnProps, type StaggerProps, type TrackSpec, type Move, type MoveLike, type MoveName, type Keys, type Curve, type CurveName,
   type Plan, type Step, type Group, type GridFrom, type Animation, type AnimTrack, type AnimKey,
 } from "@raea/math/animate";

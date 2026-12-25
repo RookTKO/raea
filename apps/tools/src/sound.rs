@@ -1,12 +1,10 @@
 //! raea's sound tools from the command line: the two local models (SAO for foley, TokenSynth for an instrument's notes)
 //! and the open sample libraries a Tone.js Sampler can play.
 //!
-//!   raea sao "PROMPT" [--seconds 2] [--seed 1] [--dir EDIT_DIR] [-o OUT.wav]
-//!   raea tokensynth "TIMBRE" [--notes C2,C3,C4] [--seconds 2] [--velocity 100] [--seed 1234] [--precision fp16]
-//!                          [--dir EDIT_DIR] [-o OUT_DIR]
+//!   raea make sao "PROMPT" | raea make tokensynth "TIMBRE"   (their flags: zoo/prompts/cli.md)
 //!   raea setup-audio [--check] [sao|tokensynth]
-//!   raea sounds [WORDS...]
-//!   raea sounds get PACK/INSTRUMENT [--notes C2,C4 | --all] [--dir EDIT_DIR] [-o OUT_DIR]
+//!   raea make sounds [WORDS...]
+//!   raea make sounds get   (its flags: zoo/prompts/cli.md's make.sounds_get)
 //!
 //! sao and tokensynth make through the same asset store a composition's render does (raea_io_assets::Store beside
 //! EDIT_DIR/edit.tsx, default the working folder), with the same parameters, so a sound made here is the one
@@ -17,7 +15,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use raea_runtime_bundle::flag;
+use raea_core_args::flag;
 
 mod library;
 pub use library::*;
@@ -114,21 +112,18 @@ fn parse_notes(list: &str) -> R<Vec<(String, i64)>> {
 
 // ---- sao and tokensynth ---------------------------------------------------------------------------------------------
 
-/// Copy a made asset to where the CLI was asked to put it, with Content Credentials saying a model made it (the store's
-/// copy stays as the model left it).
+/// Copy a made asset to where the CLI was asked to put it (the store's copy stays as the model left it).
 fn deliver(from: &Path, to: &Path) -> R<()> {
     if let Some(d) = to.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
     }
     std::fs::copy(from, to).map_err(|e| format!("{}: {e}", to.display()))?;
-    // signed as generated, when this program signs (raea_io_media::sign)
-    raea_io_media::sign::sign_file(to, raea_io_media::sign::Made::Generated);
     Ok(())
 }
 
-pub const SAO_USAGE: &str = "raea sao \"PROMPT\" [--seconds 2] [--seed 1] [--dir EDIT_DIR] [-o OUT.wav]";
+pub const SAO_USAGE: &str = raea_zoo_prompts::cli::make::sao::USAGE.text;
 
-/// `raea sao "PROMPT" [--seconds 2] [--seed 1] [--dir D] [-o OUT.wav]`: one foley sound, made once.
+/// `raea make sao "PROMPT"`: one foley sound, made once.
 pub fn sao(args: &[String]) -> R<String> {
     const USAGE: &str = SAO_USAGE;
     let prompt = positional(&args[1..], &["--seconds", "--seed", "--dir", "-o"]).join(" ");
@@ -159,16 +154,16 @@ pub fn sao(args: &[String]) -> R<String> {
     Ok(format!("APPLIED  sao {prompt:?}, {} s, seed {seed} -> {at} ({how}; asset {}){reuse}", js_num(seconds), &a.hash[..12]))
 }
 
-pub const TOKENSYNTH_USAGE: &str = "raea tokensynth \"TIMBRE\" [--notes C2,C3,C4] [--seconds 2] [--velocity 100] [--seed 1234] [--precision fp16] [--dir EDIT_DIR] [-o OUT_DIR]";
+pub const TOKENSYNTH_USAGE: &str = raea_zoo_prompts::cli::make::tokensynth::USAGE.text;
 
-/// `raea tokensynth "TIMBRE" [--notes C2,C3,C4] ... [-o OUT_DIR]`: an instrument's root notes, one WAV each.
+/// `raea make tokensynth "TIMBRE" [--notes C2,C3,C4] ... [-o OUT_DIR]`: an instrument's root notes, one WAV each.
 pub fn tokensynth(args: &[String]) -> R<String> {
     const USAGE: &str = TOKENSYNTH_USAGE;
     let timbre = positional(&args[1..], &["--notes", "--seconds", "--velocity", "--seed", "--precision", "--dir", "-o"]).join(" ");
     if timbre.trim().is_empty() {
         return Err(USAGE.into());
     }
-    // Tone.tokensynth()'s defaults (sdk/asset/src/assets.ts tokensynthNote), so the params and the cache key are the same
+    // Tone.tokensynth()'s defaults (sdk/app/src/assets.ts tokensynthNote), so the params and the cache key are the same
     let notes = parse_notes(&flag(args, "--notes").unwrap_or_else(|| "C2,C3,C4".into()))?;
     if notes.is_empty() {
         return Err(USAGE.into());
@@ -186,11 +181,17 @@ pub fn tokensynth(args: &[String]) -> R<String> {
     if !raea_io_assets::TOKENSYNTH_PRECISIONS.contains(&precision.as_str()) {
         return Err(format!("--precision is one of {}", raea_io_assets::TOKENSYNTH_PRECISIONS.join(", ")));
     }
+    // RAEA_TOKENSYNTH_DEVICE=cuda: an NVIDIA GPU (raea's cloud farm sets it); it's in the params, so a GPU's note is
+    // its own sample in the store, never taken for the CPU's
+    let device = std::env::var("RAEA_TOKENSYNTH_DEVICE").unwrap_or_else(|_| "cpu".into());
+    if device != "cpu" && device != "cuda" {
+        return Err(format!("RAEA_TOKENSYNTH_DEVICE is cpu or cuda, got {device}"));
+    }
     let s = store(args);
     let out = flag(args, "-o").map(PathBuf::from);
     let mut lines = Vec::new();
     for (name, midi) in &notes {
-        let params = json!({"seconds": seconds, "midi": midi, "velocity": velocity, "seed": seed, "device": "cpu", "precision": precision});
+        let params = json!({"seconds": seconds, "midi": midi, "velocity": velocity, "seed": seed, "device": device, "precision": precision});
         let cached = s.made("tokensynth", &timbre, seed, &params)?.is_some_and(|a| s.path(&a).exists());
         let t0 = std::time::Instant::now();
         let a = s.make("tokensynth", &timbre, seed, &params)?;
@@ -247,23 +248,16 @@ pub fn setup_audio(args: &[String]) -> R<String> {
         }
         let now = raea_io_assets::installed(m, &dir);
         missing += !now as usize;
-        let what = if m == "sao" { "foley (Stable Audio Open Small, Core ML)" } else { "music: an instrument's notes (TokenSynth)" };
+        let what = if m == "sao" { "foley (Stable Audio Open Small: Core ML on a Mac, else ONNX)" } else { "music: an instrument's notes (TokenSynth)" };
         let state = match (was, now) {
             (true, _) => "installed".to_string(),
             (false, true) => "installed now".to_string(),
-            (false, false) => format!("not installed: {} installs it", raea_io_assets::setup_script(m).display()),
+            (false, false) => format!("not installed: `raea setup-audio` or {} installs it", raea_io_assets::setup_how(m)),
         };
-        lines.push(format!("  {m:<10} {state}; {what}\n             {} ({})", dir.display(), if now { disk(&dir) } else { "-".into() }));
+        lines.push(format!("  {m:<10} {state}; {what}\n             {} ({})", dir.display(), if now { raea_io_home::disk_use(&dir, false) } else { "-".into() }));
     }
     let head = if check { if missing > 0 { "CHECKED  local audio models (some missing)" } else { "CHECKED  local audio models" } } else { "APPLIED  local audio models ready" };
     Ok(format!("{head}\n{}", lines.join("\n")))
-}
-
-/// What a folder takes on disk, as du says it (clones of another install count in full here, as du counts them).
-fn disk(dir: &Path) -> String {
-    std::process::Command::new("du").arg("-sh").arg(dir).output().ok()
-        .and_then(|o| String::from_utf8_lossy(&o.stdout).split_whitespace().next().map(str::to_string))
-        .unwrap_or_else(|| "?".into())
 }
 
 // ---- the open sample libraries --------------------------------------------------------------------------------------

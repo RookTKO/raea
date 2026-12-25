@@ -1,4 +1,4 @@
-// The character's skin and hair materials in Bevy's names (docs/control.feature FC1e, sdk/character drawing.tsx): the
+// The character's skin and hair materials in Bevy's names (integrations/character/sdk drawing.tsx): the
 // ExtendedMaterial of a StandardMaterial and a ShaderExtension that re-covers a Model's material by name gives the
 // engine the nodes the old MeshStandardMaterial and MeshPhysicalMaterial with `shader` did.
 import { expect, test } from "bun:test";
@@ -10,7 +10,7 @@ import { HAIR_WESL } from "@raea/character/character/hair";
 import { SKIN_WESL } from "@raea/character/character/skin";
 const html = (el: any) => renderFrame(el, { frame: 0, width: 320, height: 240, fps: 30, durationInFrames: 30 });
 const U = { a: 1, b: [1, 2] };
-// the nodes as the engine reads them: kind (runtime/scene reads MeshStandardMaterial and MeshPhysicalMaterial alike) and props
+// the nodes as the engine reads them: kind (engine/runtime/scene reads MeshStandardMaterial and MeshPhysicalMaterial alike) and props
 const nodes = (h: string) => [...h.matchAll(/data-3d="([^"]*)" data-props="([^"]*)"/g)].map((m) => [m[1] === "MeshPhysicalMaterial" ? "MeshStandardMaterial" : m[1], JSON.parse(m[2].replace(/&quot;/g, '"'))]);
 test("hair", () => {
   for (const extra of [{}, { color: "#aa7744" }, { alphaMode: "coverage" as const }]) {

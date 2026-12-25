@@ -1,67 +1,43 @@
 #!/bin/bash
-# The raea skill's generated references (docs/skills.feature SK1-SK2): the hand-written core, skills/skills/raea/SKILL.md
-# (the raea-skills submodule, where the raea skill lives),
+# The raea skill's generated references: the hand-written core, skills/raea/SKILL.md,
 # links these instead of repeating them, so a verb, a flag, a feed tool or an export changes its reference in the
 # same commit.
 #
-#   tools/skills.sh gen     write skills/skills/raea/reference/{cli,feed,files,sdk,app,platforms}.md, and copy the craft guides
-#                           (sdk/guides/craft, what `raea guide` prints) into the skill (copies() below: bevy/ as 3d/,
-#                           motion.md and motion/, and the router, floor, rubric, modes/ and verbs/ under craft/), so a
-#                           clone of raea-skills reads whole without raea; commit them in raea-skills, then the pointer here
-#   tools/skills.sh check   the drift gate (SK3, in L0): fails on a stale reference, a retired word, a flag a verb
-#                           doesn't take, a RAEA_* variable nothing reads, or a relative link that goes nowhere, each
-#                           with its file, line and fix. engine/cli/conformance/surface.test.ts checks the verbs and
+#   tools/skills.sh gen     write skills/raea/reference/{cli,feed,files,sdk,app,platforms}.md. The craft guides need no
+#                           copy: skills/raea is their one home, and `raea guide` reads them there (apps/cli/src/guide.rs)
+#   tools/skills.sh check   the drift gate (in L0): fails on a stale reference, a flag a verb
+#                           doesn't take, a RAEA_* variable nothing reads, a relative link that goes nowhere, or a code
+#                           file under skills/ (no_code below), each with its file, line and fix. apps/cli/conformance/surface.test.ts checks the verbs and
 #                           guides named, and tools/context-examples.sh the examples; this doesn't repeat them.
-#                           It also warns (SK4) when a change touches a source a section names in its
+#                           It also warns when a change touches a source a section names in its
 #                           `<!-- sources: PATH ... -->` line and leaves the section alone: the landing message answers
 #                           it ("checked, still true", or the edit). SKILLS_CHANGED lists the changed files (L0 passes
 #                           its own); else the changes since origin/main.
 #                           SKILLS_STRICT=1 (tools/release.sh) is a release's check: RAEA_BIN is the release's own
 #                           build of this tree, so its help is the truth and every difference fails.
+#   tools/skills.sh check-gen  sdk.md and app.md against this tree's source, each section's sources and no code under
+#                           skills/, with no raea built (tools/check)
 #   tools/skills.sh check-cli  cli.md against RAEA_BIN's help alone, with no feed app: tools/release.sh on a public
 #                           checkout, where RAEA_BIN is the release's own build
 #   tools/skills.sh coverage  each verb, SDK entry and feed tool, and how many a guide or the skill teaches (coverage() below);
 #                           check warns on each one untaught
 #   tools/skills.sh stale   every section with sources, by how many commits to them it has missed since it last changed
 #
-# Sources: cli.md from `raea help --json` (engine/cli/src/usage.rs); feed.md from FEED_TOOLS (apps/app
-# src/acp/protocol.ts), with each tool's access tag; files.md from a workspace and project raea makes in a scratch
-# folder, and the ~/.raea paths engine/cli and the feed's host name; sdk.md from the exports of each sdk/raea/src entry.
-# RAEA_BIN picks the raea (default: this checkout's target/debug/raea, else target/release/raea, else PATH), and
-# RAEA_APP the feed app's checkout (default apps/app; an L0 export has no submodules, so L0 names the shared one), read
-# at RAEA_APP_REV: the commit raea's tree records for apps/app (L0 passes its tree's), so what's generated follows the
-# submodule pointer, not whatever that checkout has on disk.
+# Sources: cli.md from `raea help --markdown` (apps/cli/src/usage.rs; the help's lines are zoo/prompts/cli.md's keys); feed.md from FEED_TOOLS (apps/app
+# src/acp/protocol.ts; its words are zoo/prompts/tool.feed.md's), with each tool's access tag; files.md from a workspace
+# and project raea makes in a scratch folder, and the ~/.raea paths apps/cli and the feed's host name; sdk.md from the
+# exports of each sdk/raea/src entry.
+# RAEA_BIN picks the raea (default: this checkout's target/debug/raea, else target/release/raea, else PATH); where the
+# feed app is read from, tools/skills-app.sh.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
-SK=skills/skills
+SK=skills
 OUT=${SKILLS_OUT:-$SK/raea/reference}
-# where gen-into puts the copied guides (copies() names them relative to it): the skill itself, or a scratch folder
-COPY_OUT=${SKILLS_COPY_OUT:-$SK/raea}
-# the guides the skill carries, each as SOURCE<TAB>COPY (COPY relative to the skill): `raea guide NAME` prints the source,
-# and the skill's routers (3d.md, and one per domain in raea-skills) link the copy. Skill-only files beside the copies
-# (3d/plugins.md, 3d/rows.md) aren't listed.
-copies() {
-  local g
-  for g in sdk/guides/craft/bevy/*.md sdk/guides/craft/bevy/NOTICE; do printf '%s\t3d/%s\n' "$g" "${g##*/}"; done
-  printf '%s\tmotion.md\n' sdk/guides/craft/motion.md
-  for g in sdk/guides/craft/motion/*.md; do printf '%s\tmotion/%s\n' "$g" "${g##*/}"; done
-  for g in ROUTER.md floor.md rubric.md NOTICE; do printf '%s\tcraft/%s\n' "sdk/guides/craft/$g" "$g"; done
-  for g in sdk/guides/craft/modes/*.md; do printf '%s\tcraft/modes/%s\n' "$g" "${g##*/}"; done
-  for g in sdk/guides/craft/verbs/*.md; do printf '%s\tcraft/verbs/%s\n' "$g" "${g##*/}"; done
-}
-# the folders whose every file is a copy (a file there with no source is one whose guide was removed or renamed)
-COPY_DIRS="3d motion craft craft/modes craft/verbs"
-SKILL_ONLY="3d/plugins.md 3d/rows.md"
 HEAD_LINE="<!-- generated by tools/skills.sh gen; do not edit -->"
-APP=${RAEA_APP:-apps/app}
-# check-cli reads only raea's help, so it runs where the feed app isn't (a public checkout: release.yml's runners)
-if [ "${1:-}" != check-cli ]; then
-  [ -f "$APP/src/acp/protocol.ts" ] || { echo "skills.sh: no feed app at $APP (RAEA_APP names its checkout)" >&2; exit 2; }
-  APP=$(cd "$APP" && pwd)
-  APP_REV=${RAEA_APP_REV:-$(git rev-parse -q --verify HEAD:apps/app 2>/dev/null || git -C "$APP" rev-parse HEAD)}
-  git -C "$APP" cat-file -e "$APP_REV" 2>/dev/null || { echo "skills.sh: apps/app has no commit $APP_REV (fetch raea-feed)" >&2; exit 2; }
-fi
+# the feed app: APP, APP_REV, app_show and app_grep
+. "$ROOT/tools/skills-app.sh"
+. "$ROOT/tools/skills-sections.sh"
 
 raea_bin() {
   if [ -n "${RAEA_BIN:-}" ]; then echo "$RAEA_BIN"
@@ -71,27 +47,15 @@ raea_bin() {
 }
 
 gen_cli() {
-  "$R" help --json | jq -r --arg head "$HEAD_LINE" '
-    $head, "",
-    "# raea CLI",
-    "",
-    "Every verb `raea help` lists, with its forms, its flags (and how many values follow each) and where it runs:",
-    "HEADLESS needs nothing running; HOST needs the raea app'"'"'s host; PERSON waits on a click. A verb refuses a flag",
-    "or an argument its usage doesn'"'"'t name, so these lists are what it takes.",
-    "",
-    (.verbs[] |
-      "## raea \(.verb)", "",
-      "Access: \(.access). " + (if .own_parser then "Its arguments go to a parser of its own: `raea \(.verb)` alone lists them." else "Arguments besides flags: \(if .args == null then "any number" else .args end)." end), "",
-      "```", (.usage[]), "```", "",
-      (if (.flags | length) > 0 then
-        ("Flags: " + ([.flags[] | "`\(.flag)`" + (if .values > 0 then " (\(.values))" else "" end)] | join(", ")) + "."), ""
-       else empty end))'
+  # raea writes it from its own help (apps/cli/src/usage.rs help_markdown), whose lines are the prompt registry's
+  # (zoo/prompts/cli.md); its unit test holds the committed file to it
+  "$R" help --markdown
 }
 
 gen_platforms() {
   # the app's publishing guidelines (apps/app src/publish/specs.ts at the recorded commit; it imports nothing)
   local p; p=$(mktemp -d "${TMPDIR:-/tmp}/skills-platforms.XXXXXX")
-  git -C "$APP" show "$APP_REV:src/publish/specs.ts" > "$p/specs.ts"
+  app_show src/publish/specs.ts > "$p/specs.ts"
   bun -e '
     const { SPECS } = await import(process.argv[1] + "/specs.ts")
     console.log(JSON.stringify(Object.entries(SPECS).filter(([, s]) => s.aspects.length).map(([name, s]) => ({ name, ...s }))))
@@ -106,7 +70,7 @@ gen_platforms() {
     "src/publish/specs.ts): the Publish view checks a post against them before it goes. Shapes are w:h, the first the",
     "one the network is made for. Length is the shortest and longest it takes, and the length its feed favours. The",
     "safe zone is how much of a vertical frame its own buttons, caption and profile row cover on a phone, from each",
-    "edge: keep text and faces out of it (`raea check --platform` measures it).",
+    "edge: keep text and faces out of it (`raea check` holds a video to the strictest zones for its shape).",
     "",
     "| network | shapes | length | favours | file | caption | hashtags | links in caption | safe zone (top, bottom, left, right) |",
     "|---|---|---|---|---|---|---|---|---|",
@@ -117,19 +81,18 @@ gen_platforms() {
 }
 
 gen_feed() {
-  # protocol.ts at the recorded commit (it imports nothing), evaluated from a scratch copy
-  local p; p=$(mktemp -d "${TMPDIR:-/tmp}/skills-feed.XXXXXX")
-  git -C "$APP" show "$APP_REV:src/acp/protocol.ts" > "$p/protocol.ts"
+  # protocol.ts where it is, with the registry it imports; an app of its own checkout (it imported nothing) from a copy
+  local p=; [ -z "$APP_REV" ] || { p=$(mktemp -d "${TMPDIR:-/tmp}/skills-feed.XXXXXX"); app_show src/acp/protocol.ts > "$p/protocol.ts"; }
   bun -e '
     const { FEED_TOOLS } = await import(process.argv[1] + "/protocol.ts")
     console.log(JSON.stringify(Object.entries(FEED_TOOLS).map(([name, t]) => ({ name, ...t }))))
-  ' "$p" | jq -r --arg head "$HEAD_LINE" '
+  ' "${p:-$APP/src/acp}" | jq -r --arg head "$HEAD_LINE" '
     $head, "",
     "# The feed'"'"'s tools",
     "",
     "The tools the raea app offers every agent it launches, as the MCP server `feed` (apps/app host/acp/feed-mcp.ts).",
     "PAGE: the feed'"'"'s page answers it, so the app must be open (or a windowless page); PERSON: a click finishes it.",
-    "With no page, use the CLI instead: `raea controller` for the controllers, `raea context .` for the brief.",
+    "With no page, use the CLI instead: `raea context .` for the brief and the taste, `raea check` for the rules.",
     "",
     (.[] |
       "## \(.name)", "",
@@ -141,25 +104,23 @@ gen_feed() {
            "| `\(.key)` | \(if ($req | index($k)) then "required" else "optional" end) | \((.value.description // .value.type // "") | gsub("\\|"; "\\\\|")) |"),
          "")
        else ("No input.", "") end))'
-  rm -rf "$p"
+  [ -z "$p" ] || rm -rf "${p:?}"
 }
 
 gen_app() {
-  # the raea app's window serves MCP (engine/page/host src/mcp.rs): its tools, read from the source as they're declared
+  # a page host serves MCP (apps/page-host src/mcp.rs): its tools, as zoo/prompts/tool.page_host.md says them
   printf '%s\n\n' "$HEAD_LINE"
   cat <<'MD'
-# The app's window over MCP
+# A page host over MCP
 
-The raea app's window (raea-page-host, `raea-window` inside raea.app) can serve an MCP server on
-`http://127.0.0.1:PORT/mcp`: Streamable HTTP, JSON answers. It is how an agent drives the app as a person would and sees
-what they see: real input events, the interface's elements with their `data-testid`s, the window as a PNG, and any Bevy
-Remote Protocol method. Access: HOST. The packaged app serves it only when started with RAEA_PAGE_MCP_PORT set
-(tools/raea-app/launch.sh; RAEA_APP_HEADLESS=1 runs it with no window, as its own checks do); a page host started by
-hand serves 7477 unless RAEA_PAGE_MCP_PORT says otherwise (0: none). The conformance suite (sdk/ui/conformance) drives
-the app through `input` and `ui`.
+raea-page-host, the headless page host that `raea app check` and the raea app's live stage run, can serve an MCP
+server on `http://127.0.0.1:PORT/mcp`: Streamable HTTP, JSON answers. It is how an agent drives a page as a person
+would and sees what they see: real input events, the interface's elements with their `data-testid`s, the window as a
+PNG, and any Bevy Remote Protocol method. Access: HOST. A page host serves 7477 unless RAEA_PAGE_MCP_PORT says
+otherwise (0: none).
 
 MD
-  perl -0ne 'while (/\{"name": "([a-z_]+)", "description": (?:"((?:[^"\\]|\\.)*)"|format!\("((?:[^"\\]|\\.)*)")/g) { my ($n, $d) = ($1, $2 // $3); $d =~ s/\\"/"/g; $d =~ s/\{\}/page/g; print "## $n\n\n$d\n\n" }' "$ROOT/engine/page/host/src/mcp.rs"
+  python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); from zoo_prompts import PROMPTS; [print("## " + k.split(".")[-1] + "\n\n" + p["text"].replace("{{prefix}}", "page") + "\n") for k, p in PROMPTS.items() if k.startswith("tool.page_host.") and k != "tool.page_host.instructions"]' "$ROOT/zoo/python"
 }
 
 gen_files() {
@@ -180,7 +141,8 @@ gen_files() {
     echo "## A workspace and its project"
     echo
     echo "What \`raea workspace init Example\` and then \`raea project new Launch\` make, under raea.root (\`git config"
-    echo "--global raea.root\`, else ~/Studio). The workspace is one git repo; media/ and out/ go to LFS."
+    echo "--global raea.root\`; unset, ~/Studio where workspaces already are, else ~/Documents/raea, or ~/raea when iCloud"
+    echo "keeps Documents). The workspace is one git repo; media/ and out/ go to LFS."
     echo
     echo '```'
     (cd "$tmp/Studio" && find example -path '*/.git' -prune -o -print | grep -v '/\.git$' | LC_ALL=C sort | sed 's|[^/]*/|  |g')
@@ -193,25 +155,26 @@ gen_files() {
     echo
     echo "| path | moved by | named in |"
     echo "|---|---|---|"
-    { git grep -nE '\.raea(/|", ")[A-Za-z]' -- engine io runtime ':!*.test.*' ':!*/tests/*' ':!*.md'
-      git -C "$APP" grep -nE '\.raea(/|", ")[A-Za-z]' "$APP_REV" -- host ':!*.test.*' | sed "s|^$APP_REV:|apps/app/|"
+    { git grep -nE '\.raea(/|", ")[A-Za-z]' -- engine apps ':!apps/app' ':!*.test.*' ':!*/tests/*' ':!*.md'
+      app_grep -nE '\.raea(/|", ")[A-Za-z]' -- host ':!*.test.*' | sed "s|^|apps/app/|"
     } 2>/dev/null | perl -ne '
         my ($f, $text) = /^([^:]+):\d+:(.*)$/ or next;
         while ($text =~ m{(?<![\w.-]/)(?<![\w-])\.raea(?:/|", ")([A-Za-z][A-Za-z0-9_.-]*(?:/[A-Za-z][A-Za-z0-9_.-]*)?)}g) {
           my $p = $1; $p =~ s/\.$//; next if $p =~ /^(workspace|project)\b/;
-          my $env = $text =~ /(?:process\.env\.(RAEA_\w+)\s*\?\?|env::var(?:_os)?\("(RAEA_\w+)"\))/ ? ($1 // $2) : "";
+          # the variable that moves it: process.env.X ??, env::var("X"), or raea_io_home::env_path("X", ".raea/...")
+          my $env = $text =~ /(?:process\.env\.(RAEA_\w+)\s*\?\?|env::var(?:_os)?\("(RAEA_\w+)"\)|env_path\("(RAEA_\w+)",)/ ? ($1 // $2 // $3) : "";
           $env{$p} ||= $env; $files{$p}{$f} = 1;
         }
         END { for my $p (sort keys %files) { printf "| `~/.raea/%s` | %s | %s |\n", $p, $env{$p} ? "`$env{$p}`" : "", join(", ", sort keys %{$files{$p}}) } }'
     echo
     echo "## The spec files"
     echo
-    echo "Each spec's fields, as raea/brief's types (sdk/raea/src/brief.gen.ts, generated from the schemas in core/brief that"
-    echo "\`raea spec\` checks against): brief.ts is a Brief, NAME.script.ts a Script, taste.ts a Taste, plan.ts a Plan and"
-    echo "controllers/ID.ts a Controller. A field marked ? may be left out."
+    echo "Each spec's fields, as raea/brief's types (sdk/raea/src/brief.gen.ts, generated from the schemas in engine/core/facts/src/brief that"
+    echo "\`raea spec\` checks against): brief.ts is a Brief, NAME.script.ts a Script, taste.ts a Taste and NAME.parts.ts an object's Parts."
+    echo "A field marked ? may be left out."
     echo
     echo '```ts'
-    grep -v '^// Generated' "$ROOT/sdk/raea/src/brief.gen.ts" | sed '/^$/d'
+    cat "$ROOT/sdk/raea/src/brief.gen.ts" "$ROOT/sdk/raea/src/brief-goal.gen.ts" | grep -vE '^(// Generated|import type|export type \* from)' | sed '/^$/d'
     echo '```'
   }
   rm -rf "$tmp"
@@ -219,11 +182,28 @@ gen_files() {
 
 gen_sdk() {
   bun -e '
-    const root = process.argv[1], dir = root + "/sdk/raea/src"
-    const t = new Bun.Transpiler({ loader: "tsx" })
-    const skip = /(\.gen\.ts|^test\.tsx|^native-calls\.ts|^prelude\.ts|^pure\.ts)$/
+    const root = process.argv[1], dir = root + "/sdk/raea/src", fs = require("fs"), path = require("path")
+    const tx = { ts: new Bun.Transpiler({ loader: "ts" }), tsx: new Bun.Transpiler({ loader: "tsx" }) }
+    // an entry that is `export * from "@raea/<package>"` (raea/editor, most of raea/audio) gives the names of the
+    // module it points at, found through the SDK'"'"'s own path map (sdk/tsconfig.base.json), and of what that re-exports
+    const paths = require(root + "/sdk/tsconfig.base.json").compilerOptions.paths
+    const find = (spec, from) => {
+      const at = spec.startsWith(".") ? [path.resolve(path.dirname(from), spec)] : Object.entries(paths).flatMap(([k, v]) =>
+        k === spec ? v.map((p) => path.resolve(root, "sdk", p)) : k.endsWith("/*") && spec.startsWith(k.slice(0, -1)) ? v.map((p) => path.resolve(root, "sdk", p.replace("*", spec.slice(k.length - 1)))) : [])
+      for (const c of at) for (const e of ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]) if (fs.existsSync(c + e) && fs.statSync(c + e).isFile()) return c + e
+      console.error(`FAIL skills: ${path.relative(root, from)}:1: export * from "${spec}" leads to no file; fix: name it in sdk/tsconfig.base.json paths`)
+      process.exit(1)
+    }
+    const names = (file, seen) => {
+      if (seen.has(file)) return []
+      seen.add(file)
+      const src = fs.readFileSync(file, "utf8")
+      const own = tx[file.endsWith(".tsx") ? "tsx" : "ts"].scan(src).exports.filter((n) => n !== "default")
+      return [...own, ...[...src.matchAll(/^export \* from ["'"'"']([^"'"'"']+)["'"'"']/gm)].flatMap((m) => names(find(m[1], file), seen))]
+    }
+    const skip = /(\.gen\.ts|^test\.tsx|^native-calls\.ts|^prelude\.ts|^pure\.ts|^frame-globals\.ts|^canvas2d\.ts|^page-layout\.ts|^dom-[a-z-]+\.ts)$/
     const files = [...new Bun.Glob("*.{ts,tsx}").scanSync(dir)].filter((f) => !skip.test(f)).sort()
-    const rows = files.map((f) => ({ entry: f.startsWith("index.") ? "raea" : "raea/" + f.replace(/\.tsx?$/, ""), file: "sdk/raea/src/" + f, names: t.scan(require("fs").readFileSync(dir + "/" + f, "utf8")).exports.filter((n) => n !== "default").sort() }))
+    const rows = files.map((f) => ({ entry: f.startsWith("index.") ? "raea" : "raea/" + f.replace(/\.tsx?$/, ""), file: "sdk/raea/src/" + f, names: [...new Set(names(dir + "/" + f, new Set()))].sort() }))
     console.log(JSON.stringify(rows.sort((a, b) => (a.entry === "raea" ? -1 : b.entry === "raea" ? 1 : a.entry.localeCompare(b.entry)))))
   ' "$ROOT" | jq -r --arg head "$HEAD_LINE" '
     $head, "",
@@ -239,7 +219,7 @@ gen_sdk() {
 
 
 # the hand-written text the gate reads: the skills (not their generated references) and the craft guides
-texts() { { git ls-files -co --exclude-standard -- sdk/guides/craft; [ -d "$SK" ] && find "$SK/raea" -type f; } | grep -E '\.md$' | grep -v '/reference/'; }
+texts() { git ls-files -co --exclude-standard -- "$SK/raea" | grep -E '\.md$' | grep -v '/reference/'; }
 
 # the raea is older than the help's sources as committed: its help would be stale (L0's cli surface step rebuilds it)
 help_stale() {
@@ -247,19 +227,24 @@ help_stale() {
   local built newest
   built=$(stat -f %m "$R" 2>/dev/null || stat -c %Y "$R")
   # the history is the binary's own checkout's (an L0 export has none)
-  local co; co=$(cd "$(dirname "$(realpath "$R")")/../.." 2>/dev/null && pwd); [ -f "$co/engine/cli/src/cli.rs" ] || co=$ROOT
-  newest=$(git -C "$co" log -1 --no-merges --format=%at -- engine/cli/src apps/check/src apps/game/src apps/tools/src runtime/react/src/scene.rs runtime/react/src/scene 2>/dev/null)
+  local co; co=$(cd "$(dirname "$(realpath "$R")")/../.." 2>/dev/null && pwd); [ -f "$co/apps/cli/src/cli.rs" ] || co=$ROOT
+  newest=$(git -C "$co" log -1 --no-merges --format=%at -- apps/cli/src engine/runtime/check/src engine/runtime/live/src/game apps/tools/src apps/engines/src engine/runtime/react/src/scene.rs engine/runtime/react/src/scene 2>/dev/null)
   [ -n "$newest" ] && [ "$built" -lt "$newest" ]
 }
 
-# Surface coverage (raea-skills docs/TREE.md): each verb in raea's help, each SDK entry (sdk/raea/src) and each feed tool,
-# with whether a guide or the skill teaches it outside the generated reference (texts(): sdk/guides/craft and the skill's
+# Surface coverage (docs/skills/TREE.md): each verb in raea's help, each SDK entry (sdk/raea/src) and each feed tool,
+# with whether a guide or the skill teaches it outside the generated reference (texts(): skills/raea/craft and the skill's
 # own files, not reference/). A row is KIND<TAB>NAME<TAB>taught|untaught|skip. The reference lists everything; coverage
 # asks whether anything says when and how to use it. COVERAGE_SKIP names what an agent never runs, each with why.
 COVERAGE_SKIP="verb:hook (raea skills install sets it up; an agent never runs it)
 verb:traces (raea's own session logs, for whoever debugs raea)
-module:dev_tools (raea's own debugging overlays)
-module:test (raea's test harness, for raea's own tests)"
+verb:voice (raea.app's Ideate runs it and talks to it in lines of JSON; an agent never does)
+verb:make bake (until BK5: today only --compare, raea's own measure of its bake against Cycles; BK5 teaches <LightBake> and raea make bake light in bevy/lights, docs/bake.feature)
+module:test (raea's test harness, for raea's own tests)
+module:page-layout (installed by the entry: a composition reads its layout through the DOM on its refs, docs/layout-reads.feature)
+module:dom-reads (installed by the entry on every ref; what it adds is the web's own API)
+module:dom-tree (installed by the entry on every ref; what it adds is the web's own API)
+module:random-colors (its names, random, interpolateColors and OffthreadVideo, come from raea itself; craft/motion.md teaches them)"
 coverage() {
   local corpus v m t f; corpus=$(mktemp "${TMPDIR:-/tmp}/skills-cov.XXXXXX")
   texts | while read -r f; do cat "$f"; echo; done > "$corpus"
@@ -269,7 +254,9 @@ coverage() {
     else printf '%s\t%s\tuntaught\n' "$1" "$2"; fi
   }
   if [ "${stale_help:-0}" != 1 ]; then
-    for v in $("$R" help --json | jq -r '.verbs[].verb' | sort -u); do row verb "$v" "raea $v([^a-z_-]|\$)"; done
+    # an asset tool is taught as `raea make TOOL`, as gen_cli names it
+    "$R" help --json | jq -r '.verbs[] | .verb as $v | if ((.usage[0] // "") | startswith("raea make \($v)")) then "make \($v)" else $v end' | sort -u |
+      while IFS= read -r v; do row verb "$v" "raea $v([^a-z_-]|\$)"; done
   fi
   for f in sdk/raea/src/*.ts sdk/raea/src/*.tsx; do
     m=${f##*/}; m=${m%.tsx}; m=${m%.ts}
@@ -280,15 +267,40 @@ coverage() {
   rm -f "$corpus"
 }
 
+# a section's sources exist: a file that moved leaves the section naming nothing, and its co-change warning silent
+sources_exist() {
+  local f a b head src x bad=0
+  while IFS=$'\t' read -r f a b head src; do
+    for x in $src; do [ -e "$x" ] || { [ -n "${RAEA_LIVE:-}" ] && [ -e "$RAEA_LIVE/$x" ]; } || { echo "FAIL skills: $f:$a: \"$head\" names source $x, which doesn't exist; fix: name the file that replaced it"; bad=1; }; done
+  done < <(sections)
+  return $bad
+}
+
+# A skill keeps its guide; its code lives in the integration or tool it drives, where the size, layer and type gates
+# read it and a raea verb runs it. What else may sit under skills/, each path with why (a tab between):
+CODE_ALLOW='skills/.claude-plugin/plugin.json	the Claude plugin format reads its manifest at the root of the plugin
+skills/icon.png	the icon the manifest names
+skills/hooks/	the plugin format runs hooks from the folder of the plugin; raea-hook.sh only hands the call to raea hook claude
+skills/swipe-graph/tools/	B061 (docs/system/broken.tsv): node runs them from the folder of the skill until a raea verb does'
+no_code() {
+  # a skill copied whole at a pinned commit (.gitattributes marks it linguist-vendored; its UPSTREAM.md) ships as its author wrote it
+  local allow; allow=$(sed -n 's|^\(skills/[^ ]*\)/\*\* linguist-vendored=true$|\1/|p' .gitattributes; printf '%s\n' "$CODE_ALLOW" | cut -f1)
+  git ls-files -co --exclude-standard -- "$SK" | ALLOW="$allow" awk '
+    BEGIN { n = split(ENVIRON["ALLOW"], a, "\n") }
+    { b = $0; sub(/.*\//, "", b); if (b ~ /\.md$/ || b == "LICENSE" || b == "NOTICE") next
+      for (i = 1; i <= n; i++) if (length(a[i]) && index($0, a[i]) == 1) next
+      print "FAIL skills: " $0 ":1: a skill holds guides, not code; fix: move it to the integration or tool it drives (integrations/NAME, sdk/NAME/examples, tools/NAME) and name the raea verb that runs it in the guide"; bad = 1 }
+    END { exit bad }'
+}
+
 check() {
   local fail=0 tmp; tmp=$(mktemp -d "${TMPDIR:-/tmp}/skills-check.XXXXXX")
-  [ -f "$SK/raea/SKILL.md" ] || { echo "FAIL skills: $SK/raea/SKILL.md:1: missing; fix: git submodule update --init skills (raea-skills, at the commit raea pins)"; rm -rf "$tmp"; return 1; }
   # 1. stale references: what gen writes now, against what's committed beside the skill
   if help_stale; then
-    echo "skills: note $R is older than the help's sources; cli.md and the flags aren't checked (rebuild raea-cli)"
+    echo "skills: note $R is older than the help's sources; cli.md and the flags aren't checked (rebuild raea)"
   fi
   local stale_help=0; help_stale && stale_help=1
-  SKILLS_OUT=$tmp/ref SKILLS_COPY_OUT=$tmp/copies R=$R SKIP_CLI=$stale_help "$0" gen-into >/dev/null || { echo "FAIL skills: tools/skills.sh gen failed"; rm -rf "$tmp"; return 1; }
+  SKILLS_OUT=$tmp/ref R=$R SKIP_CLI=$stale_help "$0" gen >/dev/null || { echo "FAIL skills: tools/skills.sh gen failed"; rm -rf "$tmp"; return 1; }
   for f in cli feed files sdk app platforms; do
     [ "$f" = cli ] && [ $stale_help = 1 ] && continue
     if ! diff -q "$tmp/ref/$f.md" "$SK/raea/reference/$f.md" >/dev/null 2>&1; then
@@ -309,39 +321,17 @@ check() {
       fi
     fi
   done
-  # the guides the skill carries (copies()): each a copy of its source, and no copy left whose guide is gone, so raea-skills
-  # reads whole on its own (and on GitHub) and says what `raea guide` says
-  local g c d
-  while IFS=$'\t' read -r g c; do
-    cmp -s "$g" "$SK/raea/$c" && continue
-    if [ "$(git symbolic-ref -q HEAD 2>/dev/null)" = refs/heads/gitbutler/workspace ]; then
-      echo "skills: warning $SK/raea/$c differs from $g (other lanes' code is applied here; L1's export decides)"
-    else
-      echo "FAIL skills: $SK/raea/$c:1: isn't a copy of $g; fix: tools/skills.sh gen, and commit it in raea-skills, then the pointer"; fail=1
-    fi
-  done < <(copies)
-  for d in $COPY_DIRS; do
-    for c in "$SK/raea/$d"/*; do
-      [ -f "$c" ] || continue
-      c=${c#"$SK/raea/"}
-      case " $SKILL_ONLY " in *" $c "*) continue ;; esac
-      copies | cut -f2 | grep -qxF "$c" || { echo "FAIL skills: $SK/raea/$c:1: copies a guide that's gone; fix: delete it in raea-skills, or name the guide that replaced it"; fail=1; }
-    done
-  done
   # surface coverage: a warning per verb, SDK entry or feed tool nothing teaches yet (tools/skills.sh coverage lists all)
-  coverage | awk -F'\t' -v sk="$SK/raea" '$3 == "untaught" { k = $1 == "verb" ? "raea " $2 : $1 == "module" ? "raea/" $2 : "the feed tool " $2; print "skills: coverage: " k " is in raea, but no guide or router says when to use it; fix: teach it in the router for its domain (" sk "/DOMAIN.md) or its guide (sdk/guides/craft), or add it to COVERAGE_SKIP with why" }'
-  # 2. retired words (docs/skills.glossary.md), whole words where they start with a letter
-  local words g=${RAEA_GLOSSARY:-docs/skills.glossary.md}  # the glossary is the maintainers' (private); without it, no retired words
-  words=$( [ -f "$g" ] && sed -n '/<!-- retired -->/,/<!-- \/retired -->/p' "$g" | sed '1d;$d' || true )
-  # 3. flags: each `raea VERB ... --flag` in a code span or block, against the verb's flags in raea help --json
+  coverage | awk -F'\t' -v sk="$SK/raea" '$3 == "untaught" { k = $1 == "verb" ? "raea " $2 : $1 == "module" ? "raea/" $2 : "the feed tool " $2; print "skills: coverage: " k " is in raea, but no guide or router says when to use it; fix: teach it in the router for its domain (" sk "/DOMAIN.md) or its guide (skills/raea/craft), or add it to COVERAGE_SKIP with why" }'
+  # retired words are tools/retired.sh's (its own gate, over skills/ as over everything)
+  # 2. flags: each `raea VERB ... --flag` in a code span or block, against the verb's flags in raea help --json
   touch "$tmp/flags"
   [ $stale_help = 1 ] || "$R" help --json | jq -r '.verbs[] | select(.own_parser | not) | "\(.verb)\t\([.flags[].flag] | join(" "))"' > "$tmp/flags"
-  # 4. RAEA_* variables: read somewhere outside the docs
+  # 3. RAEA_* variables: read somewhere outside the docs
   git grep -ohE 'RAEA_[A-Z0-9_]+' -- ':!*.md' ':!*.feature' > "$tmp/vars" 2>/dev/null || true
-  git -C "$APP" grep -ohE 'RAEA_[A-Z0-9_]+' "$APP_REV" -- ':!*.md' >> "$tmp/vars" 2>/dev/null || true
+  app_grep -ohE 'RAEA_[A-Z0-9_]+' -- ':!*.md' >> "$tmp/vars" 2>/dev/null || true
   sort -u -o "$tmp/vars" "$tmp/vars"
-  texts | WORDS="$words" FLAGS="$tmp/flags" VARS="$tmp/vars" STALE_HELP=$stale_help perl -e '
-    my @words = grep { length } split /\n/, $ENV{WORDS};
+  texts | FLAGS="$tmp/flags" VARS="$tmp/vars" STALE_HELP=$stale_help perl -e '
     my %flags; open my $fh, "<", $ENV{FLAGS}; while (<$fh>) { chomp; my ($v, $f) = split /\t/, $_, 2; $flags{$v} = { map { $_ => 1 } split / /, ($f // "") } }
     my %vars; open my $vh, "<", $ENV{VARS}; while (<$vh>) { chomp; $vars{$_} = 1 }
     my $fail = 0;
@@ -351,16 +341,15 @@ check() {
       while (my $l = <$in>) {
         $n++;
         $block = !$block if $l =~ /^\s*```/;
-        for my $w (@words) {
-          my $re = $w =~ /^\w/ ? qr/\b\Q$w\E\b/i : $w =~ /^\./ ? qr/\Q$w\E\b/ : qr/(?<![\w-])\Q$w\E\b/;
-          bad($f, $n, "retired word \"$w\"", "say it as docs/skills.glossary.md does") if $l =~ $re;
-        }
         # the code on the line: all of it in a block, else its `spans`
         my @code = $block ? ($l) : ($l =~ /`([^`]+)`/g);
         if (!$ENV{STALE_HELP}) {
           for my $c (@code) {
             while ($c =~ /\braea ([a-z][a-z-]*)((?:\s+[^\s|;#]+)*)/g) {
-              my ($v, $rest) = ($1, $2); next unless $flags{$v};
+              my ($v, $rest) = ($1, $2);
+              # an asset tool under make (docs/goal.feature MK45): the flags of `raea make clothes --plain` are those of clothes
+              if ($v eq "make" && $rest =~ /^\s+([a-z][a-z-]*)(.*)$/s && $flags{$1}) { ($v, $rest) = ($1, $2) }
+              next unless $flags{$v};
               for my $fl ($rest =~ /(?<![\w-])(--[a-z][\w-]*)/g) {
                 bad($f, $n, "raea $v takes no $fl", "raea help --json lists its flags (reference/cli.md)") unless $flags{$v}{$fl};
               }
@@ -369,73 +358,25 @@ check() {
         }
         for my $v ($l =~ /\b(RAEA_[A-Z0-9_]+)/g) { bad($f, $n, "$v is read nowhere", "drop it, or name the variable that replaced it") unless $vars{$v} }
         while ($l =~ /\]\(([^)#\s]+)(?:#[^)]*)?\)/g) {
-          my $t = $1; next if $t =~ m{^(https?:|mailto:|/)};
+          # link targets of raea in the notes of a plan (item:ID, id:ID) and the placeholder `[words](target)` are no files
+          my $t = $1; next if $t =~ m{^(https?:|mailto:|/|item:|id:)} || $t eq "target";
           bad($f, $n, "link to $t goes nowhere", "point it at a file that exists") unless -e "$dir/$t";
         }
       }
     }
     exit $fail;' || fail=1
   rm -rf "$tmp"
-  # 5. a section's sources exist
-  local f a b head src x
-  while IFS=$'\t' read -r f a b head src; do
-    for x in $src; do [ -e "$x" ] || { [ -n "${RAEA_LIVE:-}" ] && [ -e "$RAEA_LIVE/$x" ]; } || { echo "FAIL skills: $f:$a: \"$head\" names source $x, which doesn't exist; fix: name the file that replaced it"; fail=1; }; done
-  done < <(sections)
+  sources_exist || fail=1
+  no_code || fail=1
   cochange
   [ $fail -eq 0 ] && echo "skills: ok"
   return $fail
 }
 
-# each hand-written section that names its sources: file, its first and last line, heading, sources
-sections() {
-  texts | while IFS= read -r f; do
-    awk -v f="$f" '
-      function flush() { if (head != "" && src != "") printf "%s\t%d\t%d\t%s\t%s\n", f, start, NR - 1, head, src }
-      /^## / { flush(); head = substr($0, 4); start = NR; src = "" }
-      /^<!-- sources: / { s = $0; sub(/^<!-- sources: /, "", s); sub(/ *-->.*$/, "", s); src = s }
-      END { NR++; flush() }' "$f"
-  done
-}
-
-# a change to a section's sources that leaves the section alone (SK4): a warning, answered in the landing message
-cochange() {
-  local changed
-  if [ -n "${SKILLS_CHANGED:-}" ]; then changed=$SKILLS_CHANGED
-  else changed=$(git diff --name-only "$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD)" 2>/dev/null; git diff --name-only HEAD 2>/dev/null); fi
-  [ -n "$changed" ] || return 0
-  sections | while IFS=$'\t' read -r f a b head src; do
-    local hit="" s
-    for s in $src; do grep -qE "^${s//./\\.}(/|$)" <<< "$changed" && hit="$hit $s"; done
-    [ -n "$hit" ] || continue
-    # the section counts as touched when its file changed within its lines (or, with no history here, at all)
-    # (a skill in raea-skills counts as touched when the pointer moved: raea's history doesn't see inside it)
-    case $f in "$SK"/*) grep -qx skills <<< "$changed" && continue ;; esac
-    if grep -qx "$f" <<< "$changed"; then
-      [ -n "${SKILLS_CHANGED:-}" ] && continue
-      git diff -U0 "$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD)" -- "$f" | grep -E '^@@' | sed -E 's/^@@ [^+]*\+([0-9]+)(,([0-9]+))?.*/\1 \3/' |
-        awk -v a="$a" -v b="$b" '{ n = ($2 == "" ? 1 : $2); if ($1 <= b && $1 + n - 1 >= a) t = 1 } END { exit !t }' && continue
-    fi
-    echo "skills: warning $f:$a: \"$head\" names$hit, which changed while it didn't; say in the landing message whether it still holds (\"checked, still true\") or edit it"
-  done
-}
-
-# every section with sources, by how many commits to them it has missed since its own lines last changed
-stale() {
-  sections | while IFS=$'\t' read -r f a b head src; do
-    local t n bl
-    case $f in "$SK"/*) bl=(git -C skills blame -L "$a,$b" --porcelain -- "${f#skills/}") ;; *) bl=(git blame -L "$a,$b" --porcelain -- "$f") ;; esac
-    t=$("${bl[@]}" 2>/dev/null | awk '/^committer-time / { if ($2 > m) m = $2 } END { print m + 0 }')
-    [ "$t" -gt 0 ] || t=$(date +%s)
-    # shellcheck disable=SC2086
-    n=$(git rev-list --count --since="$t" HEAD -- $src 2>/dev/null || echo 0)
-    printf '%s\t%s:%s\t%s\n' "$n" "$f" "$a" "$head"
-  done | sort -rn -k1,1 | awk -F'\t' 'BEGIN { print "missed  section" } { printf "%6d  %s  %s\n", $1, $2, $3 }'
-}
-
 case "${1:-}" in
-  gen | gen-into)
+  gen)
     R=${R:-$(raea_bin)}
-    [ -x "$R" ] || { echo "skills.sh: no raea to read the help from (RAEA_BIN, or build raea-cli)" >&2; exit 2; }
+    [ -x "$R" ] || { echo "skills.sh: no raea to read the help from (RAEA_BIN, or build raea)" >&2; exit 2; }
     mkdir -p "$OUT"
     [ "${SKIP_CLI:-0}" = 1 ] || gen_cli > "$OUT/cli.md"
     gen_feed > "$OUT/feed.md"
@@ -443,22 +384,21 @@ case "${1:-}" in
     gen_sdk > "$OUT/sdk.md"
     gen_app > "$OUT/app.md"
     gen_platforms > "$OUT/platforms.md"
-    copies | while IFS=$'\t' read -r g c; do mkdir -p "$COPY_OUT/$(dirname "$c")" && cp "$g" "$COPY_OUT/$c"; done
-    if [ "$1" = gen ]; then wc -l "$OUT"/*.md; fi
+    [ -n "${SKILLS_OUT:-}" ] || wc -l "$OUT"/*.md
     ;;
   check)
     R=$(raea_bin)
-    [ -x "$R" ] || { echo "FAIL skills: no raea to read the help from (RAEA_BIN, or build raea-cli)"; exit 1; }
+    [ -x "$R" ] || { echo "FAIL skills: no raea to read the help from (RAEA_BIN, or build raea)"; exit 1; }
     check
     ;;
   coverage)
     R=$(raea_bin)
-    [ -x "$R" ] || { echo "skills.sh: no raea to read the help from (RAEA_BIN, or build raea-cli)" >&2; exit 2; }
+    [ -x "$R" ] || { echo "skills.sh: no raea to read the help from (RAEA_BIN, or build raea)" >&2; exit 2; }
     coverage | awk -F'\t' '{ n[$1]++; if ($3 == "untaught") { u[$1]++; l[$1] = l[$1] " " $2 } } END { for (k in n) printf "%-7s %3d of %3d taught%s\n", k, n[k] - u[k], n[k], u[k] ? ";  untaught:" l[k] : "" }' | sort
     ;;
   check-cli)
     R=$(raea_bin)
-    [ -x "$R" ] || { echo "FAIL skills: no raea to read the help from (RAEA_BIN, or build raea-cli)"; exit 1; }
+    [ -x "$R" ] || { echo "FAIL skills: no raea to read the help from (RAEA_BIN, or build raea)"; exit 1; }
     d=$(mktemp)
     # a Windows checkout has CRLF line ends (Git's autocrlf) and the help's are LF: only the text is compared
     if ! diff -u --strip-trailing-cr $SK/raea/reference/cli.md <(gen_cli) > "$d"; then
@@ -468,6 +408,23 @@ case "${1:-}" in
     rm -f "$d"
     echo "skills: cli.md matches the help of $R"
     ;;
+  check-gen)
+    # the references made from this tree's source alone, with no raea built and no feed app (sdk.md, app.md): the gate
+    # holds them to it on every PR. cli.md is raea's unit test's; feed.md, files.md and platforms.md, a release's
+    f=0
+    for g in sdk app; do
+      d=$(mktemp)
+      if ! diff -u --strip-trailing-cr $SK/raea/reference/$g.md <(gen_$g) > "$d"; then
+        echo "FAIL skills: $SK/raea/reference/$g.md:1: differs from what tools/skills.sh gen makes of this tree; fix: tools/skills.sh gen, and commit it"
+        head -20 "$d"; f=1
+      fi
+      rm -f "${d:?}"
+    done
+    sources_exist || f=1
+    no_code || f=1
+    [ $f = 0 ] && echo "skills: sdk.md and app.md match this tree, every section's sources exist, and skills/ holds no code"
+    exit $f
+    ;;
   stale) stale ;;
-  *) echo "usage: tools/skills.sh gen | check | check-cli | stale" >&2; exit 2 ;;
+  *) echo "usage: tools/skills.sh gen | check | check-gen | check-cli | stale" >&2; exit 2 ;;
 esac

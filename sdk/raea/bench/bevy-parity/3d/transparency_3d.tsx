@@ -1,10 +1,10 @@
-// Bevy v0.20.0 examples/3d/transparency_3d.rs in raea's TSX (docs/control.feature FC0a): a 6 m green plane; three ico-3
+// Bevy v0.20.0 examples/3d/transparency_3d.rs in raea's TSX (docs/bevy-parity.md): a 6 m green plane; three ico-3
 // spheres of radius 0.5 at z -1.5 (masked at 0.5, masked at 0.1 and unlit, and an opaque red one) and two 1 m cubes at
 // z 0 (blended, as Bevy's From<Color> makes a colour with alpha under 1, and alpha-to-coverage), every material's alpha
 // set to sin(elapsed) / 2 + 0.5 each update (fade_transparency), a shadow-casting PointLight at (4, 8, 4) and the camera at
 // (-2, 3, 5) looking at the origin, in Bevy's default 1280 x 720 window.
 // The AlphaToCoverage cube's fragments write their alpha (under 1 at frame 10) into the premultiplied target; it's
-// composited as premultiplied, its own colour as Bevy's window shows it (runtime/export bevy_frame.rs).
+// composited as premultiplied, its own colour as Bevy's window shows it (engine/runtime/export bevy_frame.rs).
 import { Composition, registerRoot, useCurrentFrame } from "raea";
 import { Transform } from "raea/transform";
 import { Camera3d } from "raea/camera";

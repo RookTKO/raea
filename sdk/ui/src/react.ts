@@ -43,7 +43,7 @@ function listenAll(id: number, props: Props) {
 }
 const inlineText = (type: string, props: Props) => type === "text" && (typeof props.children === "string" || typeof props.children === "number");
 
-// DOM mode (mount's `dom`, or createRoot): host instances are DOM-like elements (dom.ts, docs/ts-native.feature P18),
+// DOM mode (mount's `dom`, or createRoot): host instances are DOM-like elements (dom.ts),
 // what `ref.current` gets; the tree is mirrored as React commits, and events go through DOM capture and bubble paths
 // with React's handlers run from its root container. Off, instances are `{id, type, focus}` as before.
 let domMode = false;
@@ -245,6 +245,10 @@ function start(opts: RootOptions) {
 }
 function container(at: number, opts: RootOptions) {
   const box = domMode ? dom.container(at) : { id: at };
+  // React's handlers run from its root container's listeners: the host's root has them from the start, and a root
+  // mounted on another element (raea.app's welcome and pages over the dashboard, 11-23) needs them as a portal does,
+  // or it draws and no press reaches its handlers
+  if (domMode && at !== ROOT) dom.reactContainer(box);
   return reconciler.createContainer(box, ConcurrentRoot, null, false, null, opts.identifierPrefix ?? "", opts.onUncaughtError ?? uncaught, opts.onCaughtError ?? logError, opts.onRecoverableError ?? logError, () => {}, null);
 }
 

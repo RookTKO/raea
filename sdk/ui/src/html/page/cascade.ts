@@ -33,7 +33,7 @@ async function loadLink(href: string): Promise<void> {
   linked.set(href, got?.text !== undefined ? await sheetText(got.text, url) : "");
 }
 
-/** UA defaults an HTML page has that @raea/ui's elements don't (Tailwind's preflight is raea-runtime-js's base). */
+/** UA defaults an HTML page has that @raea/ui's elements don't (Tailwind's preflight is raea_runtime_blitz::js's base). */
 const UA = `body{margin:8px} h1{font-size:2em;margin:.67em 0;font-weight:bold} h2{font-size:1.5em;margin:.83em 0;font-weight:bold}
 h3{font-size:1.17em;margin:1em 0;font-weight:bold} h4{margin:1.33em 0;font-weight:bold} h5{font-size:.83em;margin:1.67em 0;font-weight:bold}
 h6{font-size:.67em;margin:2.33em 0;font-weight:bold} p,blockquote,figure,dl,ul,ol,pre{margin:1em 0} ul,ol{padding-left:40px}
@@ -117,8 +117,6 @@ export async function gatherSheets(): Promise<boolean> {
   S.pageCss = css.join("\n");
   return true;
 }
-
-type Win = { el: Element; normal: Record<string, unknown>; important: Record<string, unknown> };
 
 /** CSS's logical properties as the physical ones they are in a horizontal, left-to-right flow (the only writing mode
  *  the page lays out): `margin-block-end` is `margin-bottom`, `inline-size` is `width`. A two-sided one

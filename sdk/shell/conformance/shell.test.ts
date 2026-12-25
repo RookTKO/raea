@@ -150,26 +150,26 @@ describe.skipIf(!engine)("raea's commands", () => {
     const said = missing.stdout + missing.stderr;
     expect(said).toContain("/edits/nope.mp4");
     expect(said).not.toContain(sh.fs.root);
-    // rrl the language (2026-10-17) and raea-render's command line (2026-10-23) are retired: no rrl or raea-render command
+    // rrl the language (2026-10-17) and raea-runtime-render's command line (2026-10-23) are retired: no rrl or raea-runtime-render command
     expect((await sh.exec("rrl")).exitCode).not.toBe(0);
     expect((await sh.exec("rdb")).exitCode).not.toBe(0);
   });
 
-  // one `raea` (docs/sdk.feature S1e): the project's verbs here, the engine's command line for the rest, and no second
+  // one `raea`: the project's verbs here, the engine's command line for the rest, and no second
   // command under raea's first name
   test("raea is one command: parts, the engine's verbs, no raea-motion", async () => {
     const sh = fresh();
-    expect((await sh.exec("raea part list")).stdout).toContain("face-frame");
-    const added = await sh.exec("raea part add captions && cat components/captions.tsx");
+    expect((await sh.exec("raea make component list")).stdout).toContain("face-frame");
+    const added = await sh.exec("raea make component add captions && cat components/captions.tsx");
     expect(added.exitCode).toBe(0);
-    expect(added.stdout).toContain("raea part add captions:");
+    expect(added.stdout).toContain("raea make component add captions:");
     const guides = await sh.exec("raea guide");
     expect(guides.exitCode).toBe(0);
     expect(guides.stdout).toContain("motion");
-    // a registry part's name given to npm's `add` is pointed at `raea part add`
+    // a registry part's name given to npm's `add` is pointed at `raea make component add`
     const npm = await sh.exec("raea add lockup --in /nope");
     expect(npm.exitCode).not.toBe(0);
-    expect(npm.stderr).toContain("raea part add lockup");
+    expect(npm.stderr).toContain("raea make component add lockup");
     expect((await sh.exec("raea-motion guide")).exitCode).not.toBe(0);
   });
 

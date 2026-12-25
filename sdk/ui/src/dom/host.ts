@@ -1,7 +1,7 @@
 // An element on the wire, React's host instances in DOM mode, and which events the host sends each element.
 import * as wire from "../wire";
 import type { Ev } from "../wire";
-import { Control_, Element_, FOCUSABLE_TAGS, HTMLOptionElement_, HTMLSelectElement_, HTML_HIDDEN, Node_, S, SKIP_PROPS, SVG_NS, TEXT_INPUTS, Text_, attrName, attrValue, body, cssText, doc, g, hostEvent, html, htmlDoc, htmlValue, installed, isEditable, makeElement, mutated, nativelyFocusable, query, rootContainer, scrollable, tellCapture, typesOn, unwire } from "./all";
+import { Control_, Element_, FOCUSABLE_TAGS, HTMLMediaElement_, HTMLOptionElement_, HTMLSelectElement_, HTML_HIDDEN, Node_, S, SKIP_PROPS, SVG_NS, TEXT_INPUTS, Text_, attrName, attrValue, body, cssText, doc, g, hostEvent, html, htmlDoc, htmlValue, installed, isEditable, makeElement, mutated, nativelyFocusable, query, rootContainer, scrollable, tellCapture, typesOn, unwire } from "./all";
 
 // ---------------------------------------------------------------- what an element is on the wire
 
@@ -43,7 +43,7 @@ export function wireOf(tag: string, props: Record<string, unknown>, el?: Element
   else if (out.style && typeof out.style === "object") out.style = wireStyle(out.style as Record<string, unknown>);
   let kind = tag;
   if (htmlDoc) {
-    // (`$root`: which it is, for a host that makes them the document's own; raea-page's ops.rs)
+    // (`$root`: which it is, for a host that makes them the document's own; raea-runtime-blitz's ops.rs)
     if (tag === "html" || tag === "body") {
       kind = "div";
       out.$root = tag;
@@ -81,13 +81,14 @@ export function hostElement(id: number, type: string, props: Record<string, unkn
   el._wired = true;
   el._fiber = fiber;
   applyProps(el, {}, props, true);
-  const w = wireOf(type, props, el);
+  // a video's or audio's own props for its player (__muted) go with its create
+  const w = wireOf(type, el instanceof HTMLMediaElement_ ? { ...props, ...el._extra } : props, el);
   if (type === "text" && (typeof props.children === "string" || typeof props.children === "number")) el._inline = String(props.children);
   return { el, kind: w.kind, props: svgNs(el, w.props), text: el._inline };
 }
 
 /** An SVG element whose name is also a host kind (text, image, title): its create says so (`$ns`), so the host makes
- *  it in SVG's namespace; outside an <svg> those names are the host's own (systems/page/src/ops.rs in_svg). */
+ *  it in SVG's namespace; outside an <svg> those names are the host's own (engine/systems/page/src/ops.rs in_svg). */
 const SVG_AMBIGUOUS = new Set(["text", "image", "title"]);
 
 export function svgNs(el: Element_, props: Record<string, unknown>): Record<string, unknown> {
@@ -150,6 +151,12 @@ function applyProps(el: Element_, old: Record<string, unknown>, next: Record<str
     if (text) el._attrs.set("style", text);
     else el._attrs.delete("style");
     if (!init && before !== (el._attrs.get("style") ?? null)) mutated(el, { type: "attributes", attributeName: "style", oldValue: before });
+  }
+  // muted: React DOM sets the property, so the host's player hears it (dom/media.ts's setter tells it; at creation,
+  // _extra goes with the create). As a prop alone, an unmuted player stayed silent (11-09).
+  if (el instanceof HTMLMediaElement_ && next.muted !== undefined) {
+    if (init) el._extra.__muted = el._muted = !!next.muted;
+    else if (next.muted !== old.muted) el.muted = !!next.muted;
   }
   el._props = next;
 }
@@ -294,9 +301,13 @@ const REACT: Record<string, string> = {
   AnimationStart: "animationstart", AnimationEnd: "animationend", AnimationIteration: "animationiteration", TransitionEnd: "transitionend", TransitionStart: "transitionstart",
   Scroll: "scroll", ScrollEnd: "scrollend", PointerEnter: "pointerenter", PointerLeave: "pointerleave", MouseEnter: "mouseenter", MouseLeave: "mouseleave", Load: "load", Error: "error", Toggle: "toggle",
   LoadedMetadata: "loadedmetadata", LoadedData: "loadeddata", Seeking: "seeking", Seeked: "seeked",
+  // a video's or audio's playing (dom/media.ts, the host's player)
+  Play: "play", Pause: "pause", Playing: "playing", TimeUpdate: "timeupdate", Ended: "ended", CanPlay: "canplay", CanPlayThrough: "canplaythrough",
+  Waiting: "waiting", VolumeChange: "volumechange", Emptied: "emptied", DurationChange: "durationchange", RateChange: "ratechange",
 };
 
-export const DIRECT = new Set(["scroll", "scrollend", "pointerenter", "pointerleave", "mouseenter", "mouseleave", "load", "error", "toggle", "invalid", "loadedmetadata", "loadeddata", "seeking", "seeked"]);
+const MEDIA_EVENTS = ["play", "pause", "playing", "timeupdate", "ended", "canplay", "canplaythrough", "waiting", "volumechange", "emptied", "durationchange", "ratechange"];
+export const DIRECT = new Set(["scroll", "scrollend", "pointerenter", "pointerleave", "mouseenter", "mouseleave", "load", "error", "toggle", "invalid", "loadedmetadata", "loadeddata", "seeking", "seeked", ...MEDIA_EVENTS]);
 
 /** native type -> the React prop names it runs (onChange is special: text fields hear it from input) */
 export const REACT_BY_NATIVE = new Map<string, string[]>();

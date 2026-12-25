@@ -1,5 +1,5 @@
 // Effects and mixing.
-import { isGeneratedAsset, type GeneratedAsset } from "@raea/asset/assets";
+import { isGeneratedAsset, type GeneratedAsset } from "@raea/app/assets";
 import { AudioParamLike, Options, Param, S, Time, ToneAudioNode, ctx, dbToGain, seconds, src } from "./all";
 
 // ---- effects and mixing -------------------------------------------------------------------------------------------
@@ -176,7 +176,8 @@ export class Meter extends ToneAudioNode {
   constructor(_o?: unknown) {
     super("Gain", { gain: 1 });
   }
-  getValue() {
+  // a level, or an FFT's or a Waveform's bins (as Tone's getValue is number | number[])
+  getValue(): number | Float32Array {
     return -Infinity;
   }
 }

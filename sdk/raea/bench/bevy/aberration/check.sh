@@ -3,7 +3,7 @@
 # Look's white sky with depth of field on the camera.
 #   sky     the sky stays white (every channel >= 200 at a corner) on every frame, the spike's included: Bevy's effect
 #           stack wrote alpha 1 on every pixel, so once the aberration passed its 1e-4 cut-off the paint look's sky came
-#           out black (raea-render engine/effect_stack.rs)
+#           out black (raea-runtime-render engine/effect_stack.rs)
 #   pure    frames 30 (the spike) and 50 (after it) rendered in one run with 5 and 26 equal each rendered alone: the
 #           aberration is each frame's own, not the first frame's of whatever the render held (scene3d.rs, keyed)
 #   fringes the spike's frame differs from frame 5 (no aberration) around the shapes: the aberration is drawn at all
@@ -11,6 +11,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../../../.." && pwd)
+. "$ROOT/tools/bench/lib/compare.sh"
 BIN=${1:-${RAEA_BIN:-$ROOT/target/release/raea}}
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/raea-aberration-check.XXXXXX")
 trap 'rm -rf "$OUT"' EXIT
@@ -30,7 +31,6 @@ for f in "$OUT"/seq/frame-*.png "$OUT"/alone*/frame-*.png; do
   [ "$px" -ge 200 ] || fail "sky: $(basename "$(dirname "$f")")/$(basename "$f") corner is $px (black sky)"
 done
 
-ssim() { ffmpeg -nostats -i "$1" -i "$2" -lavfi "[0]format=rgb24[a];[1]format=rgb24[b];[a][b]ssim" -f null - 2>&1 | grep -o 'All:[0-9.]*' | cut -d: -f2; }
 for pair in "frame-00002 alone30 30" "frame-00003 alone50 50"; do
   set -- $pair
   s=$(ssim "$OUT/seq/$1.png" "$OUT/$2/frame-00000.png")

@@ -1,6 +1,7 @@
 // Quat, Transform, Mesh3d and Camera3d.
 import { Children, cloneElement, isValidElement, useId, type ReactNode } from "react";
 import { meshLayers } from "../layers";
+import { detailNode, type Detail } from "../3d/detail";
 import { BevyComponent, DepthOfField, Fog, dofOf, eulerOf, type DepthOfFieldProps, type FogProps, type Vec3 } from "../3d";
 import { AmbientLight as AmbientLight3, Mesh, OrthographicCamera, PerspectiveCamera, type MeshProps } from "../three";
 import { Transform as TransformComponent } from "@raea/app/bevy";
@@ -165,7 +166,7 @@ export const Transform = /* @__PURE__ */ Object.assign({}, TransformComponent, {
   fromScale: (s: Vec3) => built([0, 0, 0], [0, 0, 0, 1], s),
 });
 
-// the rotation goes as Bevy's quaternion, end to end (docs/control.feature FC1d); a part whose `animate` turns it
+// the rotation goes as Bevy's quaternion, end to end; a part whose `animate` turns it
 // keeps the Euler angles its tracks patch
 function place(t: TransformValue | undefined, animated = false): Pick<MeshProps, "position" | "rotation" | "quaternion" | "scale"> {
   if (!t) return {};
@@ -181,6 +182,8 @@ export interface Mesh3dProps extends Omit<MeshProps, "position" | "rotation" | "
   transform?: TransformValue;
   /** Bevy's Visibility: "Hidden" draws nothing; "Visible" and "Inherited" draw */
   visibility?: "Visible" | "Hidden" | "Inherited";
+  /** where it's drawn: its distances or sizes on screen, cross-faded, and its shadow (Detail; raea-sys-lod) */
+  detail?: Detail;
   /** its material and child entities */
   children?: ReactNode;
 }
@@ -192,11 +195,13 @@ export interface Mesh3dProps extends Omit<MeshProps, "position" | "rotation" | "
  * castShadow={false} and receiveShadow={false} put Bevy's markers on it: @bevy bevy_light::NotShadowCaster
  * @bevy bevy_light::NotShadowReceiver
  * `layers` is its RenderLayers (a light's and a camera's too): @bevy bevy_camera::visibility::render_layers::RenderLayers
- * shadow="only" draws it with the shadow-only material (engine/render shadow_only.rs):
- * @bevy bevy_pbr::mesh_material::MeshMaterial3d<raea_render::engine::shadow_only::ShadowOnlyMaterial> */
-export function Mesh3d({ transform, visibility, children, ...rest }: Mesh3dProps) {
+ * shadow="only" draws it with the shadow-only material (engine/runtime/render shadow_only.rs):
+ * @bevy bevy_pbr::mesh_material::MeshMaterial3d<raea_runtime_render::engine::shadow_only::ShadowOnlyMaterial> */
+export function Mesh3d({ transform, visibility, detail, children: own, ...rest }: Mesh3dProps) {
   const id = useId();
   if (visibility === "Hidden") return null;
+  // appended to the children as a list, not wrapped in a fragment: Mesh reads its shape from its own children
+  const children = detail === undefined ? own : [...Children.toArray(own), detailNode("Mesh3d", detail)];
   const layers = meshLayers("Mesh3d", rest.name ?? `layer${id}`, children, true);
   const at = place(transform, rest.animate !== undefined);
   if (!layers.surface) return <Mesh {...rest} {...at}>{layers.children}</Mesh>;
@@ -228,9 +233,42 @@ export interface Camera3dProps {
   /** Bevy's Viewport: the camera draws into this region of the window only, `physical_position` from its top left and
    *  `physical_size` big (whole px, at a scale factor of 1) */
   viewport?: CameraViewport;
+  /** Bevy's Camera is_active: false and it draws nothing this frame, its lens and ambient with it. Several cameras in
+   *  the scene, one active a frame, cut between them inside one render: the frame another camera becomes active (the
+   *  first active one, in tree order, is the piece's) is a cut, drawn as a shot rendered alone draws its first frame
+   *  (no motion blur from the frame before). True by default */
+  is_active?: boolean;
+  /** the realistic raster preset on this camera: ambient occlusion at high quality, natural bloom and SMAA, and every
+   *  light casting shadows (raea-sys-post realistic.rs). Measured against the path tracer it took the trailer room's
+   *  error from 7.68 to 6.67 at no cost to the other scenes (`raea light check`, RAEA_LIGHT=raster-real). An effect
+   *  the camera already has (its own <Bloom>, <AmbientOcclusion> or <AntiAliasing>) is kept in place of the preset's.
+   *  Raster, so no bounced light: for that, `traced` or <Pathtracer>. A list of parts puts on only those
+   *  ("ssao", "contact", "ssr", "bloom", "taa", "smaa"), so a pass of the preset can be dropped or one added:
+   *  `realistic={["bloom", "smaa"]}` is the preset without its ambient occlusion */
+  realistic?: boolean | RealisticPart[];
+  /** the traced preset on this camera: raea's own real-time GI, light bounced off every surface from the sun, the sky,
+   *  emissive surfaces and point and spot lights, kept in a world-space radiance cache on hardware rays (raea's own
+   *  software rays where the GPU has none). `raea light check --paths gi` measures it. Costs more than raster a frame
+   *  (the cache's update and the screen's probes; `raea light check` reports its GPU ms); combine with `realistic`
+   *  for its ambient occlusion and bloom on top */
+  traced?: boolean;
+  /** the built-in passes this camera keeps, by name: one left out is off whatever the preset or the camera's own
+   *  components put on (raea-sys-post passes.rs). Your own passes (<FramePass>, <Compute>) always run, so a built-in is
+   *  replaced by leaving it out and adding yours at its slot: `passes={["bloom", "tonemap"]}` with your own AO pass
+   *  `at="after-main"` drops raea's SSAO for it. The main pass and the prepasses a pass reads always run; the camera's
+   *  pass list (printed once a render) shows the result */
+  passes?: BuiltinPass[];
   /** components on the camera: post effects, tone mapping, a skybox */
   children?: ReactNode;
 }
+
+/** A built-in pass a camera can keep (raea-sys-post passes.rs BUILTINS) */
+const BUILTIN_PASSES = ["ssao", "contact", "ssr", "bloom", "taa", "smaa", "fxaa", "dof", "fog", "gi", "tonemap", "motion", "lens", "outline", "shutter", "steady"] as const;
+export type BuiltinPass = (typeof BUILTIN_PASSES)[number];
+
+/** A part of the realistic raster preset (raea-sys-post realistic.rs PARTS) */
+export type RealisticPart = "ssao" | "contact" | "ssr" | "bloom" | "taa" | "smaa";
+const REALISTIC_PARTS: RealisticPart[] = ["ssao", "contact", "ssr", "bloom", "taa", "smaa"];
 
 /** Bevy's Viewport on a Camera, its depth range Bevy's default 0..1. */
 export interface CameraViewport {
@@ -247,7 +285,12 @@ export type ClearColorConfig = "Default" | "None" | { Custom: Srgba | LinearRgba
  * @bevy bevy_camera::components::Camera3d
  * @bevy bevy_camera::camera::Camera
  * @bevy bevy_camera::projection::Projection */
-export function Camera3d({ transform, projection = { Perspective: {} }, layers, order, clear_color, viewport, children: kids }: Camera3dProps) {
+export function Camera3d({ transform, projection = { Perspective: {} }, layers, order, clear_color, viewport, is_active, realistic, traced, passes, children: kids }: Camera3dProps) {
+  if (traced !== undefined && typeof traced !== "boolean") throw new TypeError(`Camera3d: traced is true or false, got ${JSON.stringify(traced)}`);
+  if (realistic !== undefined && typeof realistic !== "boolean" && !(Array.isArray(realistic) && realistic.length > 0 && realistic.every((p) => REALISTIC_PARTS.includes(p))))
+    throw new TypeError(`Camera3d: realistic is true, false or a list of its parts (${REALISTIC_PARTS.join(", ")}), got ${JSON.stringify(realistic)}`);
+  if (passes !== undefined && !(Array.isArray(passes) && passes.every((p) => BUILTIN_PASSES.includes(p))))
+    throw new TypeError(`Camera3d: passes is a list of built-in passes (${BUILTIN_PASSES.join(", ")}), got ${JSON.stringify(passes)}`);
   if (order !== undefined && !Number.isInteger(order)) throw new TypeError(`Camera3d: order is a whole number, got ${order}`);
   const clear = clearOf(clear_color);
   if (viewport !== undefined) {
@@ -283,11 +326,14 @@ export function Camera3d({ transform, projection = { Perspective: {} }, layers, 
   const lookAt: Vec3 = [eye[0] + f[0], eye[1] + f[1], eye[2] + f[2]];
   // its rotation as its Transform holds it, which the engine places it by (rolled or not), exactly; the look-at point
   // is for what reads a camera by where it looks (its lens's focus, picking, sound)
-  const look = { position: eye, lookAt, rotation: q, ...(layers ? { layers } : {}), ...(order ? { order } : {}), ...clear, ...(viewport ? { viewport } : {}) };
+  const look = { position: eye, lookAt, rotation: q, ...(layers ? { layers } : {}), ...(order ? { order } : {}), ...clear, ...(viewport ? { viewport } : {}), ...(realistic ? { realistic: realistic === true ? true : realistic.join("+") } : {}), ...(traced ? { traced: true } : {}), ...(passes ? { builtins: passes.join("+") || "none" } : {}) };
+  // not drawing this frame: the camera alone, marked, so the scene knows which of its cameras is (a cut, RR2)
+  const off = is_active === false;
   if ("Orthographic" in projection) {
     const o = projection.Orthographic;
     const height = o.scaling_mode?.FixedVertical.viewport_height;
     if (dof) throw new TypeError("Camera3d: DepthOfField needs a Perspective projection");
+    if (off) return <OrthographicCamera {...look} near={o.near} far={o.far} height={height} active={false} />;
     return (
       <>
         <OrthographicCamera {...look} near={o.near} far={o.far} height={height}>{children}</OrthographicCamera>
@@ -296,6 +342,7 @@ export function Camera3d({ transform, projection = { Perspective: {} }, layers, 
     );
   }
   const p = projection.Perspective;
+  if (off) return <PerspectiveCamera {...look} fov={((p.fov ?? Math.PI / 4) * 180) / Math.PI} near={p.near} far={p.far} active={false} />;
   return (
     <>
       <PerspectiveCamera {...look} fov={((p.fov ?? Math.PI / 4) * 180) / Math.PI} near={p.near} far={p.far} {...focus}>{children}</PerspectiveCamera>

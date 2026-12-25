@@ -24,7 +24,7 @@ pub(crate) fn synonyms(word: &str) -> Vec<&str> {
     }
 }
 
-/// `raea sounds [WORDS...]`: the instruments whose names hold every word (all of them with no words, by pack).
+/// `raea make sounds [WORDS...]`: the instruments whose names hold every word (all of them with no words, by pack).
 pub fn sounds(args: &[String]) -> R<String> {
     if args.get(1).map(String::as_str) == Some("get") {
         return sounds_get(args);
@@ -70,7 +70,7 @@ pub fn sounds(args: &[String]) -> R<String> {
     if out.is_empty() {
         return Ok(format!("no instrument in the sample libraries matches {:?}: try one word (piano, snare, strings, marimba)", words.join(" ")));
     }
-    Ok(format!("{}\n\nraea sounds get PACK/INSTRUMENT [--notes C2,C4] copies one into media/sounds/ and prints the Sampler for it", out.join("\n\n")))
+    Ok(format!("{}\n\nraea make sounds get PACK/INSTRUMENT [--notes C2,C4] copies one into media/sounds/ and prints the Sampler for it", out.join("\n\n")))
 }
 
 /// Percent-encode a URL path (spaces, commas and `#` in VCSL's names), keeping its slashes.
@@ -88,13 +88,7 @@ pub(crate) fn fetch(url: &str, cached: &Path) -> R<()> {
     }
     raea_io_home::offline(&format!("the sample library file {url}"))?;
     std::fs::create_dir_all(cached.parent().unwrap()).map_err(|e| e.to_string())?;
-    let part = cached.with_extension("part");
-    let o = std::process::Command::new("curl").args(["-fsSL", "--retry", "2", "-o"]).arg(&part).arg(url).output().map_err(|e| format!("curl: {e}"))?;
-    if !o.status.success() {
-        let _ = std::fs::remove_file(&part);
-        return Err(format!("{url}: {}", String::from_utf8_lossy(&o.stderr).trim()));
-    }
-    std::fs::rename(&part, cached).map_err(|e| e.to_string())
+    raea_io_net::http::get(url, Some(cached), 2).map(drop)
 }
 
 /// The path a file has under the nearest `media` folder above it, for staticFile(); else as given.
@@ -106,16 +100,16 @@ pub(crate) fn static_path(p: &Path) -> String {
     }
 }
 
-/// `raea sounds get PACK/INSTRUMENT [--notes ..|--all] [-o DIR]`: an instrument's samples into the edit's
+/// `raea make sounds get PACK/INSTRUMENT [--notes ..|--all] [-o DIR]`: an instrument's samples into the edit's
 /// media (default media/sounds/PACK-INSTRUMENT/), its licence beside them, and the TSX that plays them.
 pub(crate) fn sounds_get(args: &[String]) -> R<String> {
-    const USAGE: &str = "raea sounds get PACK/INSTRUMENT [--notes C2,C4 | --all] [--dir EDIT_DIR] [-o OUT_DIR]   (raea sounds WORDS finds one)";
+    const USAGE: &str = raea_zoo_prompts::cli::make::SOUNDS_GET.text;
     let id = *positional(&args[2..], &["--notes", "--dir", "-o"]).first().ok_or(USAGE)?;
     let (pid, iid) = id.split_once('/').ok_or(USAGE)?;
     let c = catalog()?;
-    let pack = c["packs"].as_array().into_iter().flatten().find(|p| p["id"] == pid).ok_or(format!("no sample library `{pid}`: raea sounds lists them"))?;
+    let pack = c["packs"].as_array().into_iter().flatten().find(|p| p["id"] == pid).ok_or(format!("no sample library `{pid}`: raea make sounds lists them"))?;
     let inst = pack["instruments"].as_array().into_iter().flatten().find(|i| i["id"] == iid)
-        .ok_or(format!("{pid} has no instrument `{iid}`: raea sounds {iid} searches for it"))?;
+        .ok_or(format!("{pid} has no instrument `{iid}`: raea make sounds {iid} searches for it"))?;
     let files = files_of(pack, inst);
     let pitched_files: Vec<_> = files.iter().filter(|f| f.0.is_some()).cloned().collect();
     let pitched = pitched_files.iter().map(|f| f.0).collect::<std::collections::BTreeSet<_>>().len() >= 3;
@@ -185,9 +179,23 @@ pub(crate) fn sounds_get(args: &[String]) -> R<String> {
         }
     }
     let base = PathBuf::from(flag(args, "--dir").unwrap_or_else(|| ".".into()));
-    let out = flag(args, "-o").map(PathBuf::from).unwrap_or_else(|| base.join("media/sounds").join(format!("{pid}-{iid}")));
+    let mut out = flag(args, "-o").map(PathBuf::from).unwrap_or_else(|| base.join("media/sounds").join(format!("{pid}-{iid}")));
+    let licence = format!(
+        "{}\n{}\nlicence: {}\nsource: {}\n{}\n",
+        pack["name"].as_str().unwrap_or_default(),
+        inst["name"].as_str().unwrap_or_default(),
+        pack["licence"].as_str().unwrap_or_default(),
+        pack["source"].as_str().unwrap_or_default(),
+        pack["attribution"].as_str().unwrap_or_default()
+    );
+    // a folder that already holds another instrument keeps it: two instruments' notes share names (C4.mp3), and the
+    // second one's replaced the first's and its licence (#217). This one goes in a folder of its own inside it
+    if std::fs::read_to_string(out.join("LICENCE.txt")).is_ok_and(|held| held != licence) {
+        out = out.join(format!("{pid}-{iid}"));
+        said.push(format!("the folder given already holds another instrument, so this one is in {}", out.display()));
+    }
     std::fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
-    let cache = PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".cache/raea-sounds").join(pid).join(iid);
+    let cache = raea_io_home::user_home().unwrap_or_default().join(".cache/raea-sounds").join(pid).join(iid);
     let template = pack["url"].as_str().unwrap_or_default();
     let mut bytes = 0u64;
     for (file, name, _) in &chosen {
@@ -201,14 +209,6 @@ pub(crate) fn sounds_get(args: &[String]) -> R<String> {
         std::fs::copy(&cached, &to).map_err(|e| format!("{}: {e}", to.display()))?;
         bytes += std::fs::metadata(&to).map(|m| m.len()).unwrap_or(0);
     }
-    let licence = format!(
-        "{}\n{}\nlicence: {}\nsource: {}\n{}\n",
-        pack["name"].as_str().unwrap_or_default(),
-        inst["name"].as_str().unwrap_or_default(),
-        pack["licence"].as_str().unwrap_or_default(),
-        pack["source"].as_str().unwrap_or_default(),
-        pack["attribution"].as_str().unwrap_or_default()
-    );
     std::fs::write(out.join("LICENCE.txt"), &licence).map_err(|e| e.to_string())?;
     let var = iid.replace(|c: char| !c.is_ascii_alphanumeric(), "_");
     let tsx = if pitched {

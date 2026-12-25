@@ -690,6 +690,26 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
             })
     }
 
+    /// raea: whether an element's own box draws anything: a background, border, shadow or outline, text of its own (an
+    /// inline root draws all of its inline content's text in its box), or replaced or form content. One that doesn't (a wrapper such as a full-frame AbsoluteFill) adds nothing to a filter
+    /// layer but its descendants (`drawn_bounds`).
+    fn box_paints(&self, node: NodeId) -> bool {
+        let tree = self.dom.as_ref().tree();
+        let n = &tree[node];
+        let Some(s) = n.primary_styles() else { return true };
+        let bg = s.get_background();
+        let border = n.final_layout().border;
+        bg.background_color.resolve_to_absolute(&s.clone_color()).as_srgb_color().components[3] > 0.0
+            || bg.background_image.0.iter().any(|i| !matches!(i, style::values::computed::image::Image::None))
+            || border.top + border.right + border.bottom + border.left > 0.0
+            || !s.get_effects().box_shadow.0.is_empty()
+            || s.get_outline().outline_width.0.to_f64_px() > 0.0
+            || n.element_data().is_some_and(|e| e.image_data().is_some() || e.sub_doc_data().is_some() || e.text_input_data().is_some())
+            || ["input", "select", "button", "textarea", "img", "svg", "canvas", "video", "iframe"].contains(&&**n.local_name())
+            || n.flags.is_inline_root()
+            || n.children.iter().any(|c| matches!(&tree[*c].data, NodeData::Text(t) if !t.content.trim().is_empty()))
+    }
+
     /// raea: the paint phase a child of an element belongs to (Appendix E, see [`Phase`]), and whether it's an in-flow
     /// block drawn a phase at a time: one in a block formatting context that clips nothing, isn't replaced or a form
     /// control and isn't a stacking context (which effects, clip-path and mask make) or part of a 3D rendering context
@@ -722,6 +742,64 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
         (if plain { Phase::Blocks } else { Phase::Inlines }, plain)
     }
 
+    /// raea: the boxes `node_id` and its descendants draw, in its own space: `scrollable_overflow`'s walk (blitz-dom's
+    /// resolve_transforms), cut on each axis an element clips (both, under `contain: paint`) to that element's box
+    /// grown by its overflow-clip-margin, as its clip cuts what is drawn (the root element clips nothing: `should_clip`).
+    /// The overflow itself reaches through every clip, so a layer made from it is as large as content nobody sees: a
+    /// filtered card around a small clipping box with a page of content in it would be drawn into a texture the size
+    /// of the page. With `own_filter`, grown by the reach of the element's own filter, which draws past its boxes (a
+    /// descendant's drop shadow). An element whose box draws nothing (`box_paints`) gives only its descendants' boxes,
+    /// and None when nothing in it draws: a full-frame wrapper around a 200 px square is a layer the square's size, as
+    /// Chrome sizes a filter's input by what's drawn. At 2160x3840 every filtered wrapper was a frame-sized image, and
+    /// Vello's atlas held six (#125).
+    fn drawn_bounds(&self, node_id: NodeId, own_filter: bool) -> Option<Rect> {
+        let dom = self.dom.as_ref();
+        let node = dom.get_node(node_id)?;
+        let size = node.final_layout().size;
+        let own = Rect::new(0.0, 0.0, size.width as f64 * self.scale, size.height as f64 * self.scale);
+        let styles = node.primary_styles();
+        let (clips_x, clips_y, grow) = styles.as_ref().filter(|_| self.root_element_id != Some(node_id)).map_or((false, false, 0.0), |s| {
+            let (b, paint) = (s.get_box(), contains_paint(s));
+            (paint || !matches!(b.overflow_x, Overflow::Visible), paint || !matches!(b.overflow_y, Overflow::Visible), s.get_margin().overflow_clip_margin.offset.0.px() as f64 * self.scale.max(1.0))
+        });
+        let filtered = |r: Rect| match styles.as_ref().filter(|_| own_filter).and_then(|s| convert_filters(&s.get_effects().filter.0)) {
+            Some(f) => {
+                let reach = f.expansion_rect();
+                Rect::new(r.x0 + reach.x0, r.y0 + reach.y0, r.x1 + reach.x1, r.y1 + reach.y1)
+            }
+            None => r,
+        };
+        let clip = own.inflate(grow.max(0.0), grow.max(0.0));
+        let paints = self.box_paints(node_id);
+        if clips_x && clips_y && paints {
+            return Some(filtered(clip));
+        }
+        let mut all = paints.then_some(own);
+        let in_flow = node.layout_children.borrow();
+        let in_flow = in_flow.iter().flatten().copied().filter(|&c| dom.get_node(c).is_some_and(|c| !c.is_out_of_flow()));
+        let pseudos = [node.before(), node.after()].into_iter().flatten().filter(|&c| dom.get_node(c).is_some_and(|c| !c.is_out_of_flow()));
+        for child_id in in_flow.chain(node.hoisted_children.borrow().iter().copied()).chain(pseudos) {
+            let Some(child) = dom.get_node(child_id) else { continue };
+            let at = child.final_layout().location;
+            let mut to_own = Affine::translate((at.x as f64 * self.scale, at.y as f64 * self.scale));
+            if let Some(t) = child.transform().as_deref() {
+                to_own *= *t;
+            }
+            if let Some(b) = self.drawn_bounds(child_id, true) {
+                let b = to_own.transform_rect_bbox(b);
+                all = Some(all.map_or(b, |a| a.union(b)));
+            }
+        }
+        let mut all = all?;
+        if clips_x {
+            (all.x0, all.x1) = (all.x0.max(clip.x0), all.x1.min(clip.x1));
+        }
+        if clips_y {
+            (all.y0, all.y1) = (all.y0.max(clip.y0), all.y1.min(clip.y1));
+        }
+        Some(filtered(all))
+    }
+
     fn render_element(
         &self,
         scene: &mut impl PaintScene,
@@ -730,6 +808,7 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
         clip_rect: Rect,
     ) {
         let node = &self.dom.as_ref().tree()[node_id];
+        let _painting = crate::Painting::enter(node_id);
 
         // raea: a plane of a 3D rendering context is drawn by its root, sorted by depth, not in paint order (and a
         // projective one again, inside its warp layer)
@@ -803,13 +882,15 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
         // The root element's overflow is propagated to the viewport (which is clipped by the
         // window/surface bounds), so the root element must not clip its own overflow.
         let is_root_element = self.root_element_id == Some(node_id);
+        // raea: an inline <svg>'s overflow clip is drawn by draw_svg, and only when its drawing spills past its
+        // viewport: the UA sheet's `overflow: clip` on every svg would otherwise be a clip layer for every icon (#251)
+        let is_inline_svg = node.element_data().is_some_and(|e| &*e.name.local == "svg" && matches!(e.image_data(), Some(blitz_dom::node::ImageData::Svg(_))));
         let should_clip = !is_root_element
             && (is_image
                 || is_sub_doc
                 || is_text_input
                 || contain_paint
-                || !matches!(overflow_x, Overflow::Visible)
-                || !matches!(overflow_y, Overflow::Visible));
+                || (!is_inline_svg && (!matches!(overflow_x, Overflow::Visible) || !matches!(overflow_y, Overflow::Visible))));
 
         // Apply padding/border offset to inline root
         let taffy::Layout {
@@ -1088,6 +1169,11 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
 
         // Compute clip-path (if any) and wrap all rendering in a clip layer
         let clip_path_shape = cx.clip_path_shape();
+        // raea: a clip-path with no area (an inset that clips everything, a circle(0)) hides the element and all it
+        // draws, its shadows and outline included, as `clip: rect()` of no area does below (raea #250)
+        if clip_path_shape.as_ref().is_some_and(|(p, _)| p.bounding_box().is_zero_area()) {
+            return;
+        }
         let has_clip_path = clip_path_shape.is_some();
         let clip_fill = clip_path_shape.as_ref().map_or(peniko::Fill::NonZero, |s| s.1);
         let default_clip = cx.frame.border_box_path();
@@ -1149,6 +1235,18 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
                     None if has_url => None,
                     None => convert_filters(&effects.filter.0).map(Arc::new),
                 };
+                // raea: a filter of opacity() functions alone is the group's alpha, as the `opacity` property is (Filter
+                // Effects 1 §10.9 scales the result's alpha), so it's drawn as the layer's alpha, not as a filter: a
+                // filtered element is an image the size of its box in Vello's atlas (8192 px a side), and twelve
+                // full-frame `filter: opacity()` layers at 2160x3840 (a motion blur of <Freeze> samples) outgrew it,
+                // so the frame was drawn without them (#96)
+                let only_opacity = !has_url && !effects.filter.0.is_empty() && effects.filter.0.iter().all(|f| matches!(f, crate::filters::StyloFilter::Opacity(_)));
+                let (filter, opacity) = if only_opacity {
+                    (None, opacity * effects.filter.0.iter().map(|f| if let crate::filters::StyloFilter::Opacity(a) = f { a.0 } else { 1.0 }).product::<f32>())
+                } else {
+                    (filter, opacity)
+                };
+                let has_opacity = has_opacity || opacity < 1.0;
                 // raea: backdrop-filter's url()s the same way, the backdrop clipped to the border box as its other
                 // filters are; a url() to no <filter> leaves the backdrop unfiltered
                 let has_backdrop_url = effects.backdrop_filter.0.iter().any(|f| matches!(f, crate::filters::StyloFilter::Url(_)));
@@ -1182,6 +1280,32 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
                     .unwrap_or(Rect::ZERO);
 
                 let mut effect_layer_clip = cx.frame.border_box_path().bounding_box();
+                // the boxes drawn, None when the element and everything in it draws nothing (its border box then stays)
+                let mut drawn: Option<Rect> = None;
+                // raea: a filter's input is all the element draws, what its descendants draw outside its box
+                // included, as Chrome filters it (a 0x0 wrapper's absolutely positioned children were cut off at its
+                // box, a blur's reach of them left): its boxes up to the clips in their way (`drawn_bounds`), and the
+                // same of each out-of-flow box its stacking context paints past its clip, from a containing block
+                // above it (#39's `from_above`: the walk doesn't meet those), where hoisted_content_bbox places it.
+                // The stacking context's other boxes are met by the walk, under the clips they're painted under
+                if filter.is_some() {
+                    drawn = self.drawn_bounds(node_id, false);
+                    for hoisted in node.stacking_context.iter().flat_map(|sc| sc.children.iter()).filter(|c| cx.from_above(c.node_id)) {
+                        let Some(child) = self.dom.as_ref().get_node(hoisted.node_id) else { continue };
+                        let (p, at) = (hoisted.position(node.tree(), node_id), child.final_layout().location);
+                        let mut to_own = Affine::translate(((p.x + at.x) as f64 * self.scale, (p.y + at.y) as f64 * self.scale));
+                        if let Some(t) = child.transform().as_deref() {
+                            to_own *= *t;
+                        }
+                        if let Some(b) = self.drawn_bounds(hoisted.node_id, true) {
+                            let b = to_own.transform_rect_bbox(b);
+                            drawn = Some(drawn.map_or(b, |d| d.union(b)));
+                        }
+                    }
+                    if let Some(d) = drawn {
+                        effect_layer_clip = d;
+                    }
+                }
                 effect_layer_clip.x0 += filter_expansion_area.x0;
                 effect_layer_clip.y0 += filter_expansion_area.y0;
                 effect_layer_clip.x1 += filter_expansion_area.x1;
@@ -1278,6 +1402,9 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
                                     x: -node.scroll_offset().x * self.scale,
                                     y: -node.scroll_offset().y * self.scale,
                                 });
+                                // raea: a stacking context's negative z-index children go under its own content
+                                // (CSS 2.1 Appendix E step 3): its text was drawn first and they covered it (#241)
+                                cx.draw_negative_z(scene, cx.transform, child_clip_rect);
                                 cx.draw_image(scene);
                                 #[cfg(feature = "svg")]
                                 cx.draw_svg(scene);
@@ -1288,7 +1415,7 @@ impl<'dom, 'a> BlitzDomPainter<'dom, 'a> {
                                 cx.draw_text_input_text(scene, content_position);
                                 cx.draw_inline_layout(scene, content_position);
                                 cx.draw_marker(scene, content_position);
-                                cx.draw_children(scene, cx.transform, child_clip_rect);
+                                cx.draw_from_z_zero(scene, cx.transform, child_clip_rect);
                                 cx.draw_select_chevron(scene);
                             },
                         );
@@ -1435,12 +1562,49 @@ fn halve(src: &RasterImageData) -> RasterImageData {
     RasterImageData::new(w, h, Arc::new(out))
 }
 
-/// The level of `image` to sample when it is drawn at `scale` of its size: the image itself, or a halving of it
-fn mip_level(image: &RasterImageData, scale: f64) -> RasterImageData {
+/// raea: halvings of an image handed over ready made, largest first: a video's frame, halved on its decoder's thread.
+/// Not every halving need be there, and the image itself may come without its pixels (only its size): it is then
+/// drawn from these alone (video_level). Kept while the image lives, as the ones made here are.
+pub fn preload_mips(image: &RasterImageData, levels: Vec<RasterImageData>) {
+    MIPS.with_borrow_mut(|mips| {
+        mips.retain(|_, (weak, _)| weak.upgrade().is_some());
+        mips.insert(image.data.id(), (image.data.downgrade(), Some(levels)));
+    });
+}
+
+/// How many times `image` is halved to be sampled at `scale` of its size: the most that leaves it at least the
+/// size it is drawn.
+fn halvings_at(image: &RasterImageData, scale: f64) -> usize {
     let mut want = 0;
     while scale * f64::from(1u32 << (want + 1)) <= 1.0 && image.width >> (want + 1) >= 1 && image.height >> (want + 1) >= 1 {
         want += 1;
     }
+    want
+}
+
+/// A video's frame as it is drawn at `scale` of its size: nothing is halved for it here (it is a new picture each
+/// time), so of the halvings it came with (preload_mips) the smallest still at least the size mip_level would
+/// sample, else the largest. The frame itself when it came with none, or is drawn at over half its size and has
+/// its pixels.
+fn video_level(image: &RasterImageData, scale: f64) -> RasterImageData {
+    let whole = image.data.data().len() >= image.width as usize * image.height as usize * 4;
+    let want = halvings_at(image, scale);
+    if want == 0 && whole {
+        return image.clone();
+    }
+    MIPS.with_borrow(|mips| match mips.get(&image.data.id()) {
+        Some((_, Some(levels))) if !levels.is_empty() => {
+            let least = (image.width >> want).max(1);
+            levels.iter().rev().find(|l| l.width >= least).unwrap_or(&levels[0]).clone()
+        }
+        _ => image.clone(),
+    })
+}
+
+/// The level of `image` to sample when it is drawn at `scale` of its size: the image itself, or a halving of it,
+/// made now if it isn't there yet (an img's, once).
+fn mip_level(image: &RasterImageData, scale: f64) -> RasterImageData {
+    let want = halvings_at(image, scale);
     if want == 0 {
         return image.clone();
     }
@@ -1664,7 +1828,7 @@ impl ElementCx<'_, '_> {
     /// raea: the element's text as a mask (background-clip: text, #37): its glyphs where they're drawn, opaque and
     /// without their shadows, for the background group under them to keep only what they cover (DestIn). Its own
     /// inline layout and, as Chrome's, the text of every element inside it at its place, unscrolled: Chrome 148 masks
-    /// a scroller's background with its text as at scrollTop 0 (bench/background-clip-text/check.sh's scrolled case).
+    /// a scroller's background with its text as at scrollTop 0 (tools/bench/background-clip-text/check.sh's scrolled case).
     pub(super) fn draw_text_mask(&self, scene: &mut impl PaintScene) {
         if let Some(text_layout) = self.element.inline_layout_data.as_ref().filter(|_| self.node.flags.is_inline_root()) {
             let l = self.node.final_layout();
@@ -1708,12 +1872,30 @@ impl ElementCx<'_, '_> {
                     (pos.y - text_layout.block_offset as f64 - (layout.padding.top + layout.border.top) as f64) * self.scale,
                 ))
                 * Affine::scale(self.scale);
+            // raea: an inline element's background images (#248), drawn by an ElementCx whose box is `at` (its
+            // fragments side by side, in CSS px from the root's border box), with its own borders and padding (an
+            // inline box has no Taffy layout of its own; a percentage padding is of the root's content width)
+            let content_width = CSSPixelLength::new(layout.content_box_width());
+            let images = |scene: &mut _, id: NodeId, at: Rect| {
+                let Some(node) = self.context.dom.get_node(id) else { return };
+                let Some(st) = node.primary_styles() else { return };
+                let (b, p) = (st.get_border(), st.get_padding());
+                let pad = |v: &style::values::computed::NonNegativeLengthPercentage| v.0.resolve(content_width).px();
+                let mut l = taffy::Layout::new();
+                l.size = taffy::Size { width: at.width() as f32, height: at.height() as f32 };
+                l.border = taffy::Rect { left: b.border_left_width.0.to_f32_px(), right: b.border_right_width.0.to_f32_px(), top: b.border_top_width.0.to_f32_px(), bottom: b.border_bottom_width.0.to_f32_px() };
+                l.padding = taffy::Rect { left: pad(&p.padding_left), right: pad(&p.padding_right), top: pad(&p.padding_top), bottom: pad(&p.padding_bottom) };
+                // the box's corner at device scale: border_box is in CSS px, an ElementCx's transform in device px
+                let t = border_box * Affine::translate((at.x0, at.y0)) * Affine::scale(1.0 / self.scale);
+                self.context.element_cx(node, l, t, None).draw_inline_background_images(scene);
+            };
             crate::text::draw_inline_backgrounds(
                 scene,
                 text_layout.layout.lines(),
                 self.context.dom,
                 border_box,
                 self.node.id,
+                images,
             );
 
             // Render text selection highlight (if any) using cached selection ranges
@@ -1726,16 +1908,19 @@ impl ElementCx<'_, '_> {
 
             // Render text
             let mut draw_text_context = self.context.draw_text_context.borrow_mut();
+            // raea: where the box's content ends for an ellipsis or a clamp, in the unrounded layout the text was laid out
+            // in. The rounded box can be up to a pixel narrower than the text it shrink-wraps (each edge rounds on its
+            // own), which cut a word that fits ("Frog" to "Fr…" in a grid of picker cells)
+            let content_end = self.node.unrounded_layout().content_box_width() * text_layout.layout.scale();
             // raea: text-overflow: ellipsis on a box that clips its overflow (Blitz drew the text cut off)
             draw_text_context.ellipsis = self.node.primary_styles().and_then(|s| {
                 let clips = !matches!(s.get_box().clone_overflow_x(), Overflow::Visible);
                 let end = s.get_text().text_overflow.second.clone();
-                (clips && matches!(end, style::values::specified::text::TextOverflowSide::Ellipsis))
-                    .then(|| layout.content_box_width() * text_layout.layout.scale())
+                (clips && matches!(end, style::values::specified::text::TextOverflowSide::Ellipsis)).then_some(content_end)
             });
             // raea: -webkit-line-clamp: its lines only, the last ending in an ellipsis (blitz-dom ends the box there)
             let keep = self.node.primary_styles().and_then(|s| blitz_dom::util::clamped_lines(&s)).filter(|&n| text_layout.layout.len() > n);
-            draw_text_context.clamp = keep.map(|n| (n - 1, layout.content_box_width() * text_layout.layout.scale()));
+            draw_text_context.clamp = keep.map(|n| (n - 1, content_end));
             crate::text::stroke_text(
                 scene,
                 text_layout.layout.lines().take(keep.unwrap_or(usize::MAX)),
@@ -1868,7 +2053,7 @@ impl ElementCx<'_, '_> {
         }
     }
 
-    /// raea: a number field's spin buttons while it's hovered or focused, as Chrome on macOS draws them (bevy-tsx's
+    /// raea: a number field's spin buttons while it's hovered or focused, as Chrome on macOS draws them (raea-runtime-blitz's
     /// controls.rs): a 15x16 box at the content box's right, centred, an arrow up and one down in rows 1, 3, 5, 7
     /// pixels wide, unsmoothed
     fn draw_spin_buttons(&self, scene: &mut impl PaintScene) {
@@ -1891,7 +2076,7 @@ impl ElementCx<'_, '_> {
         }
     }
 
-    /// raea: a closed select's chevron, as Chrome on macOS draws it (bevy-tsx's controls.rs): a 10x6 vee stroked
+    /// raea: a closed select's chevron, as Chrome on macOS draws it (raea-runtime-blitz): a 10x6 vee stroked
     /// 1.8px in the select's text colour, 4px in from its right, centred
     fn draw_select_chevron(&self, scene: &mut impl PaintScene) {
         if self.element.name.local != local_name!("select") || self.element.attr(local_name!("multiple")).is_some() {
@@ -2014,8 +2199,13 @@ impl ElementCx<'_, '_> {
         parent_style_transform: Affine,
         clip_rect: Rect,
     ) {
-        // Negative z_index hoisted nodes
+        self.draw_negative_z(scene, parent_style_transform, clip_rect);
+        self.draw_from_z_zero(scene, parent_style_transform, clip_rect);
+    }
 
+    /// raea: the negative z-index children of this stacking context, which paint over its background and under
+    /// everything else of it, its own text included (#241)
+    fn draw_negative_z(&self, scene: &mut impl PaintScene, parent_style_transform: Affine, clip_rect: Rect) {
         if let Some(hoisted) = &self.node.stacking_context {
             for hoisted_child in hoisted.neg_z_hoisted_children().filter(|c| !self.from_above(c.node_id)) {
                 let position = hoisted_child.position(self.node.tree(), self.node.id);
@@ -2033,7 +2223,10 @@ impl ElementCx<'_, '_> {
                 (0..clips).for_each(|_| scene.pop_layer());
             }
         }
+    }
 
+    /// raea: the children in tree order, then the positive z-index ones (see [`Self::draw_negative_z`])
+    fn draw_from_z_zero(&self, scene: &mut impl PaintScene, parent_style_transform: Affine, clip_rect: Rect) {
         // Regular children
         if paint_phases() {
             for phase in [Phase::Blocks, Phase::Floats, Phase::Inlines, Phase::Positioned] {
@@ -2204,6 +2397,15 @@ impl ElementCx<'_, '_> {
         let b = tree.root().abs_stroke_bounding_box();
         let (sw, sh) = (svg_size.width(), svg_size.height());
         let spills = b.left() < -0.01 || b.top() < -0.01 || b.right() > sw + 0.01 || b.bottom() > sh + 0.01;
+        // raea: an inline <svg>'s clip is its `overflow` (the UA sheet's `svg|svg:not(:root) { overflow: clip }`), so
+        // `overflow: visible` draws what reaches past its viewport, as Chrome does: a 1x1 svg drawing particles in page
+        // coordinates drew nothing (raea #251). An SVG image (<img>) is always clipped to its box.
+        let b = self.style.get_box();
+        let clips = !inline || !matches!(b.overflow_x, Overflow::Visible) || !matches!(b.overflow_y, Overflow::Visible);
+        if spills && !clips {
+            anyrender_svg::render_svg_tree_in(scene, &tree, transform, host, in_css);
+            return;
+        }
         if spills {
             self.context.layer_manager.maybe_with_layer(scene, true, 1.0, self.transform, &self.frame.content_box_path(), None, None, |scene| {
                 anyrender_svg::render_svg_tree_in(scene, &tree, transform, host, in_css);
@@ -2304,10 +2506,20 @@ impl ElementCx<'_, '_> {
                 }
             }
             // raea: a minified <img> is drawn from its halving nearest its drawn size (mip_level); a <video>'s frames
-            // are each a new picture, so they're drawn as they come, as raea's GPU-texture videos are
+            // are each a new picture, so one is drawn from the halvings it came with (preload_mips), as it comes
+            // when it came with none
             let outer = self.transform.determinant().abs().sqrt();
-            let mip = quality != peniko::ImageQuality::Low && self.element.name.local == local_name!("img");
-            let level = if mip { mip_level(image, x_scale.min(y_scale) * outer) } else { image.clone() };
+            let level = if self.element.name.local == local_name!("video") {
+                video_level(image, x_scale.min(y_scale) * outer)
+            } else if quality != peniko::ImageQuality::Low && self.element.name.local == local_name!("img") {
+                mip_level(image, x_scale.min(y_scale) * outer)
+            } else {
+                image.clone()
+            };
+            // a frame that came as its size alone, and nothing to draw it from: nothing is drawn
+            if level.data.data().len() < level.width as usize * level.height as usize * 4 {
+                return;
+            }
             let (lx, ly) = (image.width as f64 / level.width as f64, image.height as f64 / level.height as f64);
             let image = &level;
             let transform = self
@@ -2425,6 +2637,14 @@ fn create_css_rect(style: &ComputedValues, layout: &Layout, scale: f64) -> CssBo
     let mut frame = CssBox::new(border_box, border, padding, outline_width, border_radii);
     frame.outline_offset = style.get_outline().outline_offset.to_f64_px() * scale;
     frame
+}
+
+/// raea: whether `contain: paint` clips an element's contents, as render_element's `contain_paint` has it (not a
+/// non-atomic inline's, nor an internal table box's other than a cell)
+fn contains_paint(styles: &style::properties::ComputedValues) -> bool {
+    let display = styles.clone_display();
+    let table_part = display.outside() == DisplayOutside::InternalTable && display.inside() != DisplayInside::TableCell;
+    styles.get_box().clone_contain().contains(Contain::PAINT) && !display.is_inline_flow() && !table_part
 }
 
 /// raea: what an overflow clip clips to: overflow-clip-margin's visual box (the padding box by default), grown by its

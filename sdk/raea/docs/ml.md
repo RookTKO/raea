@@ -1,6 +1,6 @@
 # Models in compositions and games (raea/ml)
 
-A composition or a game can run an ONNX model on the engine's ONNX Runtime (the `raea-sys-ml` crate, `systems/ml/`). The model is
+A composition or a game can run an ONNX model on the engine's ONNX Runtime (`raea-zoo`'s `ml` module, `zoo/ml/`). The model is
 loaded once per process and shared by every caller; a game may run it inside its step and fold the result into its
 state, because a CPU run gives the same outputs for the same inputs every time. Speech (`raea/speech`, see
 [speech.md](speech.md)) is built on the same runtime.
@@ -31,8 +31,8 @@ state, because a CPU run gives the same outputs for the same inputs every time. 
 4. **Heavy models: ask ahead.** `net.run` waits for the run. For a model that takes longer than a frame, start it
    with `const job = net.request(feeds)` and join it a few frames later with `job.result()`. Keep the job's id (a
    string) in the state; `new Job(id).result()` works from any frame.
-5. **Check it plays as it renders**: log a play's input and render the logged play (`sdk/react/bench/ml/check.sh` does this
-   for the chaser, pixel for pixel).
+5. **Check it plays as it renders**: log a play's input (`raea play --input-log`) and render the logged play; the two
+   should match pixel for pixel.
 
 The worked example is `sdk/react/bench/ml/chaser/`: a 487-byte two-layer policy net (`tools/make_policy.py` writes the
 ONNX protobuf directly, with no `onnx` package) steering a dot after the arrow-key target ("chaser", a game), and the
@@ -63,17 +63,17 @@ freed 30 s after its last release (`release(true)`: at once), and `loadModel` lo
 
 ## Under the hood
 
-- `systems/ml/src/lib.rs`: the session builder (`raea_sys_ml::session`, shared with the legacy app's voice), the registry (holds, release
+- `zoo/ml/mod.rs`: the session builder (`raea_zoo::ml::session`, shared with the legacy app's voice), the registry (holds, release
   timer), seeded jobs on a worker thread, tensor conversion.
-- `systems/ml/src/models.rs`: the model cache and its Hugging Face downloads (`ensure`).
-- `runtime/calls/src/ml.rs`: the `ml.*` native calls (`ml.load`, `ml.run`, `ml.request`, `ml.result`, `ml.poll`,
+- `zoo/ml/models.rs`: the model cache and its Hugging Face downloads (`ensure`).
+- `engine/runtime/calls/src/ml.rs`: the `ml.*` native calls (`ml.load`, `ml.run`, `ml.request`, `ml.result`, `ml.poll`,
   `ml.release`, `ml.loaded`). Tensors cross as `{type, shape, data}` with `data` the base64 of the little-endian bytes.
 - `sdk/raea/src/ml.ts`: the SDK.
-- `systems/ml/tests/runtime.rs`: the conformance test (the chaser's policy run twice to the same bits; Silero VAD when it's in
+- `zoo/tests/ml.rs`: the conformance test (the chaser's policy run twice to the same bits; Silero VAD when it's in
   the model cache).
 
 raea-runtime-react's `ml` feature (on by default) carries all of this; the legacy app builds raea-runtime-react without it, and its voice uses
-raea-sys-ml directly.
+raea-zoo's ml directly.
 
 ## A small language model, later
 

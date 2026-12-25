@@ -11,6 +11,12 @@
 svg|*:not(svg|svg), svg|*:not(svg|foreignObject) > svg|svg {
     transform-origin: 0 0;
 }
+/* raea: Chrome's svg.css clips an inner <svg> to its viewport (`svg:not(:root) { overflow: hidden }`), which
+ * `overflow: visible` lifts (raea #251). `clip` rather than `hidden`, so an svg is no scroll container and lays out
+ * as it did (a flex item keeps its automatic minimum size); blitz-paint's draw_svg reads it */
+svg|svg:not(:root) {
+    overflow: clip;
+}
 
 @font-face {
     font-family: -moz-bullet-font;
@@ -1188,8 +1194,8 @@ slot {
     }
 }
 
-/* raea: bevy-tsx's 3D view (engine/page/src/view3d.rs): a block its camera draws into; its parts aren't boxes */
+/* raea: the page's 3D view (raea-runtime-blitz): a block its camera draws into; its parts aren't boxes */
 view3d { display: block; }
 mesh3d, light3d { display: none; }
-/* raea: the page root under a modal's body or html pointer-events: none (engine/page/src/host.rs) */
+/* raea: the page root under a modal's body or html pointer-events: none (engine/runtime/blitz/src/host.rs) */
 [raea-inert] { pointer-events: none; }

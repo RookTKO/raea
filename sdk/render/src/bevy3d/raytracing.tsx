@@ -1,37 +1,38 @@
-// Ray-traced lighting: Bevy's Solari (docs/raytracing.feature RT3), on the camera it's inside.
+// Ray-traced light on the camera it's inside: <Pathtracer>, raea's reference path tracer,
+// and <SolariLighting>, kept as a name for the traced preset (Bevy's Solari was deleted: renderer plan R9).
 import { BevyComponent } from "../3d";
 
-export interface SolariLightingProps {
-  /** ReSTIR: reuse light samples between pixels and frames (finer shadows, steadier in hard light; slower). Off by
-   * default, as Bevy has it */
-  restir?: boolean;
-  /** how many times light bounces (Bevy's default when left out) */
-  bounces?: number;
-  /** start the lighting's history again (a cut) */
-  reset?: boolean;
-}
+/** what <SolariLighting> takes: nothing of Solari's any more (its props are ignored, and raea says so once) */
+export type SolariLightingProps = Record<string, unknown>;
 
-/** Ray-traced direct and indirect light for the <Camera3d> it's inside (Bevy's SolariLighting): shadows, bounce
- * light and reflections traced against the scene, in place of shadow maps. Needs a GPU with ray queries (Apple
- * silicon on Metal, RTX on Vulkan); elsewhere the scene draws raster-lit and raea says so. On the Mac MetalFX's
- * temporal denoiser cleans it up (RT4; RAEA_SOLARI_DENOISE=0 shows the raw noise). A <Character> (skinned, morphed) stays raster-lit: Bevy 0.20's
- * Solari can't trace it (RT5). */
-export function SolariLighting(p: SolariLightingProps = {}) {
-  if (p.bounces !== undefined && !(Number.isInteger(p.bounces) && p.bounces >= 0)) throw new RangeError(`SolariLighting: bounces is a whole number, got ${p.bounces}`);
-  const value: Record<string, unknown> = {};
-  if (p.restir !== undefined) value.restir = p.restir;
-  if (p.bounces !== undefined) value.max_bounces = p.bounces;
-  if (p.reset !== undefined) value.reset = p.reset;
-  return <BevyComponent type="bevy_solari::realtime::SolariLighting" value={value} />;
+/** The traced preset on the <Camera3d> it's inside, the same as `<Camera3d traced>`: raea GI, light bounced off every
+ * surface from the sun, the sky, emissive surfaces and point and spot lights. It was Bevy's Solari until renderer plan
+ * R9; projects written for that keep working, and the props they pass are ignored. Prefer `<Camera3d traced>`. */
+export function SolariLighting(_p: SolariLightingProps = {}) {
+  return <BevyComponent type="raea_sys_rt::gi::Traced" />;
 }
 
 export interface PathtracerProps {
   /** start the accumulation again */
   reset?: boolean;
+  /** how many times a render draws each frame, each draw one more sample a pixel, the last kept (1 by default): 256 or
+   * more converges a reference still. Its accumulation starts afresh each frame, so a moved part isn't smeared */
+  samples?: number;
+  /** whether its rays walk the fog volumes, scattering in the air (true by default); false for a frame without the
+   * air */
+  media?: boolean;
 }
 
-/** Bevy's reference path tracer for the <Camera3d> it's inside: slow and exact, accumulating over frames while the
- * view holds still. For stills to check a look against, not for motion. Same GPU needs as <SolariLighting>. */
+/** raea's reference path tracer for the <Camera3d> it's inside: slow and exact, accumulating over frames while the
+ * view holds still. For stills to check a look against, not for motion. Hardware rays where the GPU has them, raea's
+ * soft rays elsewhere. */
 export function Pathtracer(p: PathtracerProps = {}) {
-  return <BevyComponent type="bevy_solari::pathtracer::Pathtracer" value={{ reset: p.reset ?? false }} />;
+  if (p.samples !== undefined && !(Number.isInteger(p.samples) && p.samples >= 1)) throw new RangeError(`Pathtracer: samples must be a whole number from 1, got ${p.samples}`);
+  const settings = p.samples !== undefined || p.media !== undefined;
+  return (
+    <>
+      <BevyComponent type="raea_sys_rt::pathtracer::Pathtracer" value={{ reset: p.reset ?? false }} />
+      {settings && <BevyComponent type="raea_sys_rt::pathtracer::PathtracerSettings" value={{ samples: p.samples ?? 1, media: p.media ?? true }} />}
+    </>
+  );
 }

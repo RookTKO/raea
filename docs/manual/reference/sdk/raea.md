@@ -38,7 +38,7 @@ See [Your first video](../../start/first-video.md) for the whole loop, and
 import { AbsoluteFill, ACTION_KEY, actionsIn, Animate } from "raea"
 ```
 
-`raea` exports 18 components, 8 hooks, 52 functions, 8 values, 91 types. Source: [sdk/raea/src/index.tsx](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/src/index.tsx).
+`raea` exports 25 components, 9 hooks, 59 functions, 7 values, 115 types. Source: [sdk/raea/src/index.tsx](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/src/index.tsx).
 
 ## Components
 
@@ -52,13 +52,13 @@ A box over the whole of its parent, laid out as a flex column; `style` is merged
 | `className` | `string` | Tailwind or CSS classes |
 | `children` | `ReactNode` | what fills it |
 
-Used in: [ui/images/image_node](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node.tsx), [ui/images/ui_texture_slice_flip_and_tile](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice_flip_and_tile.tsx), [ui/images/image_node_resizing](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node_resizing.tsx), [ui/images/ui_texture_atlas_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas_slice.tsx), [ui/images/ui_texture_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice.tsx), [ui/images/ui_texture_atlas](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas.tsx), [ui/layout/grid](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/grid.tsx), [ui/layout/ghost_nodes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/ghost_nodes.tsx), and 95 more.
+Used in: [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [2d/move_sprite](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/move_sprite.tsx), [2d/rotate_to_cursor](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotate_to_cursor.tsx), [2d/rotation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotation.tsx), and 34 more.
 
 ### `Animate`
 
 <Animate>, memoised by its props' content (React skips a render whose props fingerprint matches the last). The
 fingerprint is on it as `Animate.fingerprint` for a runtime's own bailout. Its declaration is the engine's
-Animation (@bevy raea_core_animate::spec::Animation), typed from the registry (animate.gen.ts), sent as data-raea-anim and
+Animation (@bevy raea_core_ease::spec::Animation), typed from the registry (animate.gen.ts), sent as data-raea-anim and
 read back as that type by sdk/react animate.rs.
 
 Also takes the props of [`AnimateOwnProps`](animation.md#animateownprops).
@@ -69,9 +69,41 @@ Sound in step with the frame; no picture. A muted or ended Audio is silent.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `src` (required) | `string \| GeneratedAsset` | a file URL, or a generated asset from lyria() or sao() |
+| `src` (required) | `string \| GeneratedAsset` | a file URL (staticFile), or a generated sound from sao() |
 
 Also takes the props of [`MediaProps`](video.md#mediaprops).
+
+### `Captions`
+
+Captions of everything said in the edit, in the brand's caption style, in a safe band.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `region` | `RegionName` | the band they sit in (Region): "bottom" by default, "top" when something owns the bottom |
+| `said` | `readonly TimelineWord[]` | the cut's words, in frames on its clock, when the edit's own (useWords, from the words.json `raea cut` writes) aren't this cut's: an edit holding several cuts passes each its words (12-05: agents with six cuts in one edit wrote their own captions at a typed top, in the app's zones, for want of this) |
+| `words` | `number` | the most words a caption holds (3) |
+| `pause` | `number` | a pause longer than this many frames starts a new caption (8) |
+| `fix` | `Record<string, string>` | how a misheard word is written on screen, keyed by how the transcript has it, case ignored ({ "acme": "ACME" }) |
+| `size` | `number` | the size in px at 1080 wide, scaled with the frame's width (84; never under 60) |
+| `accent` | `boolean` | light the word being said in the accent colour (off for portrait clips) |
+| `motion` | `boolean` | Ease each phrase into place over 120 ms. On for portrait Clip captions unless styled with a class or transform. |
+| `style` | `CSSProperties` | merged over the caption's own style |
+| `className` | `string` | Tailwind or CSS classes on the caption |
+| `children` | `(words: TimelineWord[], saying: number) => ReactNode` | draws one caption yourself: its words, and which one is being said (-1 between words) |
+
+### `Clip`
+
+A take's clip, playing from its frame 0: the video filling the frame (style overrides it), its parts joined with a
+12 ms fade and every other part after a jump punched in, and its words given to what's inside, so a <Captions>
+there needs nothing passed. It draws nothing else.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `of` (required) | `Take` | the clip, from take() |
+| `punch` | `number` | how far each part after a jump is punched in (1.08): the take's skip reads as a cut, not a glitch; 1 for none |
+| `children` | `ReactNode` | what goes over it (its <Captions>, titles): their useWords and <Captions> read the clip's words |
+
+Also takes the props of [`MediaProps`](video.md#mediaprops); [`VideoProps`](video.md#videoprops) (`framing`, `punchIn`, `matte`).
 
 ### `Clock`
 
@@ -106,9 +138,31 @@ Declares a composition inside the root. It draws nothing itself; a renderer find
 | `fps` (required) | `number` | frames a second |
 | `durationInFrames` (required) | `number` | its length in frames |
 | `defaultProps` | `P` | the props it's rendered with (JSON-like values only) |
-| `edit` | `Edit` | a hand edit laid over the composition (docs/craft-system.md, L): written back by the app's timeline |
+| `calculateMetadata` | `CalculateMetadata<P>` | its size, rate, length or props worked out from the props it's rendered with (`defaultProps` under the command line's `--props`): what it returns replaces the values above, so one composition renders a video per props file. It returns its values directly, not a promise |
+| `controls` | `Controls<P>` | the composition's controls: which of its defaultProps a person may tune, and how. Each names a defaultProps key, whose value is the control's; the feed's Controls panel shows them on the timeline and a change reaches the live picture as that prop |
+| `edit` | `Edit` | a hand edit laid over the composition: written back by the app's timeline |
 
-Used in: [ui/images/image_node](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node.tsx), [ui/images/ui_texture_slice_flip_and_tile](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice_flip_and_tile.tsx), [ui/images/image_node_resizing](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node_resizing.tsx), [ui/images/ui_texture_atlas_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas_slice.tsx), [ui/images/ui_texture_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice.tsx), [ui/images/ui_texture_atlas](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas.tsx), [ui/layout/grid](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/grid.tsx), [ui/layout/ghost_nodes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/ghost_nodes.tsx), and 148 more.
+Used in: [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [2d/move_sprite](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/move_sprite.tsx), [2d/rotate_to_cursor](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotate_to_cursor.tsx), [2d/rotation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotation.tsx), and 87 more.
+
+### `Effect`
+
+The picture under it, through the effect, for as long as its <Sequence> runs.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `kind` (required) | `string` | which effect: blur, mono, sepia, vivid, faded, contrast, bright, dark, invert or hue; with `parts`, its own name |
+| `parts` | `EffectPart[]` | an effect of its own, as CSS filter functions (a plugin's): each [function, value at amount 0, value at amount 1, unit], such as [["blur", 0, 6, "px"], ["saturate", 1, 1.6]] |
+| `amount` | `number` | how much of it, from 0 (none) to 1 (all, the default) |
+| `in` | `number` | frames it takes to come on at its part's start (0: on at once) |
+| `out` | `number` | frames it takes to go off by its part's end (0: off at once) |
+
+### `EmojiText`
+
+text with each run of emoji in the colour emoji faces (EMOJI_FONTS), the rest in the text's own font
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `text` (required) | `string` | the text, emoji and all |
 
 ### `Freeze`
 
@@ -118,6 +172,20 @@ Shows its children as they are at `frame`, whatever the parent's frame.
 | --- | --- | --- |
 | `frame` (required) | `number` | the frame its children see, whatever the parent's frame |
 | `children` | `ReactNode` | what's held |
+
+### `HugText`
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `lines` (required) | `string[]` | the lines, top to bottom |
+| `fill` | `string` | the box's colour |
+| `color` | `string` | the text's colour |
+| `radius` | `number` | how round the corners are, in px (clamped where two lines' widths differ by less) |
+| `padX` | `number` | room each side of a line's words, in px |
+| `padY` | `number` | room above and below a line's words, in px |
+| `align` | `"center" \| "left" \| "right"` | where the lines sit against each other |
+| `className` | `string` | classes for the text (its font, size, weight): the box is sized from them |
+| `style` | `CSSProperties` | the wrapper's own style, merged over its layout |
 
 ### `Img`
 
@@ -167,14 +235,36 @@ The master: every sound in the composition brought to `lufs` integrated loudness
 
 ### `Nudge`
 
-Moves its child by (x, y): an element gets the move in front of its own transform; a component, whose box it
-can't reach, moves inside a full-frame layer.
+Places its child: an element gets the move in front of its own transform and the fade times its own opacity; a
+component, whose box it can't reach, or a part with a mask, is placed inside a full-frame layer.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `x` | `number` | how far to move it, in the composition's pixels |
 | `y` | `number` | how far to move it down, in the composition's pixels |
+| `scale` | `number` | how much bigger (2) or smaller (0.5), about its centre |
+| `rotate` | `number` | a turn, in degrees, about its centre |
+| `opacity` | `number` | 0 (gone) to 1 (as it was), times its own opacity |
+| `mirror` | `boolean` | flipped left to right |
+| `crop` | `[left: number, top: number, right: number, bottom: number]` | how much is cut off its left, top, right and bottom, each a share of that side from 0 to 0.9 |
+| `mask` | `Mask` | what of it is seen: a shape in shares of the frame (line, mirror, circle, rect, heart, star), turned, feathered or inverted (sdk/video cutout.ts, TL7f) |
+| `blend` | `Blend` | how it is drawn over what is under it: screen, multiply, overlay and the rest of CSS's blend modes |
+| `chroma` | `ChromaKey` | a colour taken out of it, as a green screen is: { color, strength, shadow } |
+| `adjust` | `Adjust` | its brightness, contrast, saturation, exposure, sharpen, highlights, shadows, temperature, tint, fade, vignette and grain, each 0 as shot (sdk/video adjust.ts, TL7g) |
+| `keys` | `Partial<Record<NudgeProp, NudgeKey[]>>` | any of the above over time: its keys, each [frame, value, ease?], in frames from where this part's time starts (its <Sequence>'s first frame), by the names in NUDGE_KEYED ("mask.x", "chroma.strength", "crop.left" for what is inside a mask, a key or a crop). A keyed property's still value is ignored. |
 | `children` | `ReactNode` | the part it places: an element, or a component, which moves inside a full-frame layer |
+
+### `OffthreadVideo`
+
+`<Video>` under the name a project moving from another React video tool may use for it, with its props.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `framing` | `"face"` | ours: frame the take on the largest face |
+| `punchIn` | `number` | ours: multiplies the framing's scale (1.15 is the usual) |
+| `matte` | `VideoMatte` | ours: its cutout: the mattes made of its file, which it wears as its mask, so what is cut out shows what is under it |
+
+Also takes the props of [`MediaProps`](video.md#mediaprops).
 
 ### `Overlay`
 
@@ -213,6 +303,8 @@ Shifts time by `from` and shows its children only for `durationInFrames` frames.
 | `className` | `string` | the wrapping box's classes |
 | `children` | `ReactNode` | what plays in it, at its own local time |
 
+Used in: [manual: hello](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/hello.tsx).
+
 ### `Series`
 
 Plays its Series.Sequence children back to back, each shifted by its own offset.
@@ -240,6 +332,17 @@ render gives the same element back.
 
 Also takes the props of [`StaggerProps`](animation.md#staggerprops) (`each`, `grid`, `exitEach`); [`AnimateOwnProps`](animation.md#animateownprops).
 
+### `Transition`
+
+Its children, coming in over the part's first frames, going out over its last, and moving by a Combo throughout.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `in` | `TransitionEdge` | over the part's first frames |
+| `out` | `TransitionEdge` | over the part's last frames |
+| `combo` | `ComboLoop` | a Combo over the whole part: a cycle every `frames`, from its first frame |
+| `children` | `ReactNode` | the part it brings in and takes out: what the <Sequence> holds |
+
 ### `Video`
 
 A video clip in step with the frame; `data-source-time` is the source time (seconds) to show.
@@ -248,10 +351,21 @@ A video clip in step with the frame; `data-source-time` is the source time (seco
 | --- | --- | --- |
 | `framing` | `"face"` | ours: frame the take on the largest face |
 | `punchIn` | `number` | ours: multiplies the framing's scale (1.15 is the usual) |
+| `matte` | `VideoMatte` | ours: its cutout: the mattes made of its file, which it wears as its mask, so what is cut out shows what is under it |
 
 Also takes the props of [`MediaProps`](video.md#mediaprops).
 
 ## Hooks
+
+### `useControl`
+
+A control's value as the frame is drawn: the composition's prop of that name, the
+value a person set on the live stage or, in a render, its defaultProps. For a part deep in the tree, so the value
+needn't be passed down as a prop; the root component can read its props as any component does.
+
+```ts
+function useControl<T = unknown>(name: string): T
+```
 
 ### `useCurrentFrame`
 
@@ -261,7 +375,7 @@ The frame being rendered, counted from the start of the nearest enclosing Sequen
 function useCurrentFrame(): number
 ```
 
-Used in: [ui/scroll_and_overflow/overflow_transform](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/scroll_and_overflow/overflow_transform.tsx), [ui/render_ui_to_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/render_ui_to_texture.tsx), [ui/ui_material](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/ui_material.tsx), [ui/styling/gradients](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/styling/gradients.tsx), [ui/text/text_debug](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/text/text_debug.tsx), [ui/text/text](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/text/text.tsx), [ui/text/font_atlas_debug](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/text/font_atlas_debug.tsx), [3d/fog_volumes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog_volumes.tsx), and 43 more.
+Used in: [2d/move_sprite](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/move_sprite.tsx), [2d/rotation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotation.tsx), [2d/sprite_animation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite_animation.tsx), [2d/sprite_scale](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite_scale.tsx), [2d/sprite_sheet](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite_sheet.tsx), [2d/sprite_tile](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite_tile.tsx), [2d/text2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/text2d.tsx), [3d/3d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/3d_shapes.tsx), and 39 more.
 
 ### `useGameEvents`
 
@@ -284,12 +398,12 @@ in order. Frames count from the nearest enclosing Sequence, so a game starts whe
 function useGameState<S>(initial: S, step: Step<S>): S
 ```
 
-Used in: [shader/shader_prepass](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_prepass.tsx), [shader/sprite_material](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/sprite_material.tsx).
+Used in: [shader/shader_prepass](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_prepass.tsx), [shader/sprite_material](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/sprite_material.tsx), [manual: squash](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/squash.tsx).
 
 ### `useInput`
 
 This frame's input ({keys: []} when there was none). Its `gamepads` are Bevy's (bevy_gilrs's Gamepad entities, read
-by engine/render's gamepad_keys):
+by engine/runtime/render's gamepad_keys):
 
 Bevy: `bevy_input::gamepad::Gamepad`.
 
@@ -318,15 +432,18 @@ function useSong(map: SongMap, options?: UseSongOptions): SongMoment & { song: S
 
 ### `useVideoConfig`
 
-The settings of the composition being rendered (a Sequence's width and height win inside it).
+The settings of the composition being rendered (inside a Sequence, its width, height and length win).
 
 ```ts
 function useVideoConfig(): VideoConfig
 ```
 
+Used in: [manual: title](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/title.tsx), [manual: turntable](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/turntable.tsx).
+
 ### `useWords`
 
-Every word heard on the timeline, in the frames of the nearest enclosing Sequence.
+Every word heard on the timeline, in the frames of the nearest enclosing Sequence: inside a <Clip>, its take's words
+as the clip plays them; elsewhere the Clock's.
 
 ```ts
 function useWords(): TimelineWord[]
@@ -342,12 +459,28 @@ The actions handed in this frame, in order.
 function actionsIn(input: FrameInput): { name: string; args: any; }[]
 ```
 
-### `applyActions`
+### `cancelRender`
 
-`state` with this frame's handed-in actions run on it, in order (an unknown name is skipped).
+Fail the render: the error goes where a composition's throw goes (a data-raea-error the render reports and stops on).
 
 ```ts
-function applyActions<S>(actions: PanelActions<S>, state: S, input: FrameInput): S
+function cancelRender(err: unknown): void
+```
+
+### `captionAt`
+
+The caption on screen at frame `f`: from its first word until the next starts, or `pause` frames after its last.
+
+```ts
+function captionAt(groups: TimelineWord[][], f: number, pause?: number): number
+```
+
+### `continueRender`
+
+Release a hold delayRender opened; the last one released wakes the frame. A handle already released does nothing.
+
+```ts
+function continueRender(handle: number): void
 ```
 
 ### `curveFn`
@@ -358,12 +491,36 @@ A curve name as a function (the engine's easing::Easing::parse, the same names).
 function curveFn(name: string, fps?: number): (t: number) => number
 ```
 
-### `delay`
+### `delayRender`
 
-The same move later by `frames`.
+Hold the frame until `continueRender(handle)`. `label` names it if it's still open when its time runs out.
 
 ```ts
-function delay(m: MoveLike, frames: number): Move
+function delayRender(label?: string, options?: { timeoutInMilliseconds?: number; } | undefined): number
+```
+
+### `effectAt`
+
+How much of the effect is on at `frame` of a part `duration` frames long, coming on over `enter` and off over `exit`.
+
+```ts
+function effectAt(frame: number, duration: number, enter?: number, exit?: number): number
+```
+
+### `effectFilter`
+
+The CSS filter of `kind` at `amount` (0 to 1, clamped); undefined for a kind raea doesn't draw.
+
+```ts
+function effectFilter(kind: string, amount?: number): string | undefined
+```
+
+### `effectPartsError`
+
+Why `parts` isn't an effect's parts, or undefined when it is.
+
+```ts
+function effectPartsError(parts: unknown): string | undefined
 ```
 
 ### `fade`
@@ -372,14 +529,6 @@ opacity 0 to 1 over `frames` (6).
 
 ```ts
 function fade(o?: { frames?: number; ease?: Curve; }): Move
-```
-
-### `feedIn`
-
-What the app tells the panels, by name ("transcript", "object"); undefined until it has.
-
-```ts
-function feedIn<T = any>(input: FrameInput, what: string): T | undefined
 ```
 
 ### `fill`
@@ -398,16 +547,6 @@ Finds the composition frame where `phrase` is said in a transcript.
 function findPhrase(words: readonly HeardWord[], phrase: string, options?: WordOptions): number
 ```
 
-### `fish`
-
-Retired on 2026-11-05: Fish narration is no longer part of raea. Narrate with `<Speech text start>` from
-raea/speech (Pocket TTS, on this computer), or make a line with a `raea gen` step on `fish:<model>` and your own
-FISH_API_KEY. Kept as a name only, so an older edit says what to use instead of failing to bundle.
-
-```ts
-function fish(text: string, _options?: Record<string, unknown>): never
-```
-
 ### `getCompositions`
 
 The compositions the registered root declares, in order.
@@ -416,12 +555,30 @@ The compositions the registered root declares, in order.
 function getCompositions(): RegisteredComposition[]
 ```
 
+### `getInputProps`
+
+The props given on the command line (`raea render --props '{"n": 2}'` or `--props props.json`), anywhere in a
+program; `{}` when none were. A composition's component gets them over its `defaultProps`.
+
+```ts
+function getInputProps<T extends Record<string, unknown> = Record<string, unknown>>(): T
+```
+
 ### `gridDelay`
 
 A grid item's distance from an origin, in steps (raea-animate's StaggerPattern::Grid, the same rule).
 
 ```ts
 function gridDelay(cols: number, rows: number, from: GridFrom, index: number): number
+```
+
+### `groupWords`
+
+The edit's words in captions: a new one after `max` words, after a word ending in punctuation, and after a pause of
+more than `pause` frames.
+
+```ts
+function groupWords(words: TimelineWord[], max?: number, pause?: number): TimelineWord[][]
 ```
 
 ### `inState`
@@ -442,9 +599,22 @@ range (`extend`, the default, carries on; `clamp` holds the end value; `identity
 function interpolate(x: number, input: readonly number[], output: readonly number[], options?: InterpolateOptions): number
 ```
 
+Used in: [manual: hello](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/hello.tsx), [manual: turntable](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/turntable.tsx).
+
+### `interpolateColors`
+
+`interpolate` for CSS colours: `input` mapped through `inputRange` to a colour between the two of `outputRange` it
+falls between, mixed in sRGB with alpha, as `rgba(r, g, b, a)` (channels rounded to whole numbers). Any CSS colour
+the canvas parses: a name, #rgb, #rrggbb(aa), rgb(a)() or hsl(a)(). Held at the end colours outside the range;
+`options` can change that and add an easing, as `interpolate`'s.
+
+```ts
+function interpolateColors(input: number, inputRange: readonly number[], outputRange: readonly string[], options?: InterpolateOptions): string
+```
+
 ### `isGeneratedAsset`
 
-Whether a value is a generated asset (what sao, tokensynthNote and lyria return), not a file path.
+Whether a value is a generated asset (what sao and tokensynthNote return), not a file path.
 
 ```ts
 function isGeneratedAsset(v: unknown): v is GeneratedAsset
@@ -457,14 +627,6 @@ frame, "keyup:K" for each released (keep last frame's keys in the game state to 
 
 ```ts
 function keyEdges(prev: readonly string[] | undefined, now: readonly string[] | undefined): string[]
-```
-
-### `lyria`
-
-Music an older edit generated (30 seconds by default). Retired: a take already made plays, a new one is refused.
-
-```ts
-function lyria(prompt: string, options?: { seconds?: number; }): GeneratedAsset
 ```
 
 ### `machine`
@@ -512,6 +674,14 @@ Every step at once.
 function parallel(...steps: Step[]): Group
 ```
 
+### `partsFilter`
+
+The CSS filter of an effect given as parts, at `amount` (0 to 1, clamped).
+
+```ts
+function partsFilter(parts: EffectPart[], amount?: number): string
+```
+
 ### `pop`
 
 scale `from` (0.6), `peak` (1.08) at `frames`/2, 1 at `frames` (8); in over 3 frames.
@@ -545,12 +715,14 @@ a slow push-in on footage: scale 1 to 1 + `amount` (0.04) across `frames` (90), 
 function pushIn(o?: { amount?: number; frames?: number; }): Move
 ```
 
-### `regionBand`
+### `random`
 
-Works out the vertical band each name stands for, given perception and the composition size.
+A number in [0, 1) from a seed, a string or a number: the same on every frame, every run and every machine, so a
+scatter seeded `random("star" + i)` holds still while the frames change. A number seeds as its text (1 and "1" give
+the same). `null` is `Math.random()`, which raea seeds per frame. `hash01` is the same for integers only.
 
 ```ts
-function regionBand(name: RegionName, width: number, height: number, perception: Perception, margin?: number): Band
+function random(seed: string | number | null): number
 ```
 
 ### `registerRoot`
@@ -561,7 +733,7 @@ Names the root component the renderer starts from, and records its compositions.
 function registerRoot(given: ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentType): void
 ```
 
-Used in: [ui/images/image_node](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node.tsx), [ui/images/ui_texture_slice_flip_and_tile](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice_flip_and_tile.tsx), [ui/images/image_node_resizing](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node_resizing.tsx), [ui/images/ui_texture_atlas_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas_slice.tsx), [ui/images/ui_texture_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice.tsx), [ui/images/ui_texture_atlas](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas.tsx), [ui/layout/grid](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/grid.tsx), [ui/layout/ghost_nodes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/ghost_nodes.tsx), and 148 more.
+Used in: [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [2d/move_sprite](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/move_sprite.tsx), [2d/rotate_to_cursor](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotate_to_cursor.tsx), [2d/rotation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotation.tsx), and 87 more.
 
 ### `replayDecider`
 
@@ -614,14 +786,6 @@ Each step when the one before it ends (`gap` frames apart: sequenceGap).
 function sequence(...steps: Step[]): Group
 ```
 
-### `sequenceGap`
-
-Each step when the one before it ends, `gap` frames later (a negative gap overlaps them).
-
-```ts
-function sequenceGap(gap: number, ...steps: Step[]): Group
-```
-
 ### `slam`
 
 a hit: scale `from` (1.3), `dip` (0.96) at `frames`/2, 1 at `frames` (8); in over 2 frames.
@@ -654,6 +818,22 @@ Where the song is at `t` seconds: a pure function of the map.
 function songAt(map: SongMap, t: number): SongMoment
 ```
 
+### `speedLength`
+
+How many frames `span` source frames take under the curve (points from speedPoints).
+
+```ts
+function speedLength(ps: SpeedPoint[], span: number): number
+```
+
+### `speedPoints`
+
+The points checked and in order, one at each end.
+
+```ts
+function speedPoints(owner: string, curve: SpeedPoint[]): SpeedPoint[]
+```
+
 ### `spring`
 
 A damped spring's value at `frame`: from `from` (0) to `to` (1), started `delay` frames late, by its `config`
@@ -663,6 +843,8 @@ stretches it to end at that frame. `measureSpring` says how long one takes to se
 ```ts
 function spring(opts: SpringOptions): number
 ```
+
+Used in: [manual: title](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/title.tsx).
 
 ### `stagger`
 
@@ -688,7 +870,7 @@ The URL of a file in the space's media folder, each path segment URL-encoded.
 function staticFile(path: string): string
 ```
 
-Used in: [ui/images/image_node](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node.tsx), [ui/images/ui_texture_slice_flip_and_tile](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice_flip_and_tile.tsx), [ui/images/image_node_resizing](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/image_node_resizing.tsx), [ui/images/ui_texture_atlas_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas_slice.tsx), [ui/images/ui_texture_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_slice.tsx), [ui/images/ui_texture_atlas](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/images/ui_texture_atlas.tsx), [ui/layout/grid](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/grid.tsx), [ui/layout/ghost_nodes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/layout/ghost_nodes.tsx), and 100 more.
+Used in: [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [2d/move_sprite](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/move_sprite.tsx), [2d/rotate_to_cursor](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotate_to_cursor.tsx), [2d/rotation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/rotation.tsx), [2d/sprite](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite.tsx), [2d/sprite_animation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite_animation.tsx), and 60 more.
 
 ### `stepAll`
 
@@ -704,6 +886,15 @@ a strike-through line drawn: width 0 to 100% over `frames` (8).
 
 ```ts
 function strike(o?: { frames?: number; ease?: Curve; }): Move
+```
+
+### `takes`
+
+A function that makes clips of the takes in `table`: take(name, from, to). `points` are the places
+`raea check TAKE... -o points.json` wrote, keyed by take name, for the takes whose own `points` aren't given.
+
+```ts
+function takes(table: Record<string, TakeSource>, points?: Record<string, Places>): (name: string, from: Edge, to: Edge, options?: TakeOptions) => Take
 ```
 
 ### `tick`
@@ -735,14 +926,6 @@ Steps placed in time (a sequence of them). Each part's start is decided here, on
 function timeline(...steps: Step[]): Plan
 ```
 
-### `toMove`
-
-A name, a move or several moves together, as one move.
-
-```ts
-function toMove(m: MoveLike): Move
-```
-
 ### `track`
 
 A track: `track({ 0: 30, 6: 0 })` is a 30 px rise over 6 frames, out-cubic by default.
@@ -754,7 +937,7 @@ function track<V = string | number>(keys: Keys<V>, ease?: Curve | Curve[], opts?
 ### `transitionOf`
 
 The transition a step took, read from two snapshots of one machine (null when none fired): how a trace that only
-sees states (a playtest over a game's pure fold) recovers the TransitionRecord a sink would have had, minus evidence.
+sees states (a game's pure fold) recovers the TransitionRecord a sink would have had, minus evidence.
 
 ```ts
 function transitionOf(m: AnyMachine, before: Snapshot<string> | undefined, after: Snapshot<string>): TransitionRecord | null
@@ -792,33 +975,21 @@ The easing curves, each a function of progress 0..1: `linear`, `quad`, `cubic`, 
 `back`, `elastic`, `bounce` and `bezier(x1, y1, x2, y2)`, eased in as they are; `Easing.out(f)` and `Easing.inOut(f)`
 turn one round. Pass one as `interpolate`'s `easing`.
 
-### `FEED_KEY`
+Used in: [manual: turntable](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/turntable.tsx).
 
-The prefix of the keys the app hands every panel for what it knows: `feed:transcript` (the conversation's last lines,
-[{ who: "you" | "agent" | "tool" | "note", text, live }]), `feed:object` (the object on the stage: { name, kind }) and
-`feed:stage` (what the object publishes with data-feed-publish, as a panel's publishes reach the object) and
-`feed:player` (the stage's player: { frame, frames, rate, playing }; frames is 0 for a game, which runs on).
-Handed in only on the frame it changes (and when the panel opens), so keep it in state:
-`useGameState([], (s, input) => feedIn(input, "transcript") ?? s)`. A panel standing in for the terminal sends by
-publishing { send: { n, text } } (a higher n is a new message); a panel drives the player by publishing
-{ control: { n, do: "play" | "pause" | "seek", frame } } the same way.
+### `EFFECTS`
 
 ### `firstDecider`
 
 The default decider: the first candidate.
 
-### `MEDIA_ROOT`
+### `HOLD_TIMEOUT_MS`
 
-Where the space's media folder is served from.
+How long a hold may stay open before the render fails naming it, unless delayRender is told otherwise.
 
 ### `moves`
 
 The named moves by name, as `enter="rise"` finds them.
-
-### `SPACE_KEY`
-
-The prefix of the key the app holds on the stage for each panel that publishes (`data-feed-publish` on an element):
-`space:PANEL JSON`, held while the value stands, so the object on the stage reads what the panels picked.
 
 ## Types
 
@@ -878,7 +1049,7 @@ type AnimateProps = AnimateOwnProps & { [attr: string]: unknown }
 
 One element's declared animation.
 
-Rust: `raea_core_animate::spec::Animation`.
+Rust: `raea_core_ease::spec::Animation`.
 
 | Field | Type | What it is |
 | --- | --- | --- |
@@ -893,7 +1064,7 @@ Rust: `raea_core_animate::spec::Animation`.
 
 One key: a value at a local frame, and the curve from it to the next key.
 
-Rust: `raea_core_animate::spec::AnimKey`.
+Rust: `raea_core_ease::spec::AnimKey`.
 
 | Field | Type | What it is |
 | --- | --- | --- |
@@ -906,7 +1077,7 @@ Rust: `raea_core_animate::spec::AnimKey`.
 
 Keyframes on one property.
 
-Rust: `raea_core_animate::spec::AnimTrack`.
+Rust: `raea_core_ease::spec::AnimTrack`.
 
 | Field | Type | What it is |
 | --- | --- | --- |
@@ -928,12 +1099,37 @@ type AnyMachine = Machine<any, any, string, string>
 ### `AssetKind`
 
 ```ts
-type AssetKind = "lyria" | "sao" | "tokensynth"
+type AssetKind = "sao" | "tokensynth"
 ```
 
 ### `AudioProps`
 
 The props of [`Audio`](#audio), tabled there.
+
+### `CalculateMetadata`
+
+What `calculateMetadata` is given and may return.
+
+```ts
+type CalculateMetadata = (given: { defaultProps: P; props: P; compositionId: string }) => { durationInFrames?: number; width?: number; height?: number; fps?: number; props?: P; } | void
+```
+
+### `CaptionsProps`
+
+The props of [`Captions`](#captions), tabled there.
+
+### `ChoiceControl`
+
+One of a list: a string or a number from `options`.
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `kind` (required) | `"choice"` | what it is: one of a list |
+| `options` (required) | `readonly (string \| number)[]` | what it may be, in the order the panel lists them (at least one, none twice) |
+| `label` | `string` | what the panel calls it (the key when left out) |
+| `group` | `string` | the panel's group it sits in ("Grade", "Camera"); ungrouped controls come first |
+| `cost` | `ControlCost` | how a change reaches the picture: "live" unless said |
+| `about` | `string` | one line on what it changes, for the panel's tooltip and an agent reading the code |
 
 ### `ChoicePoint`
 
@@ -949,13 +1145,54 @@ A choice point as a decider sees it: which machine, where, and the candidates wh
 | `ctx` (required) | `C` | the context the machine drives |
 | `env` (required) | `E` | whatever the step was given as env |
 
+### `ClipProps`
+
+The props of [`Clip`](#clip), tabled there.
+
 ### `ClockProps`
 
 The props of [`Clock`](#clock), tabled there.
 
+### `ColourControl`
+
+A colour: a hex string, "#rgb", "#rgba", "#rrggbb" or "#rrggbbaa".
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `kind` (required) | `"colour"` | what it is: a colour |
+| `label` | `string` | what the panel calls it (the key when left out) |
+| `group` | `string` | the panel's group it sits in ("Grade", "Camera"); ungrouped controls come first |
+| `cost` | `ControlCost` | how a change reaches the picture: "live" unless said |
+| `about` | `string` | one line on what it changes, for the panel's tooltip and an agent reading the code |
+
 ### `CompositionProps`
 
 The props of [`Composition`](#composition), tabled there.
+
+### `Control`
+
+```ts
+type Control = NumberControl | SwitchControl | ChoiceControl | ColourControl | TextControl
+```
+
+### `ControlCost`
+
+How a change to a control reaches the picture. `live` (the default): the running stage draws it at once, as a
+prop. `reopen`: the stage opens the file again first, for what a running 3D world keeps from its first frame (a
+shape, a model's file, an instance count, a picture map, a shader). `resim`: everything from the frame it changes
+on is worked out again, for state carried from frame to frame (physics, particles, a game's fold).
+
+```ts
+type ControlCost = "live" | "reopen" | "resim"
+```
+
+### `Controls`
+
+A composition's controls, by the defaultProps key each one tunes.
+
+```ts
+type Controls = { readonly [K in keyof P & string]?: Control }
+```
 
 ### `Curve`
 
@@ -1032,6 +1269,28 @@ a split, a cut word or a moved span is a change to this list; the length becomes
 | Field | Type | What it is |
 | --- | --- | --- |
 | `segments` | `readonly (readonly [number, number])[]` | the composition's own frame ranges, [from, to), played one after another |
+| `scale` | `number` | the composition drawn at this fraction of its size (above 0, at most 1), what is where kept: it is laid out at its width and height (useVideoConfig still says them) and the whole drawn smaller, so a 3D view traces fewer pixels. A draft's, where a smaller picture changes nothing that ships: the app's composition drafts and a scene's kept frames draw at 0.5 |
+
+### `EffectKind`
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `kind` (required) | `string` | its name in the composition's code: <Effect kind> |
+| `title` (required) | `string` | what the person sees |
+| `filter` (required) | `(amount: number) => string` | the CSS filter at `amount` |
+
+### `EffectPart`
+
+An effect as data: each part one CSS filter function, its value going
+from `from` (amount 0, where it changes nothing) to `to` (amount 1), with its unit: ["blur", 0, 6, "px"].
+
+```ts
+type EffectPart = [fn: string, from: number, to: number, unit?: string]
+```
+
+### `EffectProps`
+
+The props of [`Effect`](#effect), tabled there.
 
 ### `ExtrapolateMode`
 
@@ -1067,7 +1326,7 @@ The props of [`Freeze`](#freeze), tabled there.
 
 | Field | Type | What it is |
 | --- | --- | --- |
-| `kind` (required) | `AssetKind` | which generator makes it: lyria (music), sao (sound effects) or tokensynth (an instrument's note) |
+| `kind` (required) | `AssetKind` | which generator makes it: sao (sound effects) or tokensynth (an instrument's note) |
 | `prompt` (required) | `string` | what to make, in words |
 | `seconds` (required) | `number` | how long it is |
 | `id` (required) | `string` | a stable hash of kind, prompt and seconds |
@@ -1095,6 +1354,10 @@ A trigger: polled each step while its state is active (the context, and whatever
 ```ts
 type Guard = (ctx: C, env: E) => boolean
 ```
+
+### `HugTextProps`
+
+The props of [`HugText`](#hugtext), tabled there.
 
 ### `ImgProps`
 
@@ -1162,15 +1425,16 @@ The props of [`Loop`](#loop), tabled there.
 | Field | Type | What it is |
 | --- | --- | --- |
 | `src` (required) | `string` | the file: staticFile("clip.mp4"), or a generated asset |
-| `startFrom` | `number` | the media's own frame it starts playing from (0); the same as trimBefore |
-| `endAt` | `number` | the media's frame it stops before (exclusive): it holds the last frame, or loops; the same as trimAfter |
-| `trimBefore` | `number` | frames of the media cut off its start (the newer name for startFrom) |
-| `trimAfter` | `number` | the media's frame it's cut at (the newer name for endAt) |
+| `startFrom` | `number` | where in the media it starts playing (0), counted in the composition's frames, not the media's own: a 24 fps clip in a 60 fps film starts at its 4 s with startFrom={240}; the same as trimBefore |
+| `endAt` | `number` | where in the media it stops (exclusive), in the composition's frames like startFrom: it holds the last frame, or loops; the same as trimAfter |
+| `trimBefore` | `number` | how much of the media is cut off its start, in the composition's frames (the newer name for startFrom) |
+| `trimAfter` | `number` | where the media is cut, in the composition's frames (the newer name for endAt) |
 | `volume` | `VolumeProp` | linear gain, 1 being unity (0.5 is about -6 dB, 1.78 about +5 dB), or a function of the media's own frame |
 | `gainDb` | `VolumeProp` | ours: the gain in decibels (or a function of the media's own frame returning it); wins over volume |
 | `fadeIn` | `number` | ours: seconds to ramp the sound in from silence at its start (applied by the renderer at the audio's rate) |
-| `fadeOut` | `number` | ours: seconds to ramp the sound out to silence at its end |
+| `fadeOut` | `number` | ours: seconds to ramp the sound out to silence by its end: the end of its Sequence or Loop pass, or endAt, whichever comes first (one removed some other way fades out after it's gone) |
 | `playbackRate` | `number` | how fast it plays (1): 2 is double speed |
+| `speedCurve` | `SpeedPoint[]` | ours: its speed as a curve over its source, [place, speed] points: the place from 0 (startFrom) to 1 (endAt, which it needs), the speed from 0.1 to 10 and changing in a straight line between two points. Wins over playbackRate; its Sequence is as long as the curve takes (`speedLength`) |
 | `muted` | `boolean` | play no sound |
 | `loop` | `boolean` | start again from `startFrom` when it reaches `endAt` |
 | `bus` | `string` | the bus it plays into: a named channel of the edit's Tone graph (music, sfx, voice, ambience, ui), so it takes that bus's volume, effects and ducking (raea/tone `buses`) |
@@ -1207,6 +1471,30 @@ type MoveName = "rise" | "pop" | "slam" | "slide" | "wipe" | "fill" | "strike" |
 
 The props of [`Nudge`](#nudge), tabled there.
 
+### `NumberControl`
+
+A number, dragged on a slider when it has both ends.
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `kind` (required) | `"number"` | what it is: a number |
+| `min` | `number` | the least it may be |
+| `max` | `number` | the most it may be |
+| `step` | `number` | what one step of the slider or an arrow key moves it by (above 0) |
+| `unit` | `string` | its unit, shown after it ("px", "°", "s") |
+| `label` | `string` | what the panel calls it (the key when left out) |
+| `group` | `string` | the panel's group it sits in ("Grade", "Camera"); ungrouped controls come first |
+| `cost` | `ControlCost` | how a change reaches the picture: "live" unless said |
+| `about` | `string` | one line on what it changes, for the panel's tooltip and an agent reading the code |
+
+### `OffthreadVideoProps`
+
+`<OffthreadVideo>`'s props: `<Video>`'s.
+
+```ts
+type OffthreadVideoProps = VideoProps
+```
+
 ### `PanelAction`
 
 One action: what it does (for the agent), its arguments by name with a few words each, and what it does to the
@@ -1233,6 +1521,17 @@ What perception saw at this frame: the largest face, and the platform's safe are
 | `face` | `Rect` | the largest face's box, when there's one |
 | `safe` | `{ top?: number; bottom?: number }` | px the platform's UI covers at the top and bottom |
 
+### `Places`
+
+where a clip of a take may start (`in`) and end (`out`), [first, last] in the take's seconds (raea check -o)
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `in` (required) | `number[][]` | where a clip may start: [first, last] pairs, in the take's seconds |
+| `out` (required) | `number[][]` | where a clip may end: [first, last] pairs, in the take's seconds |
+| `protected` | `number[][]` | Audible spans in transcript gaps that automatic tightening must preserve (source seconds). |
+| `adjusted` | `number[][]` | Corrections used to measure these places: word index, original start/end, measured start/end. |
+
 ### `Plan`
 
 A timeline's plan: each part's start frame and move, and the whole length.
@@ -1241,24 +1540,6 @@ A timeline's plan: each part's start frame and move, and the whole length.
 | --- | --- | --- |
 | `parts` (required) | `Record<string, { at: number; move: Move }>` | each part's start frame and move, by its name |
 | `frames` (required) | `number` | the whole timeline's length in frames |
-
-### `Playtest`
-
-What a playtester needs from a game, exported beside the view as `export const playtest: Playtest<S> = {...}`
-(sdk/react/docs/playtest.md). Optional: a game without one is played from pixels and events alone. Everything here is
-pure, so a bot steps the game headlessly, restores any state it has seen (states are values) and searches from it;
-whatever it plays is an input timeline `raea render --input` turns back into the same frames.
-
-| Field | Type | What it is |
-| --- | --- | --- |
-| `initial` (required) | `S` | the state at frame 0, as useGameState is given it |
-| `step` (required) | `Step<S>` | the fold useGameState is given: the same function, so a bot plays the game the render shows |
-| `actions` (required) | `string[][]` | the key chords worth trying ([] is "nothing held"); a bot's moves are these, each held some frames |
-| `observe` | `(state: S, frame: number) => O` | what a player could know at this frame, as plain JSON (positions, lives, what's near): a model reads it |
-| `progress` | `(state: S, frame: number) => number` | how far toward the goal, 0..1: search follows it, and "stuck" means it stopped rising |
-| `outcome` | `(state: S, frame: number) => "won" \| "lost" \| null` | "won" when the goal is reached, "lost" on game over, null while play goes on |
-| `events` | `Record<string, (before: S, after: S) => boolean>` | named moments as useGameEvents takes them (a death, a coin): counted, placed and rendered for the judge |
-| `machines` | `(state: S) => Record<string, Watched>` | every state machine in the state, by entity name (`{ player: player.watch(s.player), flow: flow.watch(s) }`): the trace records each one's state and transitions, and the machine checks (coverage, softlocks, unreachable states, reached) read them (sdk/react/docs/state-machines.md) |
 
 ### `ProofInput`
 
@@ -1334,6 +1615,15 @@ The props of [`Region`](#region), tabled there.
 | `fps` (required) | `number` | frames a second |
 | `durationInFrames` (required) | `number` | its length in frames |
 | `defaultProps` (required) | `Record<string, unknown>` | the props it's rendered with (JSON-like values only) |
+| `controls` (required) | `Readonly<Record<string, RegisteredControl>>` | its controls, by defaultProps key, in the order they're declared ({} when it has none) |
+
+### `RegisteredControl`
+
+A control as a registered composition holds it: its cost said.
+
+```ts
+type RegisteredControl = Control & { cost: ControlCost }
+```
 
 ### `SequenceLayout`
 
@@ -1528,6 +1818,12 @@ The props of [`SongPlot`](#songplot), tabled there.
 | `energy` (required) | `number` | its mean energy, 0..1 |
 | `cuts` (required) | `number` | suggested cuts per bar: 0.25, 0.5, 1, 2 or 4 |
 
+### `SpeedPoint`
+
+```ts
+type SpeedPoint = [place: number, speed: number]
+```
+
 ### `SpringConfig`
 
 | Field | Type | What it is |
@@ -1613,6 +1909,67 @@ What a step may be given besides the context and env.
 | `decide` | `Decider` | picks at choice points (default firstDecider) |
 | `trace` | `(r: TransitionRecord) => void` | receives every transition this step takes, as a row |
 
+### `SwitchControl`
+
+On or off: a boolean.
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `kind` (required) | `"switch"` | what it is: on or off |
+| `label` | `string` | what the panel calls it (the key when left out) |
+| `group` | `string` | the panel's group it sits in ("Grade", "Camera"); ungrouped controls come first |
+| `cost` | `ControlCost` | how a change reaches the picture: "live" unless said |
+| `about` | `string` | one line on what it changes, for the panel's tooltip and an agent reading the code |
+
+### `Take`
+
+a clip of a take, ready to play: its edges in the composition's frames (as <Video> takes startFrom and endAt)
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `name` (required) | `string` | the clip's name |
+| `src` (required) | `string` | the take's file |
+| `startFrom` (required) | `number` | the take's frame the clip starts on |
+| `endAt` (required) | `number` | the take's frame it stops before |
+| `frames` (required) | `number` | how long it plays: its parts' frames, end to end. A Sequence holding it is this long |
+| `parts` (required) | `Part[]` | what plays, in order: the take's spans left once its pauses, fillers and repeats are cut (one part when none is) |
+| `words` (required) | `TimelineWord[]` | the words heard in it, in its own frames (0 is its first frame) |
+| `seconds` (required) | `[number, number]` | its edges in the take's seconds, as the check reads them |
+| `rough` (required) | `boolean` | true when the take had no places and its edges were set off its words alone (raea check then backs them) |
+
+### `TakeOptions`
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `fps` | `number` | the composition's frame rate (30) |
+| `reach` | `number` | how far an edge may move to reach a clean place (s): past it, the line is no longer the one meant (0.8) |
+| `lines` | `boolean` | whole lines (true): an edge that would end a line short or open on a sentence's tail moves to the nearest place a line ends or starts whole (within 1.5 s), and a clip with none near is refused with the nearest. false keeps the edges where given, for a fragment that is the beat |
+| `tight` | `number \| false` | the longest pause left inside the clip (s), 0.25 by default, the pace of an edited social cut; the lead-in before its first word and the tail after its last are trimmed to a breath, and fillers and repeated starts come out. false plays it as it was said |
+
+### `TakeSource`
+
+one take as prep gives it: its file (as <Video> takes it), its transcript, and its places when they were made
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `src` (required) | `string` | the take's file, as <Video> takes it |
+| `words` (required) | `readonly GapWord[] \| { words: readonly GapWord[] }` | TAKE.words.json: [{text, start_ms, end_ms}] (or seconds, start and end), or {words: [...]} |
+| `points` | `Places` | where its clips may start and end, when they were made |
+
+### `TextControl`
+
+A string: a title, a caption, a name.
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `kind` (required) | `"text"` | what it is: a string |
+| `multiline` | `boolean` | a box of several lines rather than one |
+| `maxLength` | `number` | the most characters it may hold |
+| `label` | `string` | what the panel calls it (the key when left out) |
+| `group` | `string` | the panel's group it sits in ("Grade", "Camera"); ungrouped controls come first |
+| `cost` | `ControlCost` | how a change reaches the picture: "live" unless said |
+| `about` | `string` | one line on what it changes, for the panel's tooltip and an agent reading the code |
+
 ### `TimelineWord`
 
 | Field | Type | What it is |
@@ -1644,6 +2001,27 @@ many steps in the state at least (`after`), and what to do on the way (`actions`
 ```ts
 type TransitionConfig = Target<N> & When<C, E> & { /** steps in the state before this transition may fire (0) */ after?: number; actions?: Actions<C, E>; /** what the transition means: a decider reads it (a model's option description), reports show it */ description?: string; }
 ```
+
+### `TransitionEdge`
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `kind` (required) | `TransitionKind` | which transition: fade, slide, wipe or zoom |
+| `frames` (required) | `number` | how many of the part's frames it takes |
+
+### `TransitionKind`
+
+fade: through black. slide: in from the right, out to the left. wipe: uncovered from the left, covered from the
+left. zoom: grows in from 85%, shrinks out to 85%, fading. A dissolve between two parts that only touch has no
+frames of the other to mix with, so it is written as a fade.
+
+```ts
+type TransitionKind = "fade" | "slide" | "wipe" | "zoom"
+```
+
+### `TransitionProps`
+
+The props of [`Transition`](#transition), tabled there.
 
 ### `TransitionRecord`
 
@@ -1698,7 +2076,7 @@ type VolumeProp = number | ((mediaFrame: number) => number)
 
 ### `Watched`
 
-A machine's state in some context, for a trace (`Playtest.machines`).
+A machine's state in some context, for a trace.
 
 | Field | Type | What it is |
 | --- | --- | --- |

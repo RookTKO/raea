@@ -1,4 +1,4 @@
-// Bevy v0.20.0 examples/2d/mesh2d_repeated_texture.rs in raea's TSX (docs/control.feature FC0a): three 200 px
+// Bevy v0.20.0 examples/2d/mesh2d_repeated_texture.rs in raea's TSX (docs/bevy-parity.md): three 200 px
 // Rectangles with a ColorMaterial texture, each labelled by a Text2d 125 px above its centre. "Control" at x 0 has
 // panel-border-010.png on its default sampler. "Repeat On" at x -250 has panel-border-010-repeated.png loaded with
 // ImageSamplerDescriptor { address_mode_u/v: Repeat, ..default() } (whose filters are nearest) and a uv_transform of
@@ -8,8 +8,7 @@ import { AbsoluteFill, Composition, registerRoot, staticFile } from "raea";
 import { Canvas3D } from "raea/3d";
 import { Transform } from "raea/transform";
 import { Affine2 } from "raea/math";
-import { ColorMaterial, Mesh2d, Rectangle } from "raea/sprite";
-import { Text2d } from "raea/ui";
+import { ColorMaterial, Mesh2d, Rectangle, Text2d } from "raea/sprite";
 
 const SIDE = 200, OFFSET = 250, LABEL = SIDE / 2 + 25;
 const PLAIN = staticFile("textures/fantasy_ui_borders/panel-border-010.png");
@@ -31,8 +30,8 @@ function Shot() {
             <ColorMaterial texture={p.texture} uv_transform={p.uv} />
           </Mesh2d>
         ))}
+        {PANELS.map((p) => <Text2d key={p.label} transform={Transform.fromXyz(p.x, LABEL, 0)}>{p.label}</Text2d>)}
       </Canvas3D>
-      {PANELS.map((p) => <Text2d key={p.label} transform={Transform.fromXyz(p.x, LABEL, 0)}>{p.label}</Text2d>)}
     </AbsoluteFill>
   );
 }

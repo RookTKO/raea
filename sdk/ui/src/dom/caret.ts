@@ -1,5 +1,5 @@
-// Text geometry the host lays out (docs/ts-native.feature P14a): a range's client rects, and the caret position at a
-// point (caretPositionFromPoint, caretRangeFromPoint). The host answers from the page as the JS wrote it (raea-page's
+// Text geometry the host lays out: a range's client rects, and the caret position at a
+// point (caretPositionFromPoint, caretRangeFromPoint). The host answers from the page as the JS wrote it (raea-runtime-blitz's
 // `text.rects` and `caret.at`, synchronous calls); without one (tests) the text is taken as one line in its parent's
 // box at a fixed advance, enough to keep a caller's arithmetic going.
 import * as wire from "../wire";
@@ -52,7 +52,7 @@ export function rangeRects(r: Range_): DOMRect_[] {
 }
 
 /** The node on the host as wire id `id`: an element or a text. */
-export function nodeByWid(id: number, from: Node_ = doc): Node_ | null {
+function nodeByWid(id: number, from: Node_ = doc): Node_ | null {
   if (from.__wid === id && from._wired) return from;
   for (const k of from._kids) {
     const n = nodeByWid(id, k);

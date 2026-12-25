@@ -12,11 +12,11 @@ export const geo = new Map<number, number[]>();
 
 export const STRIDE = 18;
 
-// the viewport before the first snapshot: what the host knew as the bundle loaded (raea-runtime-js's __ui_viewport), so
+// the viewport before the first snapshot: what the host knew as the bundle loaded (raea_runtime_blitz::js's __ui_viewport), so
 // innerWidth and media queries read in a first render are the page's
 const vp0 = (globalThis as { __ui_viewport?: { w: number; h: number; dpr: number } }).__ui_viewport;
 
-/** the module's state its files assign (each field was a top-level let) */ export const S: { vw: number; vh: number; dpr: number; frameNo: number; pointerCapture: Element_ | null; active: Element_ | null; wantFocus: Element_ | null | undefined; downTarget: Element_ | null; spaceDown: { t: Element_; ok: boolean } | null; focusVisible: boolean } = { vw: vp0?.w ?? 0, vh: vp0?.h ?? 0, dpr: vp0?.dpr ?? 1, frameNo: 0, pointerCapture: null, active: null, wantFocus: undefined, downTarget: null, spaceDown: null, focusVisible: false };
+/** the module's state its files assign (each field was a top-level let) */ export const S: { vw: number; vh: number; dpr: number; dark: boolean; frameNo: number; pointerCapture: Element_ | null; active: Element_ | null; wantFocus: Element_ | null | undefined; downTarget: Element_ | null; spaceDown: { t: Element_; ok: boolean } | null; focusVisible: boolean } = { vw: vp0?.w ?? 0, vh: vp0?.h ?? 0, dpr: vp0?.dpr ?? 1, dark: false, frameNo: 0, pointerCapture: null, active: null, wantFocus: undefined, downTarget: null, spaceDown: null, focusVisible: false };
 
 // ---------------------------------------------------------------- the runner (the mounted driver's batch)
 
@@ -220,7 +220,7 @@ export function effStyle(el: Element_): Record<string, unknown> {
   return { ...el._sheet, ...el._style, ...el._sheetImportant };
 }
 
-/** An HTML page's document (docs/ts-native.feature P27): html and body go on the host under its root (html as the
+/** An HTML page's document: html and body go on the host under its root (html as the
  *  root's only child, body in it), the React root container leaves body, and classes are no longer sent. */
 export function adoptDocument() {
   install();
@@ -288,6 +288,16 @@ function put(k: string, v: unknown) {
 }
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36";
+
+/** The navigator's words for the system raea's window runs on (globalThis.__raea_window.os, std's name, set before the
+ *  page's bundle: the raea app's Tauri shell, or raea-page-host's main.rs); a Mac's when there's no window (a render). Until 0.1.8 a Windows
+ *  PC's page said MacIntel, and a library that picks ⌘ or Ctrl by navigator.platform (CodeMirror's and ProseMirror's
+ *  Mod-) took Ctrl+Z, Ctrl+C and Ctrl+V as a Mac's. Read when asked, so the window's word, set later than this, counts. */
+export function navigatorSystem(os = (globalThis as { __raea_window?: { os?: string } }).__raea_window?.os): { userAgent: string; platform: string; data: string } {
+  if (os === "windows") return { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36", platform: "Win32", data: "Windows" }
+  if (os === "linux") return { userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36", platform: "Linux x86_64", data: "Linux" }
+  return { userAgent: UA, platform: "MacIntel", data: "macOS" }
+}
 
 /** window and document as globals (window is the global object, as in a browser), the element and event
  *  classes, the observers, matchMedia, rAF and getComputedStyle. Must run before a library's modules evaluate
@@ -378,7 +388,21 @@ export function install() {
   const vv: any = new EventTarget_();
   Object.defineProperties(vv, { width: { get: () => S.vw }, height: { get: () => S.vh }, offsetLeft: { value: 0 }, offsetTop: { value: 0 }, pageLeft: { value: 0 }, pageTop: { value: 0 }, scale: { value: 1 } });
   put("visualViewport", vv);
-  put("navigator", { userAgent: UA, platform: "MacIntel", vendor: "Google Inc.", language: "en-US", languages: ["en-US", "en"], maxTouchPoints: 0, onLine: true, cookieEnabled: true, hardwareConcurrency: 8, userAgentData: { brands: [{ brand: "HeadlessChrome", version: "152" }], mobile: false, platform: "macOS" }, clipboard: { writeText: () => Promise.resolve(), readText: () => Promise.resolve("") } });
+  put("navigator", {
+    get userAgent() {
+      return navigatorSystem().userAgent;
+    },
+    get platform() {
+      return navigatorSystem().platform;
+    },
+    // the web's own fields, as a browser has them, on one line (taxonomy.sh S3b reads a line that starts with a
+    // processor's name as a raea prop)
+    vendor: "Google Inc.", language: "en-US", languages: ["en-US", "en"], maxTouchPoints: 0, onLine: true, cookieEnabled: true, hardwareConcurrency: 8,
+    get userAgentData() {
+      return { brands: [{ brand: "HeadlessChrome", version: "152" }], mobile: false, platform: navigatorSystem().data };
+    },
+    clipboard: { writeText: () => Promise.resolve(), readText: () => Promise.resolve("") },
+  });
   g.location ??= { href: "http://localhost/", origin: "http://localhost", protocol: "http:", host: "localhost", hostname: "localhost", port: "", pathname: "/", search: "", hash: "", assign() {}, replace() {}, reload() {} };
   put("CSS", { supports: (p: string, v?: string) => (v === undefined ? false : !/^-webkit-backdrop-filter$/.test(p) && /^[a-z-]+$/.test(p)), escape: cssEscape });
   g.AbortController ??= class {
@@ -413,11 +437,11 @@ export function install() {
   // a key the focused element doesn't hear (or with nothing focused) comes as the host's own keydown: to body
   wire.on("keydown", (v) => run(() => key(S.active ?? body, v)));
   wire.on("keyup", (v) => run(() => keyUp(S.active ?? body, v)));
-  // an img's, video's or audio's source loaded, decoded or seeked (runtime/js src/media_html.rs)
+  // an img's, video's or audio's source loaded, decoded or seeked (engine/runtime/blitz/src/js src/media_html.rs)
   wire.on("media", (v) => run(() => mediaNews(v as MediaNews & { id: number })));
-  // document.fonts: the host's word that no @font-face face is still loading (engine/page host.rs)
+  // document.fonts: the host's word that no @font-face face is still loading (engine/runtime/blitz host.rs)
   wire.on("fonts.ready", () => run(() => fontWaits.splice(0).forEach((done) => done())));
-  // the host's events for this root are Chrome's from now on (runtime/js host.rs: default actions after the
+  // the host's events for this root are Chrome's from now on (engine/runtime/blitz/src/js host.rs: default actions after the
   // handlers, keyup, a secondary press's pointerdown, moves on hover)
   wire.emit("dom", true);
   // the root hears what the document needs from the start (a press anywhere ends a focus, starts a click)
@@ -425,7 +449,7 @@ export function install() {
   // React's handlers on the root container run from its listeners, in both phases
   reactContainer(rootContainer);
   trackFocusVisible();
-  // raea-page's <iframe> documents (RAEA_PAGE_IFRAMES, docs/blitz-bevy.feature B5c): a frame's own window (its URL,
+  // raea-runtime-blitz's <iframe> documents (RAEA_PAGE_IFRAMES): a frame's own window (its URL,
   // parent and top, origin) set over what's installed here, before the app's modules run; nothing without the global
   g.__raea_frame?.installed?.();
 }

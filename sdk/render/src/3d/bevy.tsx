@@ -1,5 +1,6 @@
 // Bevy's own components and resources by type path, and gizmos.
 import { Entity, Vec3, checkTextures, checkVec, colours, node3d, shaderDefs, type ShaderDefs } from "./all";
+import { useSequenceFrames } from "./clock";
 
 export interface BevyComponentProps {
   /** the component's reflected type path, as Bevy's TypeRegistry names it ("avian3d::dynamics::rigid_body::RigidBody") */
@@ -13,11 +14,12 @@ export interface BevyComponentProps {
 
 /** A Bevy component on the part it's inside (a Mesh, a Model, an ImagePlane, a light or the camera), applied through the
  * TypeRegistry: how a compiled-in Bevy plugin is driven (sdk/raea/docs/bevy-plugins.md), and how any of Bevy's own
- * reflected components reaches a part in every build (docs/bevy-ts.feature G1; a `from` frame needs the plugin
+ * reflected components reaches a part in every build (a `from` frame needs the plugin
  * build's frame clock). Agents use the generated, typed wrappers (one per component), not this directly. */
 export function BevyComponent(props: BevyComponentProps) {
   if (typeof props.type !== "string" || !props.type.includes("::")) throw new TypeError(`BevyComponent: type is a full type path (crate::module::Type), got ${JSON.stringify(props.type)}`);
   if (props.from !== undefined && !(Number.isInteger(props.from) && props.from >= 0)) throw new RangeError(`BevyComponent: from is a frame (0 or more), got ${props.from}`);
+  useSequenceFrames("BevyComponent", undefined, [["from", props.from]]);
   return node3d("BevyComponent", { type: props.type, value: props.value ?? null, ...(props.from ? { from: props.from } : {}) });
 }
 
@@ -128,7 +130,7 @@ export interface ShaderMeshProps {
   scale?: Vec3 | number;
 }
 
-/** A mesh drawn by a material written here in WESL or WGSL (docs/bevy-ts.feature G20): one generic Bevy material
+/** A mesh drawn by a material written here in WESL or WGSL: one generic Bevy material
  * (rdb's ShaderMaterial, an AsBindGroup of 16 uniform slots and 4 textures) whose fragment shader is this source, so
  * a dissolve, a toon ramp, a hologram or a procedural pattern needs no Rust. Uniforms may change from frame to frame
  * (they're set again on any frame where they change); the shader isn't compiled again (#28).

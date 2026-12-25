@@ -1,5 +1,5 @@
 #!/bin/sh
-# The drag3d fixture's measurements (docs/sdk.feature S2c: drag and drop on 3D parts), from a render of its 30 frames
+# The drag3d fixture's measurements (drag and drop on 3D parts), from a render of its 30 frames
 # with input.json's pointer: over the cube from frame 4, pressed at 6, dragged right from 8 onto the ball (over it from
 # about 13), let go at 18.
 #   drag   the cube is its first colour before the drag (frame 7), another while dragged (frame 12), its first again after
@@ -11,7 +11,7 @@ root=$(cd "$here/../../../../.." && pwd)
 bin=${1:-${RAEA_BIN:-$root/target/release/raea}}
 out=$(mktemp -d "${TMPDIR:-/tmp}/raea-drag3d-check-XXXXXX")
 trap 'rm -rf "$out"' EXIT
-RAEA_SIGN=0 "$bin" render "$here/edit.tsx" --input "$here/input.json" -o "$out/" > "$out/render.log" 2>&1 || { echo "drag3d: the render failed ($out/render.log)"; cat "$out/render.log"; exit 1; }
+"$bin" render "$here/edit.tsx" --input "$here/input.json" -o "$out/" > "$out/render.log" 2>&1 || { echo "drag3d: the render failed ($out/render.log)"; cat "$out/render.log"; exit 1; }
 px() { ffmpeg -v error -i "$out/frame-$(printf %05d "$1").png" -vf "crop=1:1:$2:270" -f rawvideo -pix_fmt rgb24 - | xxd -p; }
 cube() { px "$1" 295; }
 ball() { px "$1" 690; }

@@ -33,12 +33,13 @@ NOIR = Path.home() / "noir-doc"
 BIN = os.environ.get("RAEA_BIN", str(ROOT / "target/release/raea"))
 OUT = Path(os.environ.get("TMPDIR", "/tmp")) / "raea-fog-score"
 
-# name: (base the folders are cloned from, folders, the edit inside the clone, stills, clip [first, last] or None)
+# name: (base the folders are cloned from, folders (the edit's and those it imports from), the edit inside the clone, stills,
+# clip [first, last] or None)
 SCENES = {
     "volumetric": (ROOT, ["sdk/raea/bench/bevy/volumetric"], "sdk/raea/bench/bevy/volumetric/edit.tsx", [15, 45], (0, 59)),
-    "volumetric-dither": (ROOT, ["sdk/raea/bench/bevy/volumetric-dither"], "sdk/raea/bench/bevy/volumetric-dither/edit.tsx", [15, 45], (0, 59)),
-    "volumetric-half": (ROOT, ["sdk/raea/bench/bevy/volumetric-half"], "sdk/raea/bench/bevy/volumetric-half/edit.tsx", [15, 45], (0, 59)),
-    "volumetric-froxel": (ROOT, ["sdk/raea/bench/bevy/volumetric-froxel"], "sdk/raea/bench/bevy/volumetric-froxel/edit.tsx", [15, 45], (0, 59)),
+    "volumetric-dither": (ROOT, ["sdk/raea/bench/bevy/volumetric", "sdk/raea/bench/bevy/volumetric-dither"], "sdk/raea/bench/bevy/volumetric-dither/edit.tsx", [15, 45], (0, 59)),
+    "volumetric-half": (ROOT, ["sdk/raea/bench/bevy/volumetric", "sdk/raea/bench/bevy/volumetric-half"], "sdk/raea/bench/bevy/volumetric-half/edit.tsx", [15, 45], (0, 59)),
+    "volumetric-froxel": (ROOT, ["sdk/raea/bench/bevy/volumetric", "sdk/raea/bench/bevy/volumetric-froxel"], "sdk/raea/bench/bevy/volumetric-froxel/edit.tsx", [15, 45], (0, 59)),
     "volumetric-grid": (ROOT, ["sdk/raea/bench/bevy/volumetric-grid"], "sdk/raea/bench/bevy/volumetric-grid/edit.tsx", [15, 45], (0, 59)),
     "rome-plot": (SCENE_ROOT, ["content/rome"], "content/rome/film.tsx", [1560, 1900], (1560, 1607)),
     "rome-curia": (SCENE_ROOT, ["content/rome"], "content/rome/film.tsx", [4185, 4235], (4185, 4232)),
@@ -52,7 +53,7 @@ STRIP = {"noir-mean": [r"\s*<Look mode=\"ink\"[^>]*/>", r"\s*<Outline [^>]*/>"]}
 
 
 def run(cmd, env=None, log=None):
-    # never from the bake cache: a hit replays a bake that has lost the scene's spot light (runtime/bake/src/lib.rs, seen
+    # never from the bake cache: a hit replays a bake that has lost the scene's spot light (engine/runtime/react/src/bake/mod.rs, seen
     # 2026-10-20 on the volumetric fixture: the first render lit, every repeat without it)
     env = {"RAEA_BAKE_CACHE": "0", **(env or {})}
     print(f"fog-score: {Path(cmd[2]).name} {' '.join(map(str, cmd[3:5]))} {' '.join(f'{k}={v}' for k, v in env.items() if k != 'RAEA_BAKE_CACHE')}", flush=True)

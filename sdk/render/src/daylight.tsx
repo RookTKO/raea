@@ -4,16 +4,16 @@
 // that height; the panorama's own split then gives the sky's lux and its luminance. From that one Daylight:
 //   <Daylight day={day} />                         the sun (lux, colour), the sky seen through the windows (cd/m²)
 //   <WindowLight day={day} room={room} opening={o} />   the light a window lets in: its sky and ground, as a lamp
-// so a shot's exposure comes from the light meter (`raea scene light`) and every window agrees with the sky.
+// so a shot's exposure comes from the light meter (scene.light (`raea check`; its meter in `--world`)) and every window agrees with the sky.
 //
 //   const day = daylight({ sky: staticFile("sky.hdr"), lat: 51.5, lon: -0.1, time: "2026-10-21T08:30:00+01:00" });
 import { Environment, type Vec3 } from "./3d";
 import { AmbientLight, DirectionalLight, SpotLight } from "./three";
 import { hasNative, native } from "@raea/app/native";
-import { onWall, type Opening, type Room } from "@raea/room/room";
+import { onWall, type Opening, type Room } from "./room";
 
-/** The engine's one relative unit left (core/scene props.rs ENV): an Environment of 1 is its panorama times 1000 cd/m².
- *  Lights are given in Bevy's own units (lux, lumens, nits: docs/control.feature FC1f). */
+/** The engine's one relative unit left (engine/core/scene props.rs ENV): an Environment of 1 is its panorama times 1000 cd/m².
+ *  Lights are given in Bevy's own units (lux, lumens, nits). */
 export const UNITS = { envNits: 1000 };
 
 const rad = Math.PI / 180;
@@ -202,7 +202,7 @@ export function WindowLight({ day, room, opening, transmit, ground, name }: Wind
 }
 
 /** The exposure a camera sets for the room, as <ToneMapping exposure>: an incident meter's EV100 (log2 E·100/250, as
- * `raea scene light` reads it) on the room's light, its bounce (`indoor`, as Daylight's) plus `extra` lux, and
+ * scene.light (`raea check`; its meter in `--world`) reads it) on the room's light, its bounce (`indoor`, as Daylight's) plus `extra` lux, and
  * the engine's exposure for it (EV100 = 9.7 - exposure). The windows burn out, as a room's do in a real camera. */
 export function roomExposure(day: Day, indoor = 0.02, extra = 0): number {
   const ev = Math.log2(((indoor * (day.sunGround + day.skyGround) + extra) * 100) / 250);

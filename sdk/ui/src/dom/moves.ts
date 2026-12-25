@@ -1,4 +1,4 @@
-// Caret moves in an editable, as Chrome makes them (docs/ts-native.feature P14a): by character across text nodes and
+// Caret moves in an editable, as Chrome makes them: by character across text nodes and
 // blocks, by word, to a line's ends and up or down a line from the caret's rect, and the pointer's placing, dragging
 // and word and paragraph picks. Positions are (text, offset) where there's text, else (element, child index).
 import { Element_, Node_, Range_, Selection_, Text_, caretAt, computedOf, rangeRects } from "./all";
@@ -89,7 +89,7 @@ export function wordStep(p: Pos, dir: -1 | 1, host: Element_): Pos {
 }
 
 /** the caret's rect at a position (a collapsed range's, or its text's next character's left edge) */
-export function caretRect(p: Pos): { x: number; top: number; bottom: number } | null {
+function caretRect(p: Pos): { x: number; top: number; bottom: number } | null {
   const r = new Range_();
   r.setStart(p[0], p[1]);
   const rs = rangeRects(r);

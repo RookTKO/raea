@@ -28,12 +28,19 @@ See [Cutting by words](../../guides/words.md).
 <!-- generated:begin by tools/manual-ref/sdk.ts from the SDK's exports and doc comments; edit outside this block -->
 
 ```ts
-import { findPhrase, loadFont, RichText, Span } from "raea/text"
+import { ClipWordsContext, findPhrase, loadFont, RichText } from "raea/text"
 ```
 
-`raea/text` exports 3 components, 1 hook, 3 functions, 6 types. Bevy's counterpart: `bevy_text`. Source: [sdk/raea/src/text.ts](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/src/text.ts).
+`raea/text` exports 4 components, 2 hooks, 3 functions, 6 types. Bevy's counterpart: `bevy_text`. Source: [sdk/raea/src/text.ts](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/src/text.ts).
 
 ## Components
+
+### `ClipWordsContext`
+
+A <Clip>'s words, in composition frames (its own words placed where it plays): what useWords gives inside it, so
+<Captions> and word() under a Clip follow its take's words wherever its edges move (take.tsx)
+
+Also takes the props of `ProviderProps` (`value`, `children`).
 
 ### `RichText`
 
@@ -63,10 +70,19 @@ Takes [`Text3DProps`](3d.md#text3dprops)'s props.
 
 ### `useWords`
 
-Every word heard on the timeline, in the frames of the nearest enclosing Sequence.
+Every word heard on the timeline, in the frames of the nearest enclosing Sequence: inside a <Clip>, its take's words
+as the clip plays them; elsewhere the Clock's.
 
 ```ts
 function useWords(): TimelineWord[]
+```
+
+### `useWordSource`
+
+Where a subtree's words come from: the <Clip> it's in, else the Clock's (a transcript given to the render), else none
+
+```ts
+function useWordSource(caller: string): { words: TimelineWord[]; source: "none" | "clip" | "clock"; }
 ```
 
 ## Functions
@@ -132,6 +148,7 @@ multiplied into (scale, opacity) or replacing (color, visible) what the block's 
 | Field | Type | What it is |
 | --- | --- | --- |
 | `name` | `string` | what it's called across frames, and its glyphs' names over world.* (`${name}:${index}`) |
+| `read` | `boolean` | false: scenery, not words to read (a shop sign seen in passing, a page in a book), so raea render doesn't hold it to type that reads: its size on screen, its angle to the camera, its reveal and its reading time |
 | `pass` | `string` | the composition pass it draws in ("scene" by default): a frame-wide effect told to skip a pass (<Look skip>, <Outline skip>, <Bloom skip>, <Grade skip>) leaves its pixels as drawn, and <Look passes> gives one its own paint; a piece names at most three passes besides "scene"; keyed per frame |
 | `position` | `Vec3` | where the block's origin is, metres (x, y, z) |
 | `rotation` | `Vec3` | the block's rotation, radians (x, y, z) |
@@ -184,6 +201,7 @@ multiplied into (scale, opacity) or replacing (color, visible) what the block's 
 | `depth` | `number` | extrusion depth (default 0.2) |
 | `font` | `string` | a family (Inter by default, or another of raea's bundled faces) |
 | `weight` | `number` | 100..900 (800 by default) |
+| `read` | `boolean` | false: scenery (a sign seen in passing), not held to the type checks raea render runs on 3D type: its size on screen, its angle to the camera, the title-safe area, its reading time and parts in front of it. Words meant to be read are better as page type: a Label |
 
 ### `WordOptions`
 

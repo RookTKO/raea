@@ -1,4 +1,5 @@
 // Bevy's colours, Srgba and LinearRgba, and how a material sends them as the old material's colour props.
+import { linearToSrgb, srgbToLinear } from "@raea/math/colour";
 import { toHex } from "../3d";
 
 // the colour and scale a LinearRgba was made from (LinearRgba.from(Srgba.hex(c)).mul(k)), so StandardMaterial sends
@@ -6,10 +7,6 @@ import { toHex } from "../3d";
 export const MADE_FROM = Symbol("raea.madeFrom");
 
 type MadeFrom = { hex: string; k: number };
-
-const srgbToLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-
-const linearToSrgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 
 /** Bevy's Srgba: gamma-encoded colour, each channel 0..1. @bevy bevy_color::srgba::Srgba */
 export class Srgba {
@@ -128,7 +125,7 @@ export class LinearRgba {
 
 // a StandardMaterial's emissive as the old material takes it: a colour and its intensity. One made from a colour goes
 // as that colour; raw floats go as their hue at full strength (8-bit, as any colour row) times their brightest channel.
-// Its strength is Bevy's, as written (`emissive_nits`, core/scene emissive_power), not a 3d.tsx material's relative
+// Its strength is Bevy's, as written (`emissive_nits`, engine/core/scene emissive_power), not a 3d.tsx material's relative
 // emissiveIntensity: Bevy's bloom_3d glows at LinearRgba 150 and 1000.
 export function emissiveOf(e: string | LinearRgba): { emissive?: string; emissive_nits?: number } {
   if (typeof e === "string") return { emissive: e, emissive_nits: 1 };

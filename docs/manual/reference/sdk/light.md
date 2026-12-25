@@ -44,7 +44,7 @@ Bevy: `bevy_light::ambient_light::AmbientLight`.
 
 Takes [`AmbientLightProps`](#ambientlightprops)'s props.
 
-Used in: [defaults/parts](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/defaults/parts.tsx), [shader_advanced/deferred_raymarch](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader_advanced/deferred_raymarch.tsx).
+Used in: [shader_advanced/deferred_raymarch](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader_advanced/deferred_raymarch.tsx), [manual: turntable](https://github.com/shinyobjectz/raea/blob/main/docs/manual/examples/turntable.tsx).
 
 ### `Atmosphere`
 
@@ -81,17 +81,18 @@ Bevy: `bevy_light::directional_light::DirectionalLight`.
 | `soft_shadow_size` | `number \| null` | soft shadows (PCSS): the sun's size as its shadows see it, in metres |
 | `children` | `ReactNode` | Bevy components on the light: shadow settings, cascades |
 
-Also takes the props of `LightCommon` (`color`, `name`, `visibility`, `transform`, `shadow_depth_bias`, `shadow_normal_bias`, `volumetric`).
+Also takes the props of `LightCommon` (`color`, `name`, `transform`, `visibility`, `shadow_depth_bias`, `shadow_normal_bias`, `volumetric`).
 
-Used in: [ui/render_ui_to_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/ui/render_ui_to_texture.tsx), [3d/fog_volumes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog_volumes.tsx), [3d/shadow_caster_receiver](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/shadow_caster_receiver.tsx), [3d/split_screen](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/split_screen.tsx), [3d/pbr](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/pbr.tsx), [3d/mesh_ray_cast](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/mesh_ray_cast.tsx), [3d/atmospheric_fog](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/atmospheric_fog.tsx), [3d/3d_viewport_to_world](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/3d_viewport_to_world.tsx), and 15 more.
+Used in: [3d/3d_viewport_to_world](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/3d_viewport_to_world.tsx), [3d/atmospheric_fog](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/atmospheric_fog.tsx), [3d/fog_volumes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog_volumes.tsx), [3d/mesh_ray_cast](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/mesh_ray_cast.tsx), [3d/pbr](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/pbr.tsx), [3d/shadow_caster_receiver](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/shadow_caster_receiver.tsx), [3d/split_screen](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/split_screen.tsx), [animation/animated_mesh](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/animated_mesh.tsx), and 14 more.
 
 ### `Environment`
 
 Light from all around, out of a panorama: soft light from the sky and reflections of it in every glossy or metal
 surface (image-based lighting), and with `background` the panorama as the sky. Put it inside the Canvas3D, once a
 frame; its src, intensity, rotation and background may change from frame to frame (a cut from a hall to a street).
+With `room` in place of a panorama it is three.js's RoomEnvironment, soft studio light with no file.
 Bevy's EnvironmentMapLight with maps already filtered is <EnvironmentMapLight>.
-Its panorama is filtered by Bevy's generator and, with `background`, drawn as the sky (engine/render
+Its panorama is filtered by Bevy's generator and, with `background`, drawn as the sky (engine/runtime/render
 environment.rs):
 
 Bevy: `bevy_light::probe::GeneratedEnvironmentMapLight. Bevy's Skybox from its own cubemap is <Skybox>.`.
@@ -100,14 +101,15 @@ Takes [`EnvironmentProps`](3d.md#environmentprops)'s props.
 
 ### `EnvironmentMapLight`
 
-Bevy's EnvironmentMapLight with its own prefiltered maps, as Bevy's examples put one on the camera: light from all around and its reflections, from cubemaps already filtered (an <Environment> filters a panorama
+Bevy's EnvironmentMapLight with its own prefiltered maps, as Bevy's examples put one on the camera
+(docs/bevy-parity.md): light from all around and its reflections, from cubemaps already filtered (an <Environment> filters a panorama
 itself). Put it inside the Canvas3D, once; the first frame's holds.
 
 Bevy: `bevy_light::probe::EnvironmentMapLight`.
 
 Takes [`EnvironmentMapLightProps`](3d.md#environmentmaplightprops)'s props.
 
-Used in: [3d/rotate_environment_map](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/rotate_environment_map.tsx), [3d/animated_material](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/animated_material.tsx), [3d/pbr](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/pbr.tsx), [gltf/load_gltf](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/gltf/load_gltf.tsx).
+Used in: [3d/animated_material](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/animated_material.tsx), [3d/pbr](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/pbr.tsx), [3d/rotate_environment_map](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/rotate_environment_map.tsx), [gltf/load_gltf](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/gltf/load_gltf.tsx).
 
 ### `GlobalAmbientLight`
 
@@ -116,16 +118,19 @@ a 2D bundle through the prelude.)
 
 Takes [`AmbientLightProps`](#ambientlightprops)'s props.
 
-Used in: [3d/fog_volumes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog_volumes.tsx), [3d/fog](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog.tsx), [3d/spherical_area_lights](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spherical_area_lights.tsx), [3d/lightmaps](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/lightmaps.tsx), [3d/spotlight](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spotlight.tsx), [animation/animated_mesh](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/animated_mesh.tsx), [animation/animated_transform](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/animated_transform.tsx), [gltf/gltf_skinned_mesh](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/gltf/gltf_skinned_mesh.tsx).
+Used in: [3d/fog](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog.tsx), [3d/fog_volumes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog_volumes.tsx), [3d/lightmaps](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/lightmaps.tsx), [3d/spherical_area_lights](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spherical_area_lights.tsx), [3d/spotlight](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spotlight.tsx), [animation/animated_mesh](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/animated_mesh.tsx), [animation/animated_transform](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/animated_transform.tsx), [gltf/gltf_skinned_mesh](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/gltf/gltf_skinned_mesh.tsx).
 
 ### `Pathtracer`
 
-Bevy's reference path tracer for the <Camera3d> it's inside: slow and exact, accumulating over frames while the
-view holds still. For stills to check a look against, not for motion. Same GPU needs as <SolariLighting>.
+raea's reference path tracer for the <Camera3d> it's inside: slow and exact, accumulating over frames while the
+view holds still. For stills to check a look against, not for motion. Hardware rays where the GPU has them, raea's
+soft rays elsewhere.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `reset` | `boolean` | start the accumulation again |
+| `samples` | `number` | how many times a render draws each frame, each draw one more sample a pixel, the last kept (1 by default): 256 or more converges a reference still. Its accumulation starts afresh each frame, so a moved part isn't smeared |
+| `media` | `boolean` | whether its rays walk the fog volumes, scattering in the air (true by default); false for a frame without the air |
 
 ### `PointLight`
 
@@ -144,7 +149,7 @@ Bevy: `bevy_light::point_light::PointLight`.
 
 Also takes the props of `LightCommon` (`name`, `transform`, `visibility`, `color`, `shadow_depth_bias`, `shadow_normal_bias`, `volumetric`, `children`).
 
-Used in: [3d/fog](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog.tsx), [3d/vertex_colors](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/vertex_colors.tsx), [3d/rotate_environment_map](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/rotate_environment_map.tsx), [3d/transparency_3d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/transparency_3d.tsx), [3d/spherical_area_lights](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spherical_area_lights.tsx), [3d/3d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/3d_shapes.tsx), [3d/shadow_caster_receiver](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/shadow_caster_receiver.tsx), [3d/two_passes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/two_passes.tsx), and 18 more.
+Used in: [3d/3d_scene](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/3d_scene.tsx), [3d/3d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/3d_shapes.tsx), [3d/fog](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/fog.tsx), [3d/orthographic](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/orthographic.tsx), [3d/parenting](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/parenting.tsx), [3d/rotate_environment_map](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/rotate_environment_map.tsx), [3d/shadow_caster_receiver](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/shadow_caster_receiver.tsx), [3d/spherical_area_lights](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spherical_area_lights.tsx), and 17 more.
 
 ### `RectLight`
 
@@ -159,21 +164,21 @@ Bevy: `bevy_light::rect_light::RectLight`.
 | `width` | `number` | its face's size in metres (1 x 1) |
 | `height` | `number` | Bevy: Height of the light rectangle (along local Y). |
 
-Also takes the props of `LightCommon` (`color`, `visibility`, `transform`, `shadow_depth_bias`, `shadow_normal_bias`).
+Also takes the props of `LightCommon` (`color`, `transform`, `visibility`, `shadow_depth_bias`, `shadow_normal_bias`).
 
 Used in: [3d/rect_light](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/rect_light.tsx).
 
 ### `Shadows`
 
 Shadow quality for every light in the Canvas3D: map size, the sun's cascades, biases, filtering. Put it inside the
-Canvas3D, once; the first frame's holds for the piece. mapSize sets both shadow maps' size, filter the camera's
-filtering, and the cascade props the sun's cascades (engine/render scene3d.rs):
+Canvas3D, once; each frame's is its own. mapSize sets both shadow maps' size, filter the camera's
+filtering, and the cascade props the sun's cascades (engine/runtime/render scene3d.rs):
 
 Bevy: `bevy_light::directional_light::DirectionalLightShadowMap`, `bevy_light::point_light::PointLightShadowMap`, `bevy_light::ShadowFilteringMethod`, `bevy_light::cascade::CascadeShadowConfig`.
 
 Takes [`ShadowsProps`](3d.md#shadowsprops)'s props.
 
-Used in: [3d/split_screen](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/split_screen.tsx), [stress_tests/many_foxes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/stress_tests/many_foxes.tsx), [animation/animated_mesh](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/animated_mesh.tsx).
+Used in: [3d/split_screen](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/split_screen.tsx), [animation/animated_mesh](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/animated_mesh.tsx), [stress_tests/many_foxes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/stress_tests/many_foxes.tsx).
 
 ### `Skybox`
 
@@ -189,17 +194,9 @@ Used in: [3d/rotate_environment_map](https://github.com/shinyobjectz/raea/blob/m
 
 ### `SolariLighting`
 
-Ray-traced direct and indirect light for the <Camera3d> it's inside (Bevy's SolariLighting): shadows, bounce
-light and reflections traced against the scene, in place of shadow maps. Needs a GPU with ray queries (Apple
-silicon on Metal, RTX on Vulkan); elsewhere the scene draws raster-lit and raea says so. On the Mac MetalFX's
-temporal denoiser cleans it up (RT4; RAEA_SOLARI_DENOISE=0 shows the raw noise). A <Character> (skinned, morphed) stays raster-lit: Bevy 0.20's
-Solari can't trace it.
-
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `restir` | `boolean` | ReSTIR: reuse light samples between pixels and frames (finer shadows, steadier in hard light; slower). Off by default, as Bevy has it |
-| `bounces` | `number` | how many times light bounces (Bevy's default when left out) |
-| `reset` | `boolean` | start the lighting's history again (a cut) |
+The traced preset on the <Camera3d> it's inside, the same as `<Camera3d traced>`: raea GI, light bounced off every
+surface from the sun, the sky, emissive surfaces and point and spot lights. It was Bevy's Solari until renderer plan
+R9; projects written for that keep working, and the props they pass are ignored. Prefer `<Camera3d traced>`.
 
 ### `SpotLight`
 
@@ -214,7 +211,7 @@ Bevy: `bevy_light::spot_light::SpotLight`.
 
 Also takes the props of [`PointLightProps`](#pointlightprops) (`intensity`, `range`, `radius`, `shadow_maps_enabled`, `soft_shadows_enabled`, `paint`); `LightCommon` (`name`, `transform`, `visibility`, `color`, `shadow_depth_bias`, `shadow_normal_bias`, `volumetric`, `children`).
 
-Used in: [3d/spotlight](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spotlight.tsx), [defaults/parts](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/defaults/parts.tsx).
+Used in: [3d/spotlight](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/3d/spotlight.tsx).
 
 ### `WindowLight`
 
@@ -278,7 +275,7 @@ function readSky(src: string, rotation?: number): SkyRead
 ### `roomExposure`
 
 The exposure a camera sets for the room, as <ToneMapping exposure>: an incident meter's EV100 (log2 E·100/250, as
-`raea scene light` reads it) on the room's light, its bounce (`indoor`, as Daylight's) plus `extra` lux, and
+scene.light (`raea check`; its meter in `--world`) reads it) on the room's light, its bounce (`indoor`, as Daylight's) plus `extra` lux, and
 the engine's exposure for it (EV100 = 9.7 - exposure). The windows burn out, as a room's do in a real camera.
 
 ```ts
@@ -324,8 +321,8 @@ Used in: [3d/shadow_caster_receiver](https://github.com/shinyobjectz/raea/blob/m
 
 ### `UNITS`
 
-The engine's one relative unit left (core/scene props.rs ENV): an Environment of 1 is its panorama times 1000 cd/m².
-Lights are given in Bevy's own units.
+The engine's one relative unit left (engine/core/scene props.rs ENV): an Environment of 1 is its panorama times 1000 cd/m².
+Lights are given in Bevy's own units (lux, lumens, nits).
 
 ## Types
 
@@ -384,11 +381,14 @@ The props of [`DirectionalLight`](#directionallight), tabled there.
 
 | Field | Type | What it is |
 | --- | --- | --- |
-| `src` (required) | `string` | an equirectangular panorama in the media folder: a Radiance.hdr (Poly Haven's), an OpenEXR.exr, or an 8-bit.png/.jpg. Change it between frames to cut from one place to another |
+| `src` | `string` | an equirectangular panorama in the media folder: a Radiance.hdr (Poly Haven's), an OpenEXR.exr, or an 8-bit.png/.jpg. Change it between frames to cut from one place to another. Give it or `room`, not both |
+| `room` | `boolean` | three.js's RoomEnvironment in place of a panorama: a white studio room with soft light boxes, made by raea with no file. It is the light a three.js scene gets from PMREMGenerator.fromScene(new RoomEnvironment(), blur), which <R3F> turns into this |
+| `blur` | `number` | with `room`, its blur in radians before it lights (fromScene's sigma: three's examples use 0.04); 0 by default |
 | `intensity` | `number` | how strongly it lights the scene (1 by default: a sky about as bright as an AmbientLight of 2.5 overall); animate it, or set 0 to switch it off for a shot |
 | `rotation` | `number` | a turn about the vertical axis, in radians, for both the light and the sky: puts the sun where the shot wants it |
 | `background` | `boolean` | draw the panorama as the sky behind everything (off by default: light only) |
 | `backgroundIntensity` | `number` | the sky's brightness, when it should differ from the light's (`intensity` by default) |
+| `portals` | `[number, number, number][][]` | the openings the sky lights a room through (a skylight, a window), each its four corners in order round it, in metres (a rectangle or any parallelogram). Traced lighting (Solari, the path tracer) samples the sky through each as it samples a lamp, so a room lit through a small opening gets that light smooth and whole, where rays bounced at random find it too rarely for the denoiser to keep (photo 5's hall: half its floor's sky light). Light passes both ways; up to 8; the first frame's hold. Raster lighting doesn't read them |
 
 ### `PathtracerProps`
 
@@ -425,7 +425,11 @@ The props of [`RectLight`](#rectlight), tabled there.
 
 ### `SolariLightingProps`
 
-The props of [`SolariLighting`](#solarilighting), tabled there.
+what <SolariLighting> takes: nothing of Solari's any more (its props are ignored, and raea says so once)
+
+```ts
+type SolariLightingProps = Record<string, unknown>
+```
 
 ### `SpotLightProps`
 

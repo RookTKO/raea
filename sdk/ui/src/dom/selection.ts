@@ -1,4 +1,4 @@
-// Range and Selection as the DOM spec keeps them (docs/ts-native.feature P14a): boundary points in tree order, the
+// Range and Selection as the DOM spec keeps them: boundary points in tree order, the
 // selection's range live (moved by the tree's mutations as Chrome moves it), selectionchange queued as a task, and
 // the selection mirrored to the host so it paints (with a caret in a focused editable).
 import * as wire from "../wire";
@@ -16,7 +16,7 @@ export function indexOf(n: Node_): number {
 }
 
 /** Where (a, ao) is against (b, bo) in tree order: -1 before, 0 equal, 1 after (DOM's boundary point position). */
-export function cmpPoint(a: Node_, ao: number, b: Node_, bo: number): number {
+function cmpPoint(a: Node_, ao: number, b: Node_, bo: number): number {
   if (a === b) return ao === bo ? 0 : ao < bo ? -1 : 1;
   const pos = a.compareDocumentPosition(b);
   // b precedes a: the answer the other way round

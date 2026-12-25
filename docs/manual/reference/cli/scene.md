@@ -1,20 +1,22 @@
 ---
 title: "raea scene"
-summary: "Find floating, sunk and clipping 3D parts, say what each part rests on, and meter a shot's light."
-order: 44
-sources: ["runtime/export/src/scene.rs"]
+summary: "Write a composition's 3D out as data other tools build: each part placed with its shape, material or light, and the camera."
+order: 117
+sources: ["apps/engines/src/interchange/export.rs", "apps/engines/src/round.rs"]
 ---
 
-`raea scene` steps a composition's frames and measures its 3D scene without rendering pictures. `lint` reports
-parts that float, sink into what they stand on, clip into each other or tilt, and exits 1 on an error. `explain`
-says what every part rests on. `light` meters the light on the shot's subject; given several compositions, it
-compares their first and last frames across each cut.
+`raea scene export` writes a composition's 3D at a frame, or on every frame of a span, as `DIR/scene.json`: every
+part placed in the world (y up, metres, a quaternion x y z w) with its shape, material or light, and the camera. Each
+mesh that isn't a primitive is written to `DIR/meshes/` and each model's file to `DIR/models/`, so Blender and Godot
+each build the scene with their own parts (`raea blender open`, `raea godot export`).
+
+The scene's checks (what each part rests on, floating, sunk and clipping parts, the stage checks a render runs, each
+part's planned detail and the light across cuts) are [raea check](check.md)'s scene source: `raea check EDIT.tsx` on
+a 3D composition, and `raea check EDIT.tsx --world` for the scene as facts.
 
 ```sh
-raea scene lint room.tsx
-raea scene explain room.tsx --frame 90 --json
-raea scene light room.tsx --part hero
-raea scene light film.tsx --composition shot1,shot2,shot3     # the light across the cuts
+raea scene export room.tsx -o out/room                       # frame 0
+raea scene export walk.tsx -o out/walk --at 0-120             # each part's placement on every frame, for keyframes
 ```
 
 <!-- generated:begin by tools/manual-ref/cli.ts from `raea help --json`; edit only the flag descriptions -->
@@ -22,7 +24,7 @@ raea scene light film.tsx --composition shot1,shot2,shot3     # the light across
 ## Usage
 
 ```sh
-raea scene lint|explain|light EDIT.tsx [--composition ID] [--frame N] [--part NAME] [--json]   (what each 3D part rests on: floating, sunk and clipping parts; light: the scene's lighting)
+raea scene export EDIT.tsx -o DIR [--composition ID] [--frame N | --at A-B]   (the composition's 3D as data other tools build: DIR/scene.json, each part placed (y up, metres) with its shape, material or light, and the camera; meshes/ and models/ beside it)
 ```
 
 Headless: it needs nothing running and opens no window. Takes up to 2 arguments besides its flags.
@@ -31,13 +33,14 @@ Headless: it needs nothing running and opens no window. Takes up to 2 arguments 
 
 | Flag | Takes | What it does |
 | --- | --- | --- |
-| `--composition` | `ID` | Which composition to measure. `light` takes several, comma-separated, to compare the light across their cuts. |
-| `--frame` | `N` | The frame to measure (0 by default; `light` also takes `last`). |
-| `--json` | – | Print the findings as JSON: each part's support, gap and position. |
-| `--part` | `NAME` | With `light`: the part to meter, in place of the shot's subject. |
+| `--at` | `A-B` | `export`: each part's placement and the camera's field of view on every frame from A to B, for keyframes in Blender or Godot. |
+| `--composition` | `ID` | Which composition to write out. |
+| `--frame` | `N` | The frame to write out (0 by default). |
+| `-o` | `DIR` | `export`: the folder scene.json is written to, with meshes/ and models/ beside it. |
 
 <!-- generated:end -->
 
 ## See also
 
+- [raea check](check.md) holds a 3D composition's scene to its rules.
 - [3D](../../guides/3d.md) covers building and checking a scene.

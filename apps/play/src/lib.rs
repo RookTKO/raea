@@ -16,9 +16,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use winit::application::ApplicationHandler;
-use winit::event::{ElementState, MouseButton, WindowEvent};
+use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::keyboard::{Key, NamedKey};
 use winit::window::{Window, WindowId};
 
 use raea_runtime_live::Live;
@@ -53,10 +52,7 @@ struct Run {
     window_version: u64,
     stage: Option<raea_gpu_device::present::Present>,
     live: Option<Live>,
-    keys: Vec<String>,
-    pointer: Option<(f64, f64, bool)>,
-    /// the wheel turned since the last frame (CSS px, down positive): an app screen's scroll (runtime/page/src/screen.rs)
-    wheel: f64,
+    input: raea_runtime_live::Input,
     start: Option<Instant>,
     frame: i64,
     last_present: Option<Instant>,
@@ -89,9 +85,9 @@ fn rss_kb() -> u64 {
 }
 
 /// This process's resident size and, of it, the reusable pages, in KB (task_info's TASK_VM_INFO, what `ps` reads; no
-/// process spawned each second). Reusable pages are ones an allocator freed with MADV_FREE_REUSABLE, as JavaScriptCore's
-/// libpas does when it returns its free pages: they stay resident, so counted in RSS, until the kernel wants them, and
-/// are in no footprint. A live game's RSS crept 2-4 MB in 4 minutes with all of it there (vmmap: "WebKit Malloc").
+/// process spawned each second). Reusable pages are ones an allocator freed with MADV_FREE_REUSABLE (macOS's
+/// malloc, and WebKit's libpas, do when they return free pages): they stay resident, so counted in RSS, until the kernel
+/// wants them, and are in no footprint. A live game's RSS once crept 2-4 MB in 4 minutes with all of it there.
 fn vm_kb() -> (u64, u64) {
     #[cfg(target_os = "macos")]
     unsafe {
@@ -108,21 +104,6 @@ fn vm_kb() -> (u64, u64) {
     (0, 0)
 }
 
-fn key_name(k: &Key) -> Option<String> {
-    Some(match k {
-        Key::Named(NamedKey::ArrowLeft) => "ArrowLeft".into(),
-        Key::Named(NamedKey::ArrowRight) => "ArrowRight".into(),
-        Key::Named(NamedKey::ArrowUp) => "ArrowUp".into(),
-        Key::Named(NamedKey::ArrowDown) => "ArrowDown".into(),
-        Key::Named(NamedKey::Space) => " ".into(),
-        Key::Named(NamedKey::Enter) => "Enter".into(),
-        Key::Named(NamedKey::Escape) => "Escape".into(),
-        Key::Named(NamedKey::Shift) => "Shift".into(),
-        Key::Character(c) => c.to_string(),
-        _ => return None,
-    })
-}
-
 /// One source drives a play's keys: `--input` presses them at random and `--input-script` from a file, and the random
 /// thread would overwrite the script's keys every frame, so the two together are refused.
 fn key_source(args: &[String]) -> R<()> {
@@ -135,7 +116,7 @@ fn key_source(args: &[String]) -> R<()> {
 pub fn play(args: &[String]) -> R<String> {
     key_source(args)?;
     raea_runtime_live::warm_audio();
-    let flag = |n: &str| args.iter().position(|a| a == n).and_then(|i| args.get(i + 1)).cloned();
+    let flag = |n: &str| raea_core_args::flag(args, n);
     let tsx = PathBuf::from(args.get(1).ok_or("raea play EDIT.tsx [--size WxH] [--seconds S] [--autoplay] [--no-vsync] [--json OUT]")?);
     let size = flag("--size").and_then(|s| s.split_once('x').and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)))).unwrap_or((1080, 1920));
     let mut run = Run {
@@ -148,9 +129,7 @@ pub fn play(args: &[String]) -> R<String> {
         window: None,
         stage: None,
         live: None,
-        keys: Vec::new(),
-        pointer: None,
-        wheel: 0.0,
+        input: Default::default(),
         start: None,
         frame: -1,
         last_present: None,

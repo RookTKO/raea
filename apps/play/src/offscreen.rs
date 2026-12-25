@@ -28,7 +28,7 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
     // --master: a timeline's sound mastered as its render's (what the legacy app's stage does for an edit)
     if std::env::args().any(|a| a == "--master") {
         live.master_sound();
-    } else if std::env::var("RAEA_GAME_MASTER").as_deref() != Ok("0") {
+    } else {
         // its voices mastered as its render masters its sound: a game live (void's stage does the same), and a baked
         // timeline too, so its play is its render's bounce
         live.game_master();
@@ -45,13 +45,34 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
     // scrub costs (the decoder's restart included); the report is that alone
     // --seek F OUT.png (repeatable): straight to frame F (a baked timeline's jump: its keyframe, then the frames after),
     // the page snapshotted, then the next; the report is that alone. render equals play holds for a seek too
-    // (bench/timelines/check.sh compares these with renders)
     let seeks: Vec<(i64, String)> = std::env::args().collect::<Vec<_>>().windows(3).filter(|w| w[0] == "--seek").filter_map(|w| Some((w[1].parse().ok()?, w[2].clone()))).collect();
     if !seeks.is_empty() {
+        // --view YAW,PITCH,DISTANCE[,X,Y,Z]: the 3D drawn from that orbit (radians, metres, about X,Y,Z) instead of
+        // the composition's camera; --pick X,Y (repeatable): what's under that point of each seeked frame (page px),
+        // the page and its 3D as one picture, a line of JSON each (docs/preview.feature PV1)
+        let args: Vec<String> = std::env::args().collect();
+        let nums = |flag: &str| -> Vec<Vec<f64>> { args.windows(2).filter(|w| w[0] == flag).map(|w| w[1].split(',').filter_map(|v| v.trim().parse().ok()).collect()).collect() };
+        let view = nums("--view").into_iter().find(|v| v.len() == 3 || v.len() == 6);
+        let picks: Vec<(f64, f64)> = nums("--pick").into_iter().filter(|p| p.len() == 2).map(|p| (p[0], p[1])).collect();
+        let mut said = Vec::new();
         for (f, out) in &seeks {
             live.step(*f, &[], None)?;
+            if let Some(v) = &view {
+                // the scene's engine opens at the first draw
+                live.snapshot()?;
+                let t = if v.len() == 6 { [v[3] as f32, v[4] as f32, v[5] as f32] } else { [0.0; 3] };
+                if !live.set_view(Some((v[0] as f32, v[1] as f32, v[2] as f32, t))) {
+                    return Err("--view: this composition has no 3D to look around".into());
+                }
+            }
             live.save_snapshot(std::path::Path::new(out))?;
             eprintln!("seek to {f} -> {out}");
+            for (x, y) in &picks {
+                said.push(serde_json::json!({"frame": f, "x": x, "y": y, "pick": live.pick(*x, *y)}).to_string());
+            }
+        }
+        if !said.is_empty() {
+            return Ok(said.join("\n"));
         }
         return Ok(format!("SEEKED  {} frames", seeks.len()));
     }
@@ -69,7 +90,7 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
         // the stage shows its first frame when a piece opens (as the legacy app's does): that one, which opens the decoders and
         // the hardware behind them, is reported apart from the seeks
         let t0 = Instant::now();
-        live.step(0, &run.keys, run.pointer)?;
+        live.step(0, &run.input.keys, run.input.pointer)?;
         live.present(&mut stage, true)?;
         let first_ms = t0.elapsed().as_secs_f64() * 1e3;
         let mut ms = Vec::new();
@@ -78,7 +99,7 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
         let (mut steps, mut presents) = (Vec::new(), Vec::new());
         for f in order {
             let t0 = Instant::now();
-            live.step(f, &run.keys, run.pointer)?;
+            live.step(f, &run.input.keys, run.input.pointer)?;
             let t1 = Instant::now();
             live.present(&mut stage, true)?;
             steps.push((t1 - t0).as_secs_f64() * 1e3);
@@ -103,7 +124,7 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
     let to_end = std::env::args().skip_while(|a| a != "--seconds").nth(1).as_deref() == Some("end");
     let seconds = if to_end { live.frames as f64 / fps.max(1.0) } else { run.seconds.unwrap_or(10.0) };
     // the per-frame lists sized for the whole run and their pages touched now: grown as it went, they were the
-    // harness's own memory growing in the RSS it judges (36,000 frames x 7 lists x 8 bytes in a 5-minute run at 120 fps)
+    // harness's own memory growing in the RSS it measures (36,000 frames x 7 lists x 8 bytes in a 5-minute run at 120 fps)
     let cap = (seconds * fps.max(1.0) * 1.05) as usize + 64;
     for v in [&mut run.work, &mut run.gaps, &mut run.steps, &mut run.presents, &mut run.js, &mut run.apply, &mut run.bytes] {
         v.resize(cap, 0.0);
@@ -115,11 +136,8 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
     // from frame 0 (sdk/react/bench/games/audio.sh, sdk/react/bench/tone/check.sh)
     // frame 0 shown now, while the sound is readied below (its picture doesn't wait on the mixer: the master, the
     // device and the core's clock took ~190 ms before it, lightspeed F5); the clock still starts once the sound is in.
-    // RAEA_PLAY_EARLY_FRAME=0 presents it with the clock, as before
-    if std::env::var("RAEA_PLAY_EARLY_FRAME").as_deref() != Ok("0") {
-        live.present(&mut stage, true)?;
-        first_frame();
-    }
+    live.present(&mut stage, true)?;
+    first_frame();
     live.wait_master(std::env::var("RAEA_PLAY_WAIT_MASTER").ok().and_then(|v| v.parse().ok()).unwrap_or(0.08));
     raea_runtime_react::startup_mark("master in");
     live.open_mixer();
@@ -175,25 +193,25 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
         let t0 = Instant::now();
         let elapsed = start.elapsed().as_secs_f64();
         if run.autoplay {
-            run.keys = vec![if (elapsed * 1.5) as i64 % 2 == 0 { "ArrowLeft".into() } else { "ArrowRight".into() }];
+            run.input.keys = vec![if (elapsed * 1.5) as i64 % 2 == 0 { "ArrowLeft".into() } else { "ArrowRight".into() }];
         }
         if let Some(k) = script.as_ref().and_then(|s| s.range(..=f + 1).next_back()) {
             // "Pointer:X:Y" (":down" while pressed) puts the pointer at X, Y in frame px; it stays there until another
-            run.keys = Vec::new();
+            run.input.keys = Vec::new();
             for key in k.1 {
                 match key.strip_prefix("Pointer:").map(|p| p.split(':').collect::<Vec<_>>()) {
                     Some(p) if p.len() >= 2 => {
                         let n = |s: &str| s.parse::<f64>().map_err(|e| format!("--input-script: {key}: {e}"));
-                        run.pointer = Some((n(p[0])?, n(p[1])?, p.get(2) == Some(&"down")));
+                        run.input.pointer = Some((n(p[0])?, n(p[1])?, p.get(2) == Some(&"down")));
                     }
-                    _ => run.keys.push(key.clone()),
+                    _ => run.input.keys.push(key.clone()),
                 }
             }
         }
         // --input: the keys as the input thread last set them; a change not yet shown is timed to its present
         if let Some(sh) = &input {
             let (keys, at, seq) = sh.lock().unwrap().clone();
-            run.keys = keys;
+            run.input.keys = keys;
             if seq != seen {
                 seen = seq;
                 waiting = Some(at);
@@ -208,12 +226,16 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
         let (n0, nb0, fl0) = (ld(&raea_runtime_react::APPLY_ALLOCS), ld(&raea_runtime_react::APPLY_ALLOC_BYTES), ld(&raea_runtime_react::FLUSH_ALLOCS));
         let all0 = raea_core_alloc::all();
         let lag = start.elapsed().as_secs_f64() - f as f64 / fps;
-        live.step_at(f, &run.keys, run.pointer, lag)?;
+        live.step_at(f, &run.input.keys, run.input.pointer, lag)?;
         if input_log.is_some() {
             // marked live as the game saw it (isLive), so a render of the log plays the same match, not its script
-            let mut e = serde_json::json!({"keys": live.played_keys(&run.keys), "live": true});
-            if let Some((x, y, down)) = run.pointer {
+            let mut e = serde_json::json!({"keys": live.played_keys(&run.input.keys), "live": true});
+            if let Some((x, y, down)) = run.input.pointer {
                 e["pointer"] = serde_json::json!({"x": x, "y": y, "down": down});
+            }
+            // what reached its app screens (the keys they took aren't the page's above), given them again in a render
+            if let Some(apps) = live.app_input() {
+                e["apps"] = apps;
             }
             // the session's seed and start with its first frame: a render of the log draws the same Math.random and Date
             if logged.is_empty() {
@@ -287,8 +309,6 @@ pub(crate) fn offscreen(mut run: Run, json: Option<String>, flat_out: bool, snap
     }
     report["offscreen"] = serde_json::json!(true);
     report["open_ms"] = serde_json::json!(open_ms);
-    report["release_ms_total"] = serde_json::json!(raea_runtime_react::RELEASE_NS.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1e6);
-    report["eden_ms_total"] = serde_json::json!(raea_runtime_react::EDEN_NS.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1e6);
     if let Some((gain, ceiling)) = run.live.as_ref().and_then(|l| l.game_gain()) {
         report["game_master"] = serde_json::json!({"gain_db": gain, "ceiling_dbtp": ceiling});
     }

@@ -1,4 +1,4 @@
-// gap: S6e (docs/sdk.feature)
+// gap: S6e
 // /character's motion engine as an App system, on the engine: a headless App opened with CharacterPlugin, the stick
 // body's walk registered as a motion library, and an entity spawned with a goal (walk 2.5 m along +z, then wait),
 // starting at frame 2. Bevy gives it a CharacterPose with the goal (a required component); the plugin's Update system
@@ -7,10 +7,10 @@
 //   sdk/raea/bench/bevy-plugins/motion.sh run sdk/raea/bench/bevy-ts/programs/character.ts
 import { BevyApp } from "raea/bevy";
 import { print } from "raea/native";
-import { readBvh, readClips, retarget, writeClips } from "raea/clip";
+import { readClips, writeClips } from "raea/clip";
 import { motionLibrary, perform } from "raea/matching";
 import { CharacterGoal, CharacterPlugin, CharacterPose, goal, registerMotion } from "@raea/character/plugin";
-import { skel, stickBvh } from "../../../conformance/stick";
+import { skel, stickClip } from "../../../conformance/stick";
 
 function check(ok: boolean, what: string) {
   if (!ok) {
@@ -29,7 +29,7 @@ export default function main() {
 }
 
 function run() {
-  const walk = retarget(skel, readBvh(stickBvh(1201)), { name: "walk" }), stand = retarget(skel, readBvh(stickBvh(361, 120, true)), { name: "stand" });
+  const walk = stickClip("walk", 10), stand = stickClip("stand", 3, true);
   const lib = motionLibrary(skel, readClips(JSON.parse(JSON.stringify(writeClips(skel, [walk, stand])))));
   registerMotion("stick", lib);
   const spec = { at: [0, 0, 0] as [number, number, number], facing: 0, steps: [{ walk: [[0, 0], [0, 2.5]] as [number, number][] }, { wait: 0.5 }] };

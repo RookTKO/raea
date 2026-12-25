@@ -5,7 +5,10 @@ target/
 meaning/bench/temporal/out/*.npz
 __pycache__/
 # every package's installed dependencies, wherever bun or npm puts them
-node_modules/
+# a package folder, or a link to one (integrations/blender/sdk and integrations/godot/sdk link sdk/raea's)
+node_modules
+# TypeScript's incremental build record
+*.tsbuildinfo
 engine/media/golden/
 
 # tools/release.sh writes releases here
@@ -17,7 +20,7 @@ engine/bench/registry-results.json
 engine/tests/kit/.out/
 engine/bench/render-speed/out/
 
-# per-crate target links to the root target/ (tools/setup.sh)
+# per-crate target folders
 target
 
 # content/: media and generated caches stay out of git (Shane, 10-24); they go to R2 through LFS once the platform
@@ -101,5 +104,14 @@ sdk/raea/.scratch-*/
 
 # the Tripo CLI writes its last task id into the directory it runs in
 .tripo/
+# examples/materials/wear: its house is made by make-house.ts (media/) and baked at render time (assets/wear/)
+/examples/materials/wear/media/
+/examples/materials/wear/assets/
+# a playable example's generated sounds, made beside it the first time it's rendered or exported (raea's asset store)
+/integrations/playable/examples/assets/
 # tools/bevy-parity links each example folder's assets/ to Bevy's checkout at run time (an absolute, per-machine path)
 /sdk/raea/bench/bevy-parity/**/assets
+
+# moon's own cache and its docker scaffolds
+.moon/cache/
+.moon/docker/

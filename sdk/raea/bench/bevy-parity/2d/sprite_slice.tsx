@@ -1,13 +1,12 @@
-// Bevy v0.20.0 examples/2d/sprite_slice.rs in raea's TSX (docs/control.feature FC0a): two rows (y 150 with
+// Bevy v0.20.0 examples/2d/sprite_slice.rs in raea's TSX (docs/bevy-parity.md): two rows (y 150 with
 // slice_square.png, border 200; y -150 with slice_square_2.png, border 80) of six sprites left to right from x -600,
 // 40 px apart: the picture at 100 x 100, stretched to 100 x 200, then nine-sliced (Bevy's SpriteImageMode::Sliced:
 // TextureSlicer) stretched, tiled, tiled wider and with its corners constrained to 0.2, each labelled by a FiraSans-Bold
 // Text2d centred under it (Anchor::TOP_CENTER, 10 px below). Camera2d, Bevy's default clear colour and 1280 x 720 window.
 import { AbsoluteFill, Composition, registerRoot, staticFile } from "raea";
 import { Canvas3D, Sprite } from "raea/3d";
-import type { SpriteImageMode } from "raea/sprite";
+import { Text2d, type SpriteImageMode } from "raea/sprite";
 import { Transform } from "raea/transform";
-import { Text2d } from "raea/ui";
 
 const tile = (stretch_value: number) => ({ Tile: { stretch_value } });
 function cases(border: number): [string, number, number, SpriteImageMode][] {
@@ -40,12 +39,12 @@ function Shot() {
         {SPRITES.map((s, i) => (
           <Sprite key={i} src={staticFile(s.src)} width={s.w} height={s.h} image_mode={s.mode} x={640 + s.x} y={360 - s.y} />
         ))}
+        {SPRITES.map((s, i) => (
+          <Text2d key={i} transform={Transform.fromXyz(s.x, s.y - 0.5 * s.h - 10, 0)} anchor={[0, 0.5]} justify="Center" font={staticFile("fonts/FiraSans-Bold.ttf")}>
+            {s.label}
+          </Text2d>
+        ))}
       </Canvas3D>
-      {SPRITES.map((s, i) => (
-        <Text2d key={i} transform={Transform.fromXyz(s.x, s.y - 0.5 * s.h - 10, 0)} anchor={[0, 0.5]} justify="Center" font={staticFile("fonts/FiraSans-Bold.ttf")}>
-          {s.label}
-        </Text2d>
-      ))}
     </AbsoluteFill>
   );
 }

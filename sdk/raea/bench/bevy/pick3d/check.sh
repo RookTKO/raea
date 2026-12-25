@@ -1,5 +1,5 @@
 #!/bin/sh
-# The pick3d fixture's measurements (docs/sdk.feature S3a: on* on 3D parts), from a render of its 30 frames with
+# The pick3d fixture's measurements (on* on 3D parts), from a render of its 30 frames with
 # input.json's pointer: over the cube from frame 4, pressed at 8 and let go at 10, over the ball from 16, away from 24.
 #   click   the cube is its first colour through frame 9 (pressed, not yet let go) and the other from frame 11 on
 #   hover   the ball is its first colour before 16, the other while the pointer is over it, its first again after
@@ -9,7 +9,7 @@ root=$(cd "$here/../../../../.." && pwd)
 bin=${1:-${RAEA_BIN:-$root/target/release/raea}}
 out=$(mktemp -d "${TMPDIR:-/tmp}/raea-pick3d-check-XXXXXX")
 trap 'rm -rf "$out"' EXIT
-RAEA_SIGN=0 "$bin" render "$here/edit.tsx" --input "$here/input.json" -o "$out/" > "$out/render.log" 2>&1 || { echo "pick3d: the render failed ($out/render.log)"; cat "$out/render.log"; exit 1; }
+"$bin" render "$here/edit.tsx" --input "$here/input.json" -o "$out/" > "$out/render.log" 2>&1 || { echo "pick3d: the render failed ($out/render.log)"; cat "$out/render.log"; exit 1; }
 px() { ffmpeg -v error -i "$out/frame-$(printf %05d "$1").png" -vf "crop=1:1:$2:270" -f rawvideo -pix_fmt rgb24 - | xxd -p; }
 cube() { px "$1" 295; }
 ball() { px "$1" 665; }

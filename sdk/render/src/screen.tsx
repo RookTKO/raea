@@ -1,7 +1,7 @@
 // <Screen>: a live picture on a surface in the 3D scene (a CRT on a desk, a robot's face, a TV in a room). The picture
 // is a nested composition or game, laid out on the page at its own size (useVideoConfig inside it says that size)
-// but out of the frame's view, and painted on its own into a texture each frame, which raea-render draws on a quad
-// or on a model's material as a CRT (engine/render/src/engine/screens.rs, runtime/page/src/screen.rs). The same page drives a
+// but out of the frame's view, and painted on its own into a texture each frame, which raea-runtime-render draws on a quad
+// or on a model's material as a CRT (engine/runtime/render/src/engine/screens.rs, engine/runtime/page/src/screen.rs). The same page drives a
 // render and a live play, so the screen shows the same picture on the same frame in both, and a game on a screen
 // plays live: it reads the same useInput as everything else.
 import { isValidElement, type ReactElement, type ReactNode } from "react";
@@ -70,10 +70,10 @@ export interface ScreenSource {
   /** a video to show instead of children: staticFile("clip.mp4"), filling the picture */
   src?: string;
   /** an app to show instead of children: a module's path from the composition's folder ("chat.tsx"), its default
-   * export a React component given {width, height}. It runs on real react-dom in a document of its own, so npm's React
-   * libraries work on it (assistant-ui, Radix; installed with `raea add`). In play the pointer reaches it through
-   * the 3D, where it lands on the picture, and a press on it gives it the keys (the game doesn't get them) until a
-   * press elsewhere or Escape; in a render it runs on the frame's clock, so the render repeats */
+   * export a React component given {width, height}. It runs on react-dom (@raea/ui's) in a Blitz document of its
+   * own, so npm's React libraries work on it (assistant-ui, Radix; installed with `raea add`). In play the pointer
+   * reaches it through the 3D, where it lands on the picture, and a press on it gives it the keys (the game doesn't
+   * get them) until a press elsewhere or Escape; in a render it runs on the frame's clock, so the render repeats */
   app?: string;
   /** the nested composition or game */
   children?: ReactNode;
@@ -188,7 +188,7 @@ export function modelScreens(owner: string, model: string, screens: ModelScreens
  * free-standing quad; on a model, give it to the Model: `<Model src={...} screens={{ monitor_screen: <Screen
  * resolution={[384, 272]}><Game /></Screen> }} />`. A screen doesn't light the room: put a dim light of its colour in
  * front of it.
- * @bevy bevy_pbr::mesh_material::MeshMaterial3d<raea_render::engine::screen::CrtMaterial> */
+ * @bevy bevy_pbr::mesh_material::MeshMaterial3d<raea_runtime_render::engine::screen::CrtMaterial> */
 export function Screen(props: ScreenProps) {
   const name = props.name ?? "screen";
   const spec = screenSpec("Screen", name, props);

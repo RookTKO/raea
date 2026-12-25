@@ -1,9 +1,9 @@
 // Light in raea's units and in three.js's, both ways. The SDK's lights take an intensity of 1 as a sun of 8000 lux, a
-// bulb of 900,000 lumens and an ambient of 400 cd/m² (core/scene/src/props.rs), and Bevy draws them through the camera's
+// bulb of 900,000 lumens and an ambient of 400 cd/m² (engine/core/scene/src/props.rs), and Bevy draws them through the camera's
 // exposure, EV100 9.7 by default. three.js lights are in its physical units with no exposure (React Three Fiber's
 // default since v8), so a three light is what Bevy puts on screen: lux and candela (lumens over 4π) times the exposure,
 // and ambient times π (three's ambient is irradiance, lit by the Lambert 1/π; Bevy's is the radiance itself). The
-// playable host's parity check measured this mapping (docs/playables.feature PA9).
+// playable host's parity check measured this mapping (integrations/playable/specs/playables.feature PA9).
 export const LUX = 8000;
 export const LUMENS = 9.0e5;
 export const AMBIENT = 400;
@@ -33,7 +33,7 @@ export function toRaea(kind: LightKind, three: number, area = 1): number {
 export const stopsOf = (multiplier: number) => (multiplier > 0 ? Math.log2(multiplier) : 0);
 
 /** a light's props as raea's relative intensity: a Bevy light's own `lux` (directional), `lumens` (point, spot, rect) or
- *  `nits` (ambient) over the scale above, else its 3d.tsx `intensity` (docs/control.feature FC1f) */
+ *  `nits` (ambient) over the scale above, else its 3d.tsx `intensity` */
 export function relativeOf(kind: string, p: Record<string, unknown>): number {
   const [field, k] = kind === "DirectionalLight" ? ["lux", LUX] : kind === "AmbientLight" || kind === "HemisphereLight" ? ["nits", AMBIENT] : ["lumens", LUMENS];
   const own = p[field as string];

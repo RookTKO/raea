@@ -232,7 +232,7 @@ function evalMedia(q: string): boolean {
         case "orientation":
           return v.trim() === (S.vw >= S.vh ? "landscape" : "portrait");
         case "prefers-color-scheme":
-          return v.trim() === "light";
+          return v.trim() === (S.dark ? "dark" : "light");
         case "prefers-reduced-motion":
         case "prefers-reduced-transparency":
         case "prefers-reduced-data":
@@ -291,24 +291,11 @@ export function cancelAnimationFrame(id: number) {
   rafs.delete(id);
 }
 
-/** A harness's clock of frames (sdk/ui/parity app.rs, `globalThis.__FRAME_CLOCK = {step, cap}` before the bundle):
- *  performance.now() is `step` ms a frame from the first frame that runs animation callbacks, held at `cap` ms, as
- *  the harness's Chrome page counts it, so a game's clock reads the same on both. Off unless the harness sets it. */
-const frameClock = (g as { __FRAME_CLOCK?: { step: number; cap: number } }).__FRAME_CLOCK;
-
-let frameClockFrom = -1;
-
-if (frameClock && g.performance) {
-  const t0 = g.performance.now();
-  const now = () => t0 + (frameClockFrom < 0 ? 0 : Math.min((S.frameNo - frameClockFrom) * frameClock.step, frameClock.cap));
-  Object.defineProperty(g.performance, "now", { value: now, configurable: true, writable: true });
-}
-
 /** The ops written when the page was last laid out (a frame's snapshot, or forceLayout). */
 let laidAt = -1;
 
 /** A box script reads that the last layout doesn't have yet, laid out now, as Chrome lays out on the read: the host's
- *  layout.now (runtime/dom computed.rs) commits what's written, lays the page out and gives its snapshot, whose boxes
+ *  layout.now (engine/runtime/blitz/src/dom computed.rs) commits what's written, lays the page out and gives its snapshot, whose boxes
  *  replace the frame's; the viewport and the observers wait for the frame. Once per change: a box that still isn't
  *  there (display: none) isn't asked for again until something else is written. Off where there's no such call. */
 let noLayoutNow = false;
@@ -330,24 +317,27 @@ export function forceLayout(): boolean {
   return true;
 }
 
-/** The host's call after each frame's layout (runtime/js/src/dom.rs): the snapshot when it changed ("" when
+/** The host's call after each frame's layout (engine/runtime/blitz/src/js/dom.rs): the snapshot when it changed ("" when
  *  it didn't), then resize, matchMedia changes, the observers and the frame's animation callbacks. */
 export function onLayout(json: string) {
   laidAt = wire.writes();
   S.frameNo++;
   S.wantFocus = undefined;
   let resized = false;
+  let rescheme = false;
   if (json) {
-    const s = JSON.parse(json) as { vw: number; vh: number; dpr: number; n: number[] };
+    const s = JSON.parse(json) as { vw: number; vh: number; dpr: number; dark?: boolean; n: number[] };
     resized = s.vw !== S.vw || s.vh !== S.vh;
+    rescheme = !!s.dark !== S.dark;
+    S.dark = !!s.dark;
     S.vw = s.vw;
     S.vh = s.vh;
     S.dpr = s.dpr;
     geo.clear();
     for (let i = 0; i + STRIDE <= s.n.length; i += STRIDE) geo.set(s.n[i], s.n.slice(i + 1, i + STRIDE));
   }
-  if (resized) {
-    run(() => dispatch(g, new UIEvent_("resize", { view: g }), true));
+  if (resized) run(() => dispatch(g, new UIEvent_("resize", { view: g }), true));
+  if (resized || rescheme) {
     for (const m of mqls) {
       const now = evalMedia(m.media);
       if (now !== m._was) {
@@ -371,7 +361,6 @@ export function onLayout(json: string) {
       run(() => dispatchDirect(el, new Event_("scrollend", { bubbles: false })));
     }
   if (rafs.size) {
-    if (frameClock && frameClockFrom < 0) frameClockFrom = S.frameNo;
     const due = rafs;
     rafs = new Map();
     const now = g.performance.now();

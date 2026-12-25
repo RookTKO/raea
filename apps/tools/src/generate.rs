@@ -1,5 +1,6 @@
 //! `raea gen …` (raea-io-gen's verbs), with raea's own local models as the flow's `local:` backend: sao for sound
-//! effects, made through the edit's asset store as a render would.
+//! effects, made through the edit's asset store as a render would; and raea check's mesh source (raea-io-gen's fit.rs),
+//! which the CLI hosts beside its other sources.
 
 use std::path::{Path, PathBuf};
 
@@ -32,6 +33,9 @@ pub fn generate(args: &[String]) -> Result<String, String> {
     raea_io_gen::cli::command(&args[1..], Some(&Local))
 }
 
+/// raea check's mesh source: a model measured and fitted (`raea check-source mesh MODEL.glb ...`).
+pub use raea_io_gen::fit::{SOURCE_USAGE as MESH_USAGE, source as mesh};
+
 #[cfg(test)]
 mod tests {
     // GN14: a flow's sfx step on this Mac's sao, through `raea gen run` as the CLI calls it. It runs the model (about 2
@@ -43,7 +47,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let flow = dir.join("flow.json");
         std::fs::write(&flow, r#"{"flow":1,"steps":{"knock":{"op":"audio.sfx","in":{"prompt":"three firm knocks on a wooden door, close, dry room","seconds":2}}},"out":["knock"]}"#).unwrap();
-        // as engine/cli hands it over: the verb first
+        // as apps/cli hands it over: the verb first
         let args: Vec<String> = ["gen", "run", flow.to_str().unwrap(), "-o", dir.to_str().unwrap()].iter().map(|s| s.to_string()).collect();
         let out = super::generate(&args).unwrap();
         assert!(out.contains("local:sao"), "{out}");

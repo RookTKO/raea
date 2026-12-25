@@ -1,13 +1,12 @@
-// raea/seedling: a game's samples played by bevy_seedling on raea's one mixer core (sdk/react/docs/audio-stack.md).
+// raea/seedling: a game's samples played by bevy_seedling on raea's one mixer core.
 // While a <Seedling> is on the page its sample plays, from the frame it first shows, in seedling's graph stepped beside
-// the game (raea-seedling): a player per element, with its effects (raea's Tone effects as seedling nodes) in its chain.
+// the game (raea-sys-seedling): a player per element, with its effects (raea's Tone effects as seedling nodes) in its chain.
 // Gone from the page, its player stops. A render and a play of the game hear the same samples.
 //
 //   {hit && <Seedling src={staticFile("hit.wav")} id={`hit-${hits}`} volume={0.8} />}
 //   <Seedling src={staticFile("bed.wav")} loop fx={[{ kind: "Freeverb", options: { roomSize: 0.8, wet: 0.3 } }]} />
 import type { ReactNode } from "react";
-// assets stays in raea until it moves to @raea/asset (docs/sdk.feature S1d)
-import { isGeneratedAsset, type GeneratedAsset } from "@raea/asset/assets";
+import { isGeneratedAsset, type GeneratedAsset } from "@raea/app/assets";
 
 export interface SeedlingFx {
   /** one of raea/tone's effect classes by name: Filter, Reverb, Freeverb, FeedbackDelay, Compressor, EQ3, ... */

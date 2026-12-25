@@ -1,5 +1,5 @@
 #!/bin/bash
-# The plugin catalog's and the native host's third-party crates' licences (docs/release.feature RL2). The catalog (engine/bevy-plugins, every
+# The plugin catalog's third-party crates' licences. The catalog (engine/runtime/bevy-plugins, every
 # declared plugin on) pulls in crates a plain raea build doesn't; each of those ships in the public tree with its own
 # licence files, copied from its source into LICENSES/<crate>-<version>/, and is listed in NOTICE between the markers
 # below, with its version and licence expression. A crate that ships no licence file gets LICENSE.txt naming the
@@ -19,19 +19,21 @@ END="---- end of the plugin catalog's crates ----"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-feats=$(sed -n '/^\[features\]/,/^\[/p' engine/bevy-plugins/Cargo.toml | grep -oE '^[a-z0-9_]+ =' | cut -d' ' -f1 | grep -v '^default$' | sed 's|^|raea-bevy-plugins/|' | paste -sd, -)
+feats=$(sed -n '/^\[features\]/,/^\[/p' engine/runtime/bevy-plugins/Cargo.toml | grep -oE '^[a-z0-9_]+ =' | cut -d' ' -f1 | grep -v '^default$' | sed 's|^|raea-runtime-bevy-plugins/|' | paste -sd, -)
 cargo metadata --format-version 1 --locked --offline --features "$feats" > "$tmp/all.json"
 cargo metadata --format-version 1 --locked --offline > "$tmp/base.json"
 
-# the package ids reachable from ROOT's crate in a resolve
+# the package ids reachable from ROOT's crate in a resolve, not through SKIP's
 reach='(.resolve.nodes | map({key: .id, value: [.deps[]?.pkg]}) | from_entries) as $n
   | (.packages | map(select(.name == $root)) | .[0].id) as $r
+  | (.packages | map(select(.name == $skip)) | .[0].id) as $s
   | {seen: [$r], todo: [$r]}
-  | until(.todo == []; ([.todo[] as $id | $n[$id][]] | unique) as $next | ($next - .seen) as $new | {seen: (.seen + $new), todo: $new})
+  | until(.todo == []; ([.todo[] as $id | $n[$id][] | select(. != $s)] | unique) as $next | ($next - .seen) as $new | {seen: (.seen + $new), todo: $new})
   | .seen[]'
-# and the native target's host (engine/rune: Rune and its crates), which ships beside raea (docs/targets.feature T1f)
-{ jq -r --arg root raea-bevy-plugins "$reach" "$tmp/all.json"; jq -r --arg root raea-rune-host "$reach" "$tmp/base.json"; } | sort -u > "$tmp/catalog"
-jq -r --arg root raea-cli "$reach" "$tmp/base.json" | sort > "$tmp/raea"
+jq -r --arg root raea-runtime-bevy-plugins --arg skip - "$reach" "$tmp/all.json" | sort -u > "$tmp/catalog"
+# raea's own build as Windows and Linux make it: the macOS raea carries the catalog too,
+# and its crates keep their licence files here for it
+jq -r --arg root raea --arg skip raea-runtime-bevy-plugins "$reach" "$tmp/base.json" | sort > "$tmp/raea"
 # third-party only (registry or git): raea's crates and vendor/ are path crates
 comm -23 "$tmp/catalog" "$tmp/raea" | grep -E '^(registry|git)\+' > "$tmp/ids" || true
 jq -c --slurpfile ids <(jq -R . "$tmp/ids") '.packages[] | select(.id as $i | $ids | index($i)) | {name, version, license, license_file, authors: ((.authors // []) | if length == 0 then "its authors" else join(", ") end), dir: (.manifest_path | sub("/Cargo.toml$"; ""))}' "$tmp/all.json" | sort > "$tmp/crates"
@@ -83,8 +85,8 @@ mkdir -p "$out/LICENSES/texts"
 for keep in Apache-2.0.txt; do [ -f "LICENSES/$keep" ] && cp "LICENSES/$keep" "$out/LICENSES/"; done
 {
   echo "$BEGIN"
-  echo "The plugin catalog (engine/bevy-plugins, built with tools/bevy-plugins.sh) and the native target's host (engine/rune,"
-  echo "raea-rune-host) bring in these crates beyond raea's own build. Each is under its own licence, its files in"
+  echo "The plugin catalog (engine/runtime/bevy-plugins, built with tools/bevy-plugins.sh) brings in these crates beyond"
+  echo "raea's own build. Each is under its own licence, its files in"
   echo "LICENSES/<crate>-<version>/."
   while read -r c; do
     name=$(jq -r .name <<<"$c") version=$(jq -r .version <<<"$c") dir=$(jq -r .dir <<<"$c")
@@ -95,7 +97,7 @@ for keep in Apache-2.0.txt; do [ -f "LICENSES/$keep" ] && cp "LICENSES/$keep" "$
     while IFS= read -r f; do
       cp "$f" "$d/" && found=1
     done < <(find "$dir" -maxdepth 1 -type f \( -iname 'LICEN[CS]E*' -o -iname 'COPYING*' -o -iname 'NOTICE*' -o -iname 'UNLICENSE*' -o -iname 'COPYRIGHT*' \) | sort)
-    # a crate from a git checkout (Rune's): its repository's licence too, at the checkout's root above the crate's folder
+    # a crate from a git checkout: its repository's licence too, at the checkout's root above the crate's folder
     case $dir in */checkouts/*/*/*)
       while IFS= read -r f; do
         cp "$f" "$d/repository-$(basename "$f")" && found=1

@@ -1,4 +1,4 @@
-// <Camera3d order clear_color viewport> (Bevy's Camera order, ClearColorConfig and Viewport, docs/control.feature FC0a:
+// <Camera3d order clear_color viewport> (Bevy's Camera order, ClearColorConfig and Viewport, docs/bevy-parity.md:
 // 3d/two_passes, 3d/split_screen): what the camera row takes from them.
 import { expect, test } from "bun:test";
 import type { ReactElement } from "react";
@@ -36,4 +36,23 @@ test("viewport (3d/split_screen): the row carries it as given; refuses fractions
   expect(row({ transform: at })).not.toHaveProperty("viewport");
   for (const bad of [{ physical_position: [0.5, 0], physical_size: [1, 1] }, { physical_position: [-1, 0], physical_size: [1, 1] }, { physical_position: [0, 0], physical_size: [0, 1] }])
     expect(() => row({ transform: at, viewport: bad as never })).toThrow(/viewport/);
+});
+
+test("realistic (renderer plan step 3): the camera row carries the raster preset only when asked; refuses a non-boolean", () => {
+  expect(row({ transform: at, realistic: true }).realistic).toBe(true);
+  expect(row({ transform: at })).not.toHaveProperty("realistic");
+  expect(row({ transform: at, realistic: false })).not.toHaveProperty("realistic");
+  expect(() => row({ transform: at, realistic: "yes" as never })).toThrow(/realistic/);
+});
+
+test("realistic as a list of parts: the row names them; an unknown or empty list is refused", () => {
+  expect(row({ transform: at, realistic: ["bloom", "smaa"] }).realistic).toBe("bloom+smaa");
+  expect(() => row({ transform: at, realistic: ["glow"] as never })).toThrow(/ssao, contact, ssr, bloom, taa, smaa/);
+  expect(() => row({ transform: at, realistic: [] })).toThrow(/realistic/);
+});
+
+test("traced (renderer plan step 3): the camera row carries the traced preset only when asked; refuses a non-boolean", () => {
+  expect(row({ transform: at, traced: true }).traced).toBe(true);
+  expect(row({ transform: at })).not.toHaveProperty("traced");
+  expect(() => row({ transform: at, traced: 1 as never })).toThrow(/traced/);
 });

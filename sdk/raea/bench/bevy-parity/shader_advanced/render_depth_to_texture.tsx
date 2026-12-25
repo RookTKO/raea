@@ -1,12 +1,13 @@
-// Bevy v0.20.0 examples/shader_advanced/render_depth_to_texture.rs in raea's TSX (docs/control.feature FC2d): a
+// Bevy v0.20.0 examples/shader_advanced/render_depth_to_texture.rs in raea's TSX: a
 // depth-only camera (order -1, RenderTarget::None of 256 x 256, Msaa off, DepthPrepass) at (-4, -5, 5) looking at the
 // origin, its depth copied after its prepass into a 256 x 256 Depth32Float image (a <DepthCopy>), which a 4 m plane
 // facing +Z at (10, 4, 0), scaled 2.5, shows through assets/shaders/show_depth_texture_material.wesl as written (its
 // texture_depth_2d and sampler_comparison). A 3 m white cube at the origin turned each update by rotate_x(1.5 dt),
 // rotate_y(1.1 dt) and rotate_z(-1.3 dt) (dt 1/60 s, none on the first update), Bevy's default PointLight at (5, 6, 7),
 // the main camera at (5, 2, 30) looking at (5, 2, 0) with Msaa off, a LIME cone gizmo (radius 1, height 3, Bevy's
-// default resolution of 5) at the depth camera turned a quarter about its X, and "Use WASD to move the secondary camera"
-// 12 px from the top left, in Bevy's default 1280 x 720 window. The camera moves only under input.
+// default resolution of 5) at the depth camera turned a quarter about its X, in Bevy's default 1280 x 720 window. The
+// example's bevy_ui text ("Use WASD to move the secondary camera", 12 px from the top left) is not drawn. The camera
+// moves only under input.
 import { Composition, registerRoot, staticFile, useCurrentFrame } from "raea";
 import { BevyComponent, DepthCopy, Gizmo } from "raea/3d";
 import { Camera3d } from "raea/camera";
@@ -14,7 +15,6 @@ import { PointLight } from "raea/light";
 import { Cuboid, Mesh3d, Plane3d } from "raea/mesh";
 import { StandardMaterial } from "raea/pbr";
 import { Quat, Transform } from "raea/transform";
-import { Text, px } from "raea/ui";
 import { Material } from "@raea/render/bevy3d";
 
 const f = Math.fround;
@@ -72,7 +72,6 @@ function Shot() {
         <BevyComponent type="bevy_render::view::Msaa" value="Off" />
       </Camera3d>
       <Gizmo lines={cone()} color={LIME} />
-      <Text position_type="Absolute" top={px(12)} left={px(12)}>Use WASD to move the secondary camera</Text>
     </>
   );
 }

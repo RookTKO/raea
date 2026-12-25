@@ -1,4 +1,6 @@
-// Generated from raea-core-brief (core/brief) by its `declarations`; edit the Rust, not this.
+// Generated from raea_core_facts::brief (engine/core/facts/src/brief) by its `declarations`; edit the Rust, not this.
+import type { Goals } from "./brief-goal.gen";
+export type * from "./brief-goal.gen";
 
 export type Brief = { title: string, logline?: string, 
 /**
@@ -40,11 +42,22 @@ assumed?: Array<string>,
 /**
  * prose sections beyond the fields above (Goal, Background), in order
  */
-sections?: Array<Section>, deliver?: Array<Deliverable>, references?: Array<Reference>, 
+sections?: Array<Section>, deliver?: Array<Deliverable>, references?: Array<Reference>, agents?: Array<Agent>, 
 /**
- * the tasks, in stages ("Act one", "The cut")
+ * the project's stories, imported explicitly (raea/story, docs/story.md): one, or several by name. Kept as written:
+ * raea reads nothing in it, the story SDK and the checks that import it do
  */
-stages?: Array<Stage>, agents?: Array<Agent>, };
+story?: unknown, 
+/**
+ * the project's tasks (raea/task `plan({...})`, docs/plan.feature): written inline or imported from a module, read
+ * from the brief's run by `raea goal tasks`; kept as written, raea/task reads it
+ */
+plan?: import("raea/task").PlanFile, 
+/**
+ * what the work is held to (docs/goal.feature): one goal, or several in order (a workflow inline), each a `cut()`,
+ * `shot()`, `kit()`, `scene()` or `rules()` from "raea/brief"; `raea check` decides when each is done
+ */
+goal?: Goals, };
 
 export type Section = { heading: string, text: string, };
 
@@ -68,20 +81,6 @@ script?: string, };
 
 export type Reference = { target: string, note?: string, };
 
-export type Stage = { name: string, tasks: Array<Task>, };
-
-export type Mark = "todo" | "done" | "dropped";
-
-export type Task = { text: string, 
-/**
- * a task linked to an item takes the item's state (the work is the truth); this is for unlinked ones
- */
-mark?: Mark, agents?: Array<string>, item?: string, tags?: Array<string>, due?: string, 
-/**
- * the craft verb it was written as ("quieter"): agents read it, the page shows the text
- */
-verb?: string, };
-
 export type Agent = { name: string, role?: string, };
 
 export type Script = { title: string, logline?: string, scenes: Array<Scene>, };
@@ -94,7 +93,11 @@ heading?: string, beats: Array<Beat>,
 /**
  * what the scene must land
  */
-payoff?: string, };
+payoff?: string, 
+/**
+ * the story beat it plays, by its id (raea/story's compileScript writes it; docs/story.feature ST0c)
+ */
+beat?: string, };
 
 export type Beat = { 
 /**
@@ -144,11 +147,24 @@ export type TasteSection = {
  */
 heading: string, rules: Array<Rule>, };
 
-export type Rule = { text: string, check?: Check, };
+export type Rule = { text: string, check?: RuleCheck, 
+/**
+ * what a named or a .ts check is held to (`{ band: 0.8 }`); a form carries its own value
+ */
+values?: Record<string, number | string | boolean>, 
+/**
+ * how bad what its check finds is: error, warn or note (unset: a form's findings are errors, another check's keep
+ * its own level)
+ */
+level?: RuleLevel, };
+
+export type RuleCheck = Check | string;
+
+export type RuleLevel = "error" | "warn" | "note";
 
 export type Check = { "form": "text-hold", "value": number } | { "form": "text-above", "value": number } | { "form": "text-below", "value": number } | { "form": "text-margin", "value": number } | { "form": "loudness", "value": number } | { "form": "still-max", "value": number };
 
-export type Plan = { concept: Concept, 
+export type Parts = { concept: Concept, 
 /**
  * by name; the build's parts are typed from these keys, so a planned part the build skips is a tsc error
  */
@@ -189,13 +205,3 @@ material?: string, style?: string,
  * what a near crop of it must show
  */
 near?: string, };
-
-export type Controller = { id: string, title: string, help?: string, groups: Array<Group>, };
-
-export type Group = { id: string, title: string, help?: string, fields: Array<Field>, };
-
-export type Field = { id: string, label: string, help?: string, } & ({ "type": "toggle", value: boolean, } | { "type": "choice", options: Array<string>, value: string, } | { "type": "number", value: number, unit?: string, min?: number, max?: number, step?: number, } | { "type": "text", value: string, placeholder?: string, multiline?: boolean, } | { "type": "list", value: Array<string>, placeholder?: string, } | { "type": "agents", value: Array<string>, } | { "type": "channels", value: Array<string>, } | { "type": "workflow", value: Array<Step>, channels?: Array<string>, } | { "type": "servers", value: Array<string>, } | { "type": "skills", value: Array<string>, });
-
-export type Kind = { "type": "toggle", value: boolean, } | { "type": "choice", options: Array<string>, value: string, } | { "type": "number", value: number, unit?: string, min?: number, max?: number, step?: number, } | { "type": "text", value: string, placeholder?: string, multiline?: boolean, } | { "type": "list", value: Array<string>, placeholder?: string, } | { "type": "agents", value: Array<string>, } | { "type": "channels", value: Array<string>, } | { "type": "workflow", value: Array<Step>, channels?: Array<string>, } | { "type": "servers", value: Array<string>, } | { "type": "skills", value: Array<string>, };
-
-export type Step = { name: string, by?: string, back?: string, };

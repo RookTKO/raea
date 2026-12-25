@@ -1,4 +1,4 @@
-// on* on a 3D part (docs/sdk.feature S3a: 2D and 3D share picking events): a <Mesh> (or Mesh3d) with onClick,
+// on* on a 3D part (2D and 3D share picking events): a <Mesh> (or Mesh3d) with onClick,
 // onPointerDown and the rest has them called as a page element's are, from the frame's input and the part's place, as
 // pick.ts picks: the camera and the parts' bounds alone, so a render and a play of the same input call the same
 // handlers on the same frames.
@@ -11,7 +11,7 @@
 // frame renders, the camera its view; once the frame commits, the pointer is picked against them once and each part's
 // handlers for that frame are called. Frames go in order (a play, a render of a run of frames), as a page's own
 // events do: a render of one frame on its own has no frame before it to press in.
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import { useCurrentFrame, useVideoConfig } from "@raea/app/clock";
 import { useInput } from "@raea/app/games";
 import { hasNative, native } from "@raea/app/native";
@@ -86,7 +86,7 @@ export function local(position: Vec3, rotation: Vec3, scale: number | Vec3, q?: 
   const ry: Mat4 = [cy, 0, -syr, 0, 0, 1, 0, 0, syr, 0, cy, 0, 0, 0, 0, 1];
   const rx: Mat4 = [1, 0, 0, 0, 0, cx, sxr, 0, 0, -sxr, cx, 0, 0, 0, 0, 1];
   const rz: Mat4 = [cz, szr, 0, 0, -szr, cz, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  // Euler XYZ, as the engine composes a part's rotation (runtime/scene `local`)
+  // Euler XYZ, as the engine composes a part's rotation (engine/runtime/scene `local`)
   const r = mul(mul(rx, ry), rz);
   const s: Mat4 = [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, 0, 0, 0, 1];
   const m = mul(r, s);
@@ -253,14 +253,15 @@ function begin(frame: number) {
 }
 
 /** The camera parts are picked through this frame (a PerspectiveCamera's or OrthographicCamera's props). */
-export function useCamera3d(camera: PickCamera) {
+export function useCamera3d(camera: PickCamera, active = true) {
   begin(useCurrentFrame());
-  scene.camera = camera;
+  // a camera not drawing this frame (<Camera3d is_active={false}>) isn't the one the pointer picks through
+  if (active) scene.camera = camera;
 }
 
 /** A part's handlers (its on* props) called for the frame's pointer events on it; `bounds` gives its shape's, in its
  * own space, under the world matrix `m`. Nothing without a handler, and then `bounds` isn't asked: a part with none
- * worked out its bounds every render, half of bloom_3d's React step (docs/control.feature FC1b). */
+ * worked out its bounds every render, half of bloom_3d's React step. */
 export function usePointer3d(id: string, m: Mat4, bounds: () => LocalBounds | undefined, props: Record<string, unknown>) {
   usePart(id, (handlers) => {
     const b = bounds();
@@ -282,7 +283,7 @@ function usePart(id: string, part: (handlers: Record<string, Handler>) => Part |
   const made = n > 0 ? part(handlers) : undefined;
   const any = made !== undefined;
   // only a part with handlers follows the clock: reading it re-renders the part every frame, and every part reading
-  // it made 10 000 still cubes re-render every frame (docs/control.feature FC1b). The three are context reads only,
+  // it made 10 000 still cubes re-render every frame. The three are context reads only,
   // which hold no hook slot in React (readContext) or in the live runtime (lite's useContext logs the read), so a
   // part whose handlers come and go keeps its hook order
   const frame = any ? useCurrentFrame() : -1;
@@ -341,7 +342,12 @@ export function pickIn(pointer: { x: number; y: number }, camera: PickCamera, pa
 
 /** Place3d's value inside a part at `m` (its parent's world matrix times its own). */
 export function usePlace3d(position: Vec3, rotation: Vec3, scale: number | Vec3, q?: [number, number, number, number]): Mat4 {
-  return under(useContext(Place3d), local(position, rotation, scale, q));
+  const m = under(useContext(Place3d), local(position, rotation, scale, q));
+  // the same matrix while its numbers are: a new one each frame is a new Place3d value, which rebuilds every part
+  // under this one, memoised or not (#160)
+  const kept = useRef(m);
+  if (kept.current !== m && kept.current.length === m.length && kept.current.every((v, i) => v === m[i])) return kept.current;
+  return (kept.current = m);
 }
 
 /** A part's pointer handlers, as a page element's. */

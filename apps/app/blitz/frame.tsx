@@ -1,0 +1,7 @@
+// The artifact page (artifact.html, src/artifacts/frame.ts) on the Blitz page, as an <iframe>'s document there:
+// @raea/ui's DOM, then the <div id="root"> artifact.html's body holds (the
+// frame's JS doesn't read the document Blitz parsed), then the artifact's own modules. raea-runtime-blitz has set the frame's
+// URL, parent and origin by the time they run.
+import "@raea/ui/dom-globals"
+import "./frame-root"
+import "../src/artifacts/frame"

@@ -1,5 +1,5 @@
 // raea in a browser (docs/web-export.md M3): a registered composition played live in a page, its React in the
-// browser's own engine and its page as real DOM, its 3D drawn by raea's own engine (raea-web: raea-render on wasm32 and
+// browser's own engine and its page as real DOM, its 3D drawn by raea's own engine (raea-web: raea-runtime-render on wasm32 and
 // WebGPU) into a canvas under the page. A Clock is stepped 1/fps at a time off requestAnimationFrame with the person's
 // input recorded per frame (useInput reads it), the frame's data-3d parts are collected and handed to the engine, and
 // only what changed crosses (collect.ts). The same edit.tsx renders natively with `raea render`.
@@ -8,8 +8,9 @@ import { createRoot } from "react-dom/client";
 import { Clock, getCompositions, type InputTimeline, type RegisteredComposition } from "raea";
 import { Input } from "@raea/playable/host/input";
 import { Collector, UNDER3D_CSS, clearUnder3d } from "./collect";
+import { patchShaderModules } from "./wgsl";
 
-/** raea-web's engine, as wasm-bindgen exports it (engine/web: `import init, { Raea } from "./raea_web.js"`). */
+/** raea-web's engine, as wasm-bindgen exports it (apps/web: `import init, { Raea } from "./raea_web.js"`). */
 export interface RaeaEngine {
   frame(scene: string, clear: string | undefined, f: number): boolean;
   resize(width: number, height: number): void;
@@ -31,6 +32,8 @@ const loaded = new WeakMap<() => Promise<RaeaWebModule>, Promise<RaeaWebModule>>
 export function loadRaea(load: () => Promise<RaeaWebModule>): Promise<RaeaWebModule> {
   let p = loaded.get(load);
   if (!p) {
+    // Safari reads WGSL to the letter: Bevy's shaders are made to its rules first (wgsl.ts)
+    patchShaderModules();
     p = load().then(async (m) => (await m.default(), m));
     loaded.set(load, p);
   }

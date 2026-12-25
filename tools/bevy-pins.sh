@@ -1,5 +1,5 @@
 #!/bin/bash
-# Everything a Bevy bump has to move, listed from the tree (docs/bevy-upgrade.md): the Bevy, wgpu and plugin pins in
+# Everything a Bevy bump has to move, listed from the tree: the Bevy, wgpu and plugin pins in
 # every Cargo.toml, the [patch] entries for them, the versions each lockfile resolved (more than one Bevy or wgpu in a
 # lock is flagged), the vendored crates raea changed (their "# raea:" header names the upstream base), and the Bevy
 # shaders raea swaps at load (the upstream hash each was taken from). Exits 1 when a lock mixes Bevy or wgpu versions,
@@ -65,8 +65,8 @@ for m in vendor/*/Cargo.toml; do
 done
 
 echo
-echo "== Bevy shaders swapped at load (engine/render, bevy_api::swap_embedded_shader)"
-grep -rn 'swap_embedded_shader(app, "' engine/render/src | sed -E 's/^([^:]+):([0-9]+):.*swap_embedded_shader\(app, "([^"]+)", (0x[0-9a-f_]+).*/\1:\2  \3  upstream hash \4/'
+echo "== Bevy shaders swapped at load (engine/runtime/render, bevy_api::swap_embedded_shader)"
+grep -rn 'swap_embedded_shader(app, "' engine/runtime/render/src | sed -E 's/^([^:]+):([0-9]+):.*swap_embedded_shader\(app, "([^"]+)", (0x[0-9a-f_]+).*/\1:\2  \3  upstream hash \4/'
 
 echo
 echo "== toolchain"

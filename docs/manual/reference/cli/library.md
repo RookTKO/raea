@@ -1,8 +1,8 @@
 ---
 title: "raea library"
 summary: "Search and manage the person's media libraries in the raea app: folders and drives indexed on this machine, searched by meaning."
-order: 30
-sources: ["engine/cli/src/library.ts"]
+order: 28
+sources: ["apps/cli/src/library.ts"]
 ---
 
 Libraries are folders and drives the raea app indexes on this machine, so footage, stills and sounds can be found by

@@ -17,7 +17,7 @@ export interface Place2dProps extends PointerHandlers3d {
   /** radians, clockwise (as CSS rotate) */
   rotation?: number;
   /** Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of
-   * `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it (camera/2d_on_ui) */
+   * `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it */
   quat?: Quat;
   /** 1 by default; [x, y] to stretch */
   scale?: number | [number, number];
@@ -151,12 +151,12 @@ export interface Shape2DProps extends Place2dProps {
   /** one linear [r, g, b, a] per vertex of the shape's mesh (Bevy's Mesh::ATTRIBUTE_COLOR): the material's colour and
    * texture are multiplied by them. A rect has 4 (top right, top left, bottom left, bottom right), a triangle 3. */
   vertex_colors?: [number, number, number, number][];
-  /** its own Material2d in place of the ColorMaterial: the spec a <Material> in a Mesh2d makes (docs/control.feature
-   * FC2a); the shape's colour, texture and alpha_mode are then the material's to draw */
+  /** its own Material2d in place of the ColorMaterial: the spec a <Material> in a Mesh2d makes; the shape's colour,
+   * texture and alpha_mode are then the material's to draw */
   shader?: Record<string, unknown>;
   /** one of Bevy's 2D primitives in place of `shape`, its reflected fields over Bevy's default: { primitive:
    * "Capsule2d", radius: 25, half_length: 25 }; a 2D shape given `inner` (the same shape's fields) is Bevy's Ring, or
-   * given `ring: thickness` its to_ring (raea-sys-mesh primitive_mesh). A Mesh2d's primitive child makes it. */
+   * given `ring: thickness` its to_ring (raea_sys_material::mesh primitive_mesh). A Mesh2d's primitive child makes it. */
   primitive?: Record<string, unknown>;
 }
 

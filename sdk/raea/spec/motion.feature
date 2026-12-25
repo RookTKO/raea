@@ -8,7 +8,7 @@ Feature: raea, the behaviour of its API
   Rule: A composition is a component rendered once per frame
     Scenario: Declaring and registering
       Given `<Composition id component width height fps durationInFrames defaultProps?>` inside the root component
-      Then the id is letters, digits and hyphens, unique among the root's compositions; width, height and
+      Then the id is letters, digits, hyphens and underscores, unique among the root's compositions; width, height and
         durationInFrames are positive integers and fps a positive number, or registering fails with a message naming
         the composition and the field
       And `registerRoot(Root)` names the root component the renderer starts from; calling it twice is an error
@@ -21,7 +21,9 @@ Feature: raea, the behaviour of its API
       And defaultProps are JSON-like values handed to the component as its props
     Scenario: What a component can ask
       Then `useVideoConfig()` returns {id, width, height, fps, durationInFrames, defaultProps} of the composition it is
-        rendered in (a Sequence given width and height reports those to its children instead)
+        rendered in (a Sequence given width and height reports those to its children instead, and inside a
+        Sequence durationInFrames is the Sequence's: its own, cut short where its parent's ends; a Loop's children
+        get one pass)
       And `useCurrentFrame()` returns the frame being rendered, measured from the start of the nearest enclosing
         Sequence (the composition's frame outside any Sequence)
     Scenario: AbsoluteFill
@@ -139,7 +141,9 @@ Feature: raea, the behaviour of its API
         Video's box: cover fills the box and crops the overflow, object-position picks which part of the overflow
         stays, scale zooms about the box's centre after the fit
       And `framing="face"` (ours) chooses that for the take at each clip: cover at scale 1, positioned so the
-        largest face's eyes sit 38% down the box and the face is centred across, keeping the frame filled; a take
+        largest face's eyes sit 38% down the box and the face is centred across, keeping the frame filled, from the
+        faces the index found in the take (footage/faces.json beside it, or in a footage/ above it; the same file on
+        every platform, a take it doesn't name refuses the render, the render finds no faces of its own); a take
         with a small webcam tile is scaled until the tile fills the box. `punchIn` multiplies the scale (1.15 is the
         usual). object-position and scale given explicitly win over framing
     Scenario: Media imported as modules (a renderer requirement)
@@ -166,7 +170,7 @@ Feature: raea, the behaviour of its API
       Given a music-led piece: it is mapped first (`raea song FILE --plot`), the plot checked by eye, and every
         cut, slam and move timed from the map's beats, downbeats and events, never from a constant BPM
       Then `raea song FILE [-o OUT.song.json] [--srt S.srt|none] [--plot OUT.png]` writes a song map (raea-perceive
-        song, systems/song/src/song/): beats, downbeats and bars from Beat This!, each moved below the 20 ms frame grid
+        song, engine/systems/vision/src/song/song/): beats, downbeats and bars from Beat This!, each moved below the 20 ms frame grid
         to the vertex of the parabola through its logit and its neighbours; tempo the slope of a line fitted through the
         downbeats against their bar count, over the beats per bar (never a median of quantised gaps); per beat, 0..1 over the song,
         loudness, onsets, brightness, low end, high band and a combined energy; sections from the file's `[Section]`
@@ -209,7 +213,7 @@ Feature: raea, the behaviour of its API
         ("<name> covers <p>% of the face at x .. y .. w .. h"); the renderer measures each part after layout and
         refuses a frame with faults
     Scenario: Generated assets as values
-      Then `sao(prompt, {seconds = 2})` and `lyria(prompt, {seconds = 30})` return
+      Then `sao(prompt, {seconds = 2})` returns
         an asset {kind, prompt, seconds, id, src}: id is a stable hash of kind, prompt and seconds (the same call always
         gives the same id) and src is "asset:<kind>/<id>"; `Tone.tokensynth(timbre, notes = ["C2", "C3", "C4"],
         {seconds = 2, velocity = 100, seed = 1234, precision = "fp16"})` returns one such asset per note, a Sampler's urls
@@ -217,8 +221,8 @@ Feature: raea, the behaviour of its API
         makes it once and caches it in the edit's assets/ by everything that decides its bytes: sao and tokensynth on
         this computer (installed on first use)
       And music is written as Tone.js instruments (TokenSynth notes or an open sample library's in a Sampler); sao is
-        foley; narration is <Speech> (raea/speech, Pocket TTS on this computer); lyria is retired: a take an older edit
-        made still plays, a new one is refused; fish left raea on 11-05 (Fish Audio is a `raea gen` backend, fish:<model>)
+        foley; narration is <Speech> (raea/speech, Pocket TTS on this computer); the lyria and fish generators are gone (a
+        lyria take an older edit made still plays; Fish Audio is a `raea gen` backend, fish:<model>)
     Scenario: 3D in the same tree
       Then `raea/3d` (src/3d.tsx) has Canvas3D, Mesh {position = [0,0,0], rotation = [0,0,0] (radians),
         scale = 1 (or [x,y,z]), shape?}, the geometries Box {args: [w, h, d]}, Sphere {args: [r]}, Plane {args: [w,
@@ -229,7 +233,7 @@ Feature: raea, the behaviour of its API
         "DirectionalLight"; data-props = their props as JSON); a Mesh's data-shape is its Manifold expression: its own `shape` if given, else from its geometry child:
         box(w, h, d), sphere(r), rotate(cone(radiusBottom, radiusTop, height), -90, 0, 0) for a Cylinder (standing
         along y, as three.js has it), torus(radius, tube), box(w, h, 0) for a Plane
-    Scenario: 3D: the rest of a scene (sdk/raea/docs/bevy-coverage.md)
+    Scenario: 3D: the rest of a scene (docs/sdk-coverage.md)
       Then `raea/3d` also has Group {position, rotation, scale} (its children's transforms composed into
         theirs), PointLight {position, intensity, color, distance, castShadow}, SpotLight {position, target, angle,
         penumbra, intensity, color, distance, castShadow}, DirectionalLight {target, castShadow}, PerspectiveCamera
@@ -250,21 +254,21 @@ Feature: raea, the behaviour of its API
         scene's camera moved into the look's cells and back onto the frame as looks come and go
         (conformance/look-switch.test.tsx)
       And Fire {position (its foot), scale (a height, or [width, height, depth]), intensity, color, seed, speed, time
-        (the Sequence's seconds by default), steps, opacity, light} draws a flame as a volume (engine/render/src/engine/fire.rs and
+        (the Sequence's seconds by default), steps, opacity, light} draws a flame as a volume (engine/runtime/render/src/engine/fire.rs and
         fire.wgsl: rising 3D noise in a tapering envelope, a function of the row's time), with a flickering PointLight
         unless light is 0
       And Splat {src (.ply 3DGS with SH up to degree 3, .splat, .spz; a `x.ply.json` sidecar's transform places it),
         position, rotation, scale, and per-frame effects reveal (revealFrom | revealAxis, revealSoft, revealGlow),
         assemble | disperse (wind, curl), explode, wave {amplitude, wavelength, phase}, twist, morph {to, amount}, pulse
         (pulseScale, pulseGlow), grade (brightness, saturation, contrast, tint, opacity), splatScale, crop, bands, paint, seed}
-        draws gaussian splats (engine/render/src/engine/splat.rs and splat.wgsl: EWA-projected ellipses blended back to front,
+        draws gaussian splats (engine/runtime/render/src/engine/splat.rs and splat.wgsl: EWA-projected ellipses blended back to front,
         depth-tested against the meshes, through the frame's look), sorted each frame for the frame's camera alone by a
         stable sort (ties by index), every effect a closed-form function of the row's values and seed
         (conformance/splat.test.tsx; sdk/raea/bench/bevy/splat)
-      And `raea splat train CLIP|DIR -o x.ply` makes a splat from footage on this Mac (tools/splat: frames,
+      And `raea make splat train CLIP|DIR -o x.ply` makes a splat from footage on this Mac (zoo/local/splat: frames,
         COLMAP through pycolmap, Brush on Metal), cached by the input's content, with a sidecar placing it +Y up in
         metres and listing the solved cameras
-      And a render and a baked play draw the same rows (runtime/scene builds them, engine/render/src/engine/
+      And a render and a baked play draw the same rows (engine/runtime/scene builds them, engine/runtime/render/src/engine/
         scene3d.rs draws them): every value that changes from frame to frame is keyed on each frame (the camera, lights,
         transforms, a material's colour, opacity, glow, roughness and metalness, a model's clip time), parts are matched
         across frames by name (or kind and shape, in tree order), and a part missing from some frames is hidden there,
@@ -272,13 +276,13 @@ Feature: raea, the behaviour of its API
       And sdk/raea/bench/bevy/check.sh compares each fixture's render with its baked play (SSIM >= 0.999)
     Scenario: 3D: matchmove (3D standing in footage's own world)
       Then `raea track CLIP [--subject X,Y,W,H] [--from S] [--seconds N] [--height M] [--fov DEG] [--smooth F]
-        [--dir EDIT_DIR] [-o OUT.json]` solves the clip's camera (tools/matchmove/run.py: COLMAP with one shared
+        [--dir EDIT_DIR] [-o OUT.json]` solves the clip's camera (zoo/local/matchmove/run.py: COLMAP with one shared
         SIMPLE_RADIAL camera and sequential matching, the subject masked out of the features by its EdgeTAM matte;
         unregistered frames slerped, the path smoothed `smooth` frames) and prints an APPLIED line with the frames
         registered, the reprojection error, the fov and the camera's height; a shot with too little parallax falls back
         to rotation only (homographies) or static, and says so in `mode` and `notes`; a bad flag is REFUSED by name
-      And the solve is kept in the edit's asset store (raea-render Store::matchmove), keyed by the clip's content and the params,
-        so `<Matchmove>` with the same params finds it; the solver installs itself on first use (tools/matchmove/setup.sh)
+      And the solve is kept in the edit's asset store (raea-runtime-render Store::matchmove), keyed by the clip's content and the params,
+        so `<Matchmove>` with the same params finds it; the solver installs itself on first use (zoo/local/setup.sh matchmove)
       And the solved world is in metres with +Y up and the ground (the RANSAC plane facing the cameras' up) at y = 0, the
         origin where frame 0's centre ray meets it, frame 0 looking down -Z, scaled so the camera stands `height` (1.6)
         metres up
@@ -289,7 +293,7 @@ Feature: raea, the behaviour of its API
       And a frame of another shape than the footage (9:16 from 16:9) sees a window of it: the footage scaled to cover the
         frame (times `zoom`), `crop` (0 left .. 1 right, or [x, y]; may change per frame) placing the window, and the
         camera's `view` {width, height, x, y} making the projection off-axis so the 3D stays locked to it
-        (conformance/matchmove.test.tsx; raea-render engine::matchmove tests; tools/matchmove/test_run.py)
+        (conformance/matchmove.test.tsx; raea-runtime-render engine::matchmove tests)
     Scenario: Toon surfaces and ink outlines (MeshToonMaterial)
       Then `raea/3d` has MeshToonMaterial {color, steps = 2 (1-8) | bands: [{at, color?}] (darkest first),
         shadowColor (by default color darker in Oklab, its hue nudged towards violet, never grey), rim: true | {intensity,
@@ -310,7 +314,7 @@ Feature: raea, the behaviour of its API
         no shadows
       And `color`, `shadowColor` and `emissive` animate (an `animate` track blends them in Oklab, as the other
         materials'), with emissiveIntensity, opacity, `rimIntensity`, `highlightIntensity` and `outlineWidth`: each
-        frame's value is keyed in the rows (engine/render/src/engine/toon.rs), so a render equals its play
+        frame's value is keyed in the rows (engine/runtime/render/src/engine/toon.rs), so a render equals its play
       And sdk/raea/bench/bevy/toon/check.py measures the fixture's frames: three bands on a 3-step sphere, darker away
         from the light, with edges at most 2 px wide; the outline 3 px +- 1 on a near and a far sphere; no surface
         pixel touching the background (no gaps); a still sphere's pixels identical at frames 10, 30 and 50; and two
@@ -320,14 +324,14 @@ Feature: raea, the behaviour of its API
         camera widens to at strength 1), zoom} and LensDistortion {k1, k2, zoom (by default enough to keep a barrel's
         corners filled)}, both with edges "clamp" | "black"; every number animates per frame (camera columns lens_*,
         keyed) and out-of-range values throw; a lens's vignette and colour fringes are Grade's
-      And the lens is a pass over the 3D after tone mapping (engine/render/src/engine/lens.rs): radial, so lines through the
+      And the lens is a pass over the 3D after tone mapping (engine/runtime/render/src/engine/lens.rs): radial, so lines through the
         centre stay straight and lines off it bow monotonically; a frame whose lens does nothing skips it, so
         strength 0 is no lens, byte for byte; the page drawn over the 3D is never bent
       And sdk/raea/bench/bevy/lens/check.py measures it (off = absent, straight centre lines within 1 px, monotonic
         curves, the page untouched, byte-identical renders), and check.sh compares its render with its baked play
     Scenario: Motion blur, and toon surfaces under the camera's effects
       Then `raea/3d` has MotionBlur {shutterAngle (0..4 of a frame, 0.5 by default), samples (1-32, 4)}: Bevy's
-        MotionBlur on the camera (engine/render/src/engine/motion_blur.rs), on in the frames that have it (mb_on keyed per frame)
+        MotionBlur on the camera (engine/runtime/render/src/engine/motion_blur.rs), on in the frames that have it (mb_on keyed per frame)
         and its shutter keyed per frame
       And with MotionBlur in the edit every update of frame f is preceded by one of frame f - 1 (Engine::pre_step, its
         readback tagged with generation 0 and passed over) and the shaders' frame counter is the frame, so a frame's
@@ -347,7 +351,7 @@ Feature: raea, the behaviour of its API
         renders), and check.sh compares its render with its baked play
     Scenario: Page layers under and over the 3D (Canvas3D layered)
       Then `<Canvas3D layered>` renders an `<img data-raea-scene>` slot as its first child, and the 3D's frame is that
-        slot's picture in the page's paint order (runtime/export/src/bevy_frame.rs, runtime/live/src/lib.rs): page elements before the
+        slot's picture in the page's paint order (engine/runtime/export/src/bevy_frame.rs, engine/runtime/live/src/lib.rs): page elements before the
         Canvas3D and its holder's background are under the 3D, positioned elements after it are over it, and the 3D
         clears to transparent (#00000000)
       And sdk/raea/bench/bevy/layers/check.py measures it (outside the sphere the frame is the page alone, byte for byte;
@@ -466,7 +470,7 @@ Feature: raea, the behaviour of its API
       And `simplify(tolerance)`, `refineToLength(length)` and `refineToTolerance(tolerance)` re-mesh a solid;
         `minGap(other, searchLength)` is the closest distance up to searchLength; `rayCast(from, to)` lists where the
         segment meets the surface, nearest first, each {distance (0..1 along it), position, normal}
-      And every one has an expression that rebuilds it (refine_length, refine_tolerance, simplify in raea-render's shape
+      And every one has an expression that rebuilds it (refine_length, refine_tolerance, simplify in raea-runtime-render's shape
         language; pieces and point hulls written under their hash), so a Mesh draws it
     Scenario: The SDK can't be lost
       Then sdk/raea/conformance/solid.test.ts names every export of solid.ts (Solid's methods, manifold's, CrossSection's,
@@ -474,7 +478,7 @@ Feature: raea, the behaviour of its API
         raea/3d entry exports manifold, Solid, CrossSection, crossSection and outline
       And sdk/react/bench/timelines/solids draws a solid built with each group of operations (constructors, booleans,
         transforms, cutting, surfaces, hulls and Minkowski, 2D, 3D to 2D, meshes), and its render equals its baked play
-        and seeks (SSIM >= 0.999); bench/ci.sh runs both (gates motion:solid and timelines)
+        and seeks (SSIM >= 0.999); tools/bench/ci.sh runs both (gates motion:solid and timelines)
     Scenario: Solids in the tree
       Then a `<Mesh shape={solid}>` carries the solid's expr as its data-shape, so the renderer rebuilds the same
         geometry (golden case 05 renders the same frames as case 04's expression)
@@ -485,7 +489,7 @@ Feature: raea, the behaviour of its API
         `<BevyResource type value>` inside the Canvas3D a `resource` row; type is a full reflected type path and value
         the JSON Bevy's reflect serde reads (a struct an object, a newtype its inner value, an enum "Unit" or
         {Variant: ...}, a Vec3 [x, y, z]); a value that changes from a frame on is a new row from that frame
-      And raea-render applies each through the TypeRegistry (TypedReflectDeserializer, then ReflectComponent::insert): a struct
+      And raea-runtime-render applies each through the TypeRegistry (TypedReflectDeserializer, then ReflectComponent::insert): a struct
         with a default may leave fields out, one without must be whole (else an error, never a panic); an unknown type
         is an error naming it; an edit with these rows in a build with no plugin is refused
       And `<Mesh driven>` gives the mesh's Transform to the plugin after the first frame
@@ -545,7 +549,7 @@ Feature: raea, the behaviour of its API
         placed by hand)
 
   Rule: State machines, step by step (raea/machine; games through raea/games)
-    # raea's own design after Bevy's seldom_state, in XState's config shape (sdk/react/docs/state-machines.md)
+    # raea's own design after Bevy's seldom_state, in XState's config shape
     Scenario: A machine is plain data
       Given `machine<C, E>()({ id, initial, states, key?, strict? })`, each state optionally holding entry, exit and tick
         actions, always (transitions polled in order), after ({steps: transitions}), on ({event: transitions}), choose
@@ -587,9 +591,6 @@ Feature: raea, the behaviour of its API
       And the same input timeline gives the same states frame by frame, inside useGameState too, whether frames are
         rendered in order, out of order, or refolded from the fold's checkpoints; a fold resumed from a JSON copy of any
         state continues identically
-      And `Playtest.machines(state)` names each machine in a state by entity ({entity: m.watch(ctx)}); the playtest's
-        trace records every transition as a row, and its rules coversStates, coversTransitions, noSoftlock, noUnreachable
-        and reaches compile to check-pack rules (eye "rule", with args) answered from the trace with no model call
 
   Rule: Media through mediabunny with the engine's coders (raea/codecs)
     Scenario: The coders

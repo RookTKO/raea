@@ -32,7 +32,7 @@ const Shot = () => (
 import { Annulus, Capsule2d, Circle, CircularSector } from "raea/sprite"
 ```
 
-`raea/sprite` exports 17 components, 1 class, 20 types. Bevy's counterpart: `bevy_sprite`. Source: [sdk/raea/src/sprite.ts](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/src/sprite.ts).
+`raea/sprite` exports 19 components, 1 class, 23 types. Bevy's counterpart: `bevy_sprite`. Source: [sdk/raea/src/sprite.ts](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/src/sprite.ts).
 
 ## Components
 
@@ -105,7 +105,7 @@ bevy_sprite_render's ColorMaterial: a colour (white by default), a texture it ti
 | `uv_transform` | `Affine2` | the texture's UVs scaled, turned and moved (glam's Affine2: Affine2.fromScale([2, 3])) |
 | `alpha_mode` | `AlphaMode2d` | Bevy's AlphaMode2d, "Blend" by default |
 
-Used in: [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx).
+Used in: [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx).
 
 ### `ConvexPolygon`
 
@@ -133,7 +133,7 @@ Bevy's Mesh2d with its Transform, a primitive and a ColorMaterial: <Shape2D> in 
 
 Takes [`Mesh2dProps`](mesh.md#mesh2dprops)'s props.
 
-Used in: [shader/shader_material_2d_bindless](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d_bindless.tsx), [shader/shader_material_2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d.tsx), [shader/pipeline_constants](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/pipeline_constants.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx).
+Used in: [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [shader/pipeline_constants](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/pipeline_constants.tsx), [shader/shader_material_2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d.tsx), [shader/shader_material_2d_bindless](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d_bindless.tsx).
 
 ### `Polyline2d`
 
@@ -153,7 +153,7 @@ bevy_math's Rectangle (half_size [0.5, 0.5] by default)
 
 Also takes the props of [`MeshAttributes`](#meshattributes) (`vertex_colors`); [`RingProps`](#ringprops) (`ring`, `inner`).
 
-Used in: [shader/shader_material_2d_bindless](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d_bindless.tsx), [shader/shader_material_2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d.tsx), [shader/pipeline_constants](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/pipeline_constants.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx).
+Used in: [2d/2d_shapes](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/2d_shapes.tsx), [2d/mesh2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d.tsx), [2d/mesh2d_alpha_mode](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_alpha_mode.tsx), [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/mesh2d_vertex_color_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_vertex_color_texture.tsx), [shader/pipeline_constants](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/pipeline_constants.tsx), [shader/shader_material_2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d.tsx), [shader/shader_material_2d_bindless](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/shader_material_2d_bindless.tsx).
 
 ### `RegularPolygon`
 
@@ -199,7 +199,7 @@ Bevy: `bevy_sprite_render::mesh2d::color_material::ColorMaterial`, `bevy_sprite_
 
 Takes [`Shape2DProps`](3d.md#shape2dprops)'s props.
 
-Used in: [animation/color_animation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/color_animation.tsx), [2d/text2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/text2d.tsx).
+Used in: [2d/text2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/text2d.tsx), [animation/color_animation](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/animation/color_animation.tsx).
 
 ### `Sprite`
 
@@ -209,6 +209,42 @@ by a texture atlas (raea-sys-sprite). Put it inside the Canvas3D.
 Bevy: `bevy_sprite::sprite::Sprite`, `bevy_sprite_render::sprite_mesh::sprite_mesh_material::SpriteMeshMaterial`, `bevy_sprite_render::mesh2d::material::MeshMaterial2d<bevy_sprite_render::sprite_mesh::sprite_mesh_material::SpriteMeshMaterial>`, `bevy_sprite_render::sprite_mesh::sprite_extended_material::SpriteMaterial`, `bevy_image::texture_atlas::TextureAtlasLayout`.
 
 Takes [`SpriteProps`](3d.md#spriteprops)'s props.
+
+### `Text2d`
+
+Bevy's Text2d in the Canvas3D's 2D world: its place the frame's centre the origin, +Y up, a unit a pixel, ordered
+with the 2D parts by z.
+
+Bevy: `bevy_sprite::text2d::Text2d`.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `transform` | `TransformValue` | its place in Bevy's 2D world: the frame's centre the origin, +Y up, a unit a pixel, turns counterclockwise |
+| `justify` | `"Left" \| "Center" \| "Right" \| "Justified" \| "Start" \| "End"` | how its lines line up with each other (TextLayout's Justify, Left by default) |
+| `linebreak` | `"WordBoundary" \| "AnyCharacter" \| "WordOrCharacter" \| "NoWrap"` | TextLayout's LineBreak (WordBoundary by default) |
+| `anchor` | `[number, number]` | Bevy's Anchor, as its Vec2: which point of the block sits at its Transform, [-0.5, -0.5] its bottom left to [0.5, 0.5] its top right ([0, 0], the centre, by default; Anchor::TOP_CENTER is [0, 0.5]) |
+| `bounds` | `[number \| null, number \| null]` | TextBounds: the box its lines wrap in, [width, height] px (either null, unbounded), the anchor then the box's point |
+| `shadow` | `Text2dShadow \| true` | Text2dShadow (true for its default) |
+| `children` | `ReactNode` | the text, and TextSpan runs |
+
+Also takes the props of `TextStyleProps` (`font`, `font_size`, `weight`, `color`, `font_smoothing`); `TextRunProps` (`underline`, `text_background_color`).
+
+Used in: [2d/mesh2d_repeated_texture](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/mesh2d_repeated_texture.tsx), [2d/sprite_scale](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite_scale.tsx), [2d/sprite_slice](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/sprite_slice.tsx), [2d/text2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/text2d.tsx), [2d/texture_atlas](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/texture_atlas.tsx), [shader/pipeline_constants](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/shader/pipeline_constants.tsx).
+
+### `TextSpan`
+
+A run of a <Text2d> in a style of its own (Bevy's defaults, not its Text2d's, where left out). The Text2d reads
+it; on its own it draws nothing.
+
+Bevy: `bevy_text::text::TextSpan`.
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `children` | `ReactNode` | the run's text |
+
+Also takes the props of `TextStyleProps` (`font`, `font_size`, `weight`, `color`, `font_smoothing`); `TextRunProps` (`underline`, `text_background_color`).
+
+Used in: [2d/text2d](https://github.com/shinyobjectz/raea/blob/main/sdk/raea/bench/bevy-parity/2d/text2d.tsx).
 
 ### `Triangle2d`
 
@@ -302,7 +338,7 @@ The props of [`Ellipse`](#ellipse), tabled there.
 | --- | --- | --- |
 | `transform` | `TransformValue` | where it stands: translation, rotation (a quaternion) and scale |
 | `visibility` | `"Inherited" \| "Visible" \| "Hidden"` | "Hidden" draws nothing; "Visible" and "Inherited" draw |
-| `children` | `ReactNode` | one of bevy_math's 2D primitives (<Circle>, <Capsule2d>,...) and a <ColorMaterial>, or your own <Material> |
+| `children` | `ReactNode` | one of bevy_math's 2D primitives (<Circle>, <Capsule2d>,...) and a <ColorMaterial>, or your own <Material> (Bevy's Material2d) |
 | `name` | `string` | the entity's name, for picking, the inspector and world.* |
 | `onClick` | `(e: Event3d) => void` | a press and release over the part |
 | `onDrag` | `(e: Event3d) => void` | the part pressed is being dragged, each frame it moves |
@@ -320,8 +356,8 @@ The props of [`Ellipse`](#ellipse), tabled there.
 | `onPointerOver` | `(e: Event3d) => void` | the pointer came over the part (bubbles, as the DOM's) |
 | `onPointerOut` | `(e: Event3d) => void` | the pointer left the part (bubbles) |
 | `onWheel` | `(e: Event3d) => void` | the wheel turned over the part (`deltaX`, `deltaY`) |
-| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it (camera/2d_on_ui) |
 | `opacity` | `number` | 0 to 1 (1 by default) |
+| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it |
 
 ### `MeshAttributes`
 
@@ -342,7 +378,7 @@ pointer and drag handlers, called as a 3D part's are (2D parts are picked first,
 | `x` | `number` | px from the frame's left edge to the part's centre |
 | `y` | `number` | px from the frame's top edge to the part's centre, down positive |
 | `rotation` | `number` | radians, clockwise (as CSS rotate) |
-| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it (camera/2d_on_ui) |
+| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it |
 | `scale` | `number \| [number, number]` | 1 by default; [x, y] to stretch |
 | `z` | `number` | draw order among the 2D parts: higher draws over lower (0 by default) |
 | `opacity` | `number` | 0 to 1 (1 by default) |
@@ -398,12 +434,12 @@ a 2D shape as Bevy's Ring: of it and `inner` (the same shape's fields), or its t
 | `alpha_mode` | `AlphaMode2d` | Bevy's AlphaMode2d: "Blend" (Bevy's default), "Opaque", or { Mask: cutoff } |
 | `vertex_colors` | `[number, number, number, number][]` | one linear [r, g, b, a] per vertex of the shape's mesh (Bevy's Mesh::ATTRIBUTE_COLOR): the material's colour and texture are multiplied by them. A rect has 4 (top right, top left, bottom left, bottom right), a triangle 3. |
 | `shader` | `Record<string, unknown>` | its own Material2d in place of the ColorMaterial: the spec a <Material> in a Mesh2d makes; the shape's colour, texture and alpha_mode are then the material's to draw |
-| `primitive` | `Record<string, unknown>` | one of Bevy's 2D primitives in place of `shape`, its reflected fields over Bevy's default: { primitive: "Capsule2d", radius: 25, half_length: 25 }; a 2D shape given `inner` (the same shape's fields) is Bevy's Ring, or given `ring: thickness` its to_ring (raea-sys-mesh primitive_mesh). A Mesh2d's primitive child makes it. |
+| `primitive` | `Record<string, unknown>` | one of Bevy's 2D primitives in place of `shape`, its reflected fields over Bevy's default: { primitive: "Capsule2d", radius: 25, half_length: 25 }; a 2D shape given `inner` (the same shape's fields) is Bevy's Ring, or given `ring: thickness` its to_ring (raea_sys_material::mesh primitive_mesh). A Mesh2d's primitive child makes it. |
 | `name` | `string` | the entity's name, for picking, the inspector and world.* |
 | `x` | `number` | px from the frame's left edge to the part's centre |
 | `y` | `number` | px from the frame's top edge to the part's centre, down positive |
 | `rotation` | `number` | radians, clockwise (as CSS rotate) |
-| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it (camera/2d_on_ui) |
+| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it |
 | `scale` | `number \| [number, number]` | 1 by default; [x, y] to stretch |
 | `z` | `number` | draw order among the 2D parts: higher draws over lower (0 by default) |
 | `opacity` | `number` | 0 to 1 (1 by default) |
@@ -457,7 +493,7 @@ type SpriteImageMode = | "Auto" | { Scale: "FillCenter" | "FillStart" | "FillEnd
 | `x` | `number` | px from the frame's left edge to the part's centre |
 | `y` | `number` | px from the frame's top edge to the part's centre, down positive |
 | `rotation` | `number` | radians, clockwise (as CSS rotate) |
-| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it (camera/2d_on_ui) |
+| `quat` | `Quat` | Bevy's rotation as it is, a quaternion [x, y, z, w] in Bevy's axes (y up, z toward the viewer), in place of `rotation`: a turn out of the frame's plane too, as a Sprite's Transform takes it |
 | `scale` | `number \| [number, number]` | 1 by default; [x, y] to stretch |
 | `z` | `number` | draw order among the 2D parts: higher draws over lower (0 by default) |
 | `opacity` | `number` | 0 to 1 (1 by default) |
@@ -477,6 +513,26 @@ type SpriteImageMode = | "Auto" | { Scale: "FillCenter" | "FillStart" | "FillEnd
 | `onDragOver` | `(e: Event3d) => void` | a dragged part is over this one |
 | `onDragLeave` | `(e: Event3d) => void` | a dragged part left this one |
 | `onDrop` | `(e: Event3d) => void` | a dragged part was dropped on this one |
+
+### `Text2dProps`
+
+The props of [`Text2d`](#text2d), tabled there.
+
+### `Text2dShadow`
+
+bevy_sprite's Text2dShadow: the glyphs again `offset` px right and up (y up, as the 2D world), under the text;
+Text2dShadow::default() is { offset: [4, -4], color: black }.
+
+Bevy: `bevy_sprite::text2d::Text2dShadow`.
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `offset` | `[number, number]` | Bevy: Shadow displacement With a value of zero the shadow will be hidden directly behind the text |
+| `color` | `unknown` | Bevy: Color of the shadow |
+
+### `TextSpanProps`
+
+The props of [`TextSpan`](#textspan), tabled there.
 
 ### `VerticesProps`
 

@@ -30,46 +30,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "accesskit"
-version = "0.25.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e883d1d28c5fd5568c79ed2d2bd48d9f2fd3945c8974ed0f53690ceddb051be"
-dependencies = [
- "uuid",
-]
-
-[[package]]
-name = "accesskit_atspi_common"
-version = "0.21.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "24f5baf62e34a4a6c30e3d697e4782f821a7337049c44c3b40576a27dfbb580d"
-dependencies = [
- "accesskit 0.25.2",
- "accesskit_consumer 0.39.2",
- "atspi-common",
- "phf 0.14.0",
- "serde",
- "zvariant",
-]
-
-[[package]]
 name = "accesskit_consumer"
 version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d10a236f96f87d70732e44520046785431ef01d5bcd6b041317bfadd2f88245"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "hashbrown 0.16.1",
-]
-
-[[package]]
-name = "accesskit_consumer"
-version = "0.39.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3da8f27636015191b2264ee1df681503170a632cafd832fdc1edfdd4e3a2fd3"
-dependencies = [
- "accesskit 0.25.2",
- "hashbrown 0.17.1",
 ]
 
 [[package]]
@@ -78,8 +45,8 @@ version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "750c4e9f6ce888dfe8a10c0f1b5ceb646a7854fd46579d74919219d1bb314083"
 dependencies = [
- "accesskit 0.24.1",
- "accesskit_consumer 0.38.0",
+ "accesskit",
+ "accesskit_consumer",
  "hashbrown 0.16.1",
  "objc2 0.5.3",
  "objc2-foundation 0.2.2",
@@ -92,44 +59,12 @@ version = "0.26.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce02dc63b43f0c9296af9ac946312a2dc8814427d7a64d2d600971dac55b6076"
 dependencies = [
- "accesskit 0.24.1",
- "accesskit_consumer 0.38.0",
+ "accesskit",
+ "accesskit_consumer",
  "hashbrown 0.16.1",
  "objc2 0.5.3",
  "objc2-app-kit 0.2.2",
  "objc2-foundation 0.2.2",
-]
-
-[[package]]
-name = "accesskit_macos"
-version = "0.27.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "123828ceeec755b05255e3976cb0852993202de98a0626c97dd8d34246991f84"
-dependencies = [
- "accesskit 0.25.2",
- "accesskit_consumer 0.39.2",
- "hashbrown 0.17.1",
- "objc2 0.5.3",
- "objc2-app-kit 0.2.2",
- "objc2-foundation 0.2.2",
-]
-
-[[package]]
-name = "accesskit_unix"
-version = "0.24.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30d5192871228c54f1b0fb4a85cef000e11a3804f25d2165f14afa0daa67f3f6"
-dependencies = [
- "accesskit 0.25.2",
- "accesskit_atspi_common",
- "async-channel",
- "async-executor",
- "async-task",
- "atspi",
- "futures-lite",
- "futures-util",
- "serde",
- "zbus 5.19.0",
 ]
 
 [[package]]
@@ -138,23 +73,9 @@ version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "106c2b961215864d1c2e703ee63269c25c4e80a577ffb2c1017b9c17dcdf83a1"
 dependencies = [
- "accesskit 0.24.1",
- "accesskit_consumer 0.38.0",
+ "accesskit",
+ "accesskit_consumer",
  "hashbrown 0.16.1",
- "static_assertions",
- "windows 0.62.2",
- "windows-core 0.62.2",
-]
-
-[[package]]
-name = "accesskit_windows"
-version = "0.35.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "498668b90da9995302a0055aaecad4756932333da2ddef6baee1c00844c430fc"
-dependencies = [
- "accesskit 0.25.2",
- "accesskit_consumer 0.39.2",
- "hashbrown 0.17.1",
  "static_assertions",
  "windows 0.62.2",
  "windows-core 0.62.2",
@@ -166,10 +87,10 @@ version = "0.33.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5b41e63a69f36d9f1f41e70464c7e5f72eee485ef26aab19f0b4f86e6c0a84c"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "accesskit_ios",
- "accesskit_macos 0.26.3",
- "accesskit_windows 0.34.0",
+ "accesskit_macos",
+ "accesskit_windows",
  "raw-window-handle",
  "winit",
 ]
@@ -360,6 +281,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cc7bb162ec39d46ab1ca8c77bf72e890535becd1751bb45f64c597edb4c8c6b3"
 
 [[package]]
+name = "alloc-no-stdlib"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2fb6cfd47bf496ff64095c20eaba0c201404ee38714d4142fcfa1dc334fcc7a"
+
+[[package]]
+name = "alloc-stdlib"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b5c1865780388bfa186411ab5f247819487fc4864c6e9c3106611fa347586e1"
+dependencies = [
+ "alloc-no-stdlib 3.0.0",
+]
+
+[[package]]
 name = "allocator-api2"
 version = "0.2.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -535,16 +471,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
-name = "anymap2"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d301b3b94cb4b2f23d7917810addbbaff90738e0ca2be692bd027e70d7e0330c"
-
-[[package]]
 name = "anyrender"
 version = "0.14.0"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo",
  "peniko",
  "raw-window-handle",
  "smallvec",
@@ -556,9 +486,9 @@ version = "0.15.0"
 dependencies = [
  "anyrender",
  "image",
- "kurbo 0.13.1",
+ "kurbo",
  "peniko",
- "usvg 0.48.1",
+ "usvg",
 ]
 
 [[package]]
@@ -570,9 +500,9 @@ dependencies = [
  "anyrender",
  "debug_timer",
  "futures-channel",
- "kurbo 0.13.1",
+ "kurbo",
  "peniko",
- "pollster 0.4.0",
+ "pollster",
  "rustc-hash 2.1.3",
  "vello",
  "wasm-bindgen-futures",
@@ -643,7 +573,6 @@ dependencies = [
  "parking_lot",
  "percent-encoding",
  "windows-sys 0.61.2",
- "wl-clipboard-rs",
  "x11rb",
 ]
 
@@ -761,7 +690,7 @@ version = "0.38.0+1.3.281"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0bb44936d800fea8f016d7f2311c6a4f97aebd5dc86f09906139ec848cf3a46f"
 dependencies = [
- "libloading",
+ "libloading 0.8.9",
 ]
 
 [[package]]
@@ -910,35 +839,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "async-process"
-version = "2.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc50921ec0055cdd8a16de48773bfeec5c972598674347252c0399676be7da75"
-dependencies = [
- "async-channel",
- "async-io",
- "async-lock",
- "async-signal",
- "async-task",
- "blocking",
- "cfg-if",
- "event-listener",
- "futures-lite",
- "rustix 1.1.5",
-]
-
-[[package]]
-name = "async-recursion"
-version = "1.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f8abc12baad266b1c8cec146854c195b5864b4221d4b2ca7296a7ae82d9e451"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.9",
-]
-
-[[package]]
 name = "async-scoped"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -947,24 +847,6 @@ dependencies = [
  "futures",
  "pin-project",
  "tokio",
-]
-
-[[package]]
-name = "async-signal"
-version = "0.2.14"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "52b5aaafa020cf5053a01f2a60e8ff5dccf550f0f77ec54a4e47285ac2bab485"
-dependencies = [
- "async-io",
- "async-lock",
- "atomic-waker",
- "cfg-if",
- "futures-core",
- "futures-io",
- "rustix 1.1.5",
- "signal-hook-registry",
- "slab",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1045,43 +927,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "atspi"
-version = "0.29.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c77886257be21c9cd89a4ae7e64860c6f0eefca799bb79127913052bd0eefb3d"
-dependencies = [
- "atspi-common",
- "atspi-proxies",
-]
-
-[[package]]
-name = "atspi-common"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20c5617155740c98003016429ad13fe43ce7a77b007479350a9f8bf95a29f63d"
-dependencies = [
- "enumflags2",
- "serde",
- "static_assertions",
- "zbus 5.19.0",
- "zbus-lockstep",
- "zbus-lockstep-macros",
- "zbus_names",
- "zvariant",
-]
-
-[[package]]
-name = "atspi-proxies"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2230e48787ed3eb4088996eab66a32ca20c0b67bbd4fd6cdfe79f04f1f04c9fc"
-dependencies = [
- "atspi-common",
- "serde",
- "zbus 5.19.0",
 ]
 
 [[package]]
@@ -1532,7 +1377,7 @@ version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1070b9b7f087a5073be2da713367f29a831c85cd3391afcfc95bc0498125704"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "bevy_app",
  "bevy_derive",
  "bevy_ecs",
@@ -2295,7 +2140,7 @@ version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c4566f226580b5d852e3fa4fdb821e45367f598c0c6090896d686e446fa91f4"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "bevy_a11y",
  "bevy_app",
  "bevy_asset",
@@ -2668,7 +2513,6 @@ dependencies = [
  "bevy_utils",
  "bitflags 2.13.2",
  "bytemuck",
- "ctt",
  "ddsfile",
  "futures-lite",
  "guillotiere",
@@ -2768,7 +2612,6 @@ dependencies = [
  "bevy_scene",
  "bevy_shader",
  "bevy_shape",
- "bevy_solari",
  "bevy_sprite",
  "bevy_sprite_render",
  "bevy_state",
@@ -3066,8 +2909,6 @@ dependencies = [
 [[package]]
 name = "bevy_pbr"
 version = "0.20.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb760932d1e683e7c00011f5c99e4e1cc893646a3a7b7224da6daf9bfa94853d"
 dependencies = [
  "arrayvec",
  "bevy_app",
@@ -3101,7 +2942,7 @@ dependencies = [
  "fixedbitset",
  "indexmap",
  "itertools 0.14.0",
- "lz4_flex",
+ "lz4_flex 0.13.1",
  "meshopt",
  "metis",
  "nonmax",
@@ -3439,8 +3280,6 @@ dependencies = [
 [[package]]
 name = "bevy_rich_text3d"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97b3cfe8f7187fb6f8e4889b8e7dcf39ff36bf7a84fcbd4f7b69f7d3b8a7bfe4"
 dependencies = [
  "bevy",
  "cosmic-text",
@@ -3547,7 +3386,7 @@ dependencies = [
  "bevy_reflect",
  "derive_more",
  "rand 0.10.3",
- "rand_distr 0.6.0",
+ "rand_distr",
  "serde",
  "thiserror 2.0.21",
 ]
@@ -3597,37 +3436,6 @@ dependencies = [
  "copyless",
  "fixedbitset",
  "uuid",
-]
-
-[[package]]
-name = "bevy_solari"
-version = "0.20.0"
-dependencies = [
- "bevy_anti_alias",
- "bevy_app",
- "bevy_asset",
- "bevy_camera",
- "bevy_color",
- "bevy_core_pipeline",
- "bevy_derive",
- "bevy_diagnostic",
- "bevy_ecs",
- "bevy_image",
- "bevy_light",
- "bevy_material",
- "bevy_math",
- "bevy_mesh",
- "bevy_pbr",
- "bevy_platform",
- "bevy_reflect",
- "bevy_render",
- "bevy_shader",
- "bevy_transform",
- "bevy_utils",
- "bytemuck",
- "derive_more",
- "tracing",
- "wgpu",
 ]
 
 [[package]]
@@ -3921,7 +3729,7 @@ dependencies = [
 name = "bevy_ui"
 version = "0.20.0"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "bevy_a11y",
  "bevy_app",
  "bevy_asset",
@@ -3994,7 +3802,7 @@ dependencies = [
 name = "bevy_ui_widgets"
 version = "0.20.0"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "bevy_a11y",
  "bevy_app",
  "bevy_camera",
@@ -4083,7 +3891,7 @@ version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ef0a5a55524e793ab13536ef244229fa66a4839fae6564df2aa4b3c13956a82"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "accesskit_winit",
  "approx",
  "bevy_a11y",
@@ -4165,6 +3973,8 @@ dependencies = [
  "cexpr",
  "clang-sys",
  "itertools 0.13.0",
+ "log",
+ "prettyplease",
  "proc-macro2",
  "quote",
  "regex",
@@ -4175,27 +3985,12 @@ dependencies = [
 
 [[package]]
 name = "bit-set"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0700ddab506f33b20a03b13996eccd309a48e5ff77d0d95926aa0210fb4e95f1"
-dependencies = [
- "bit-vec 0.6.3",
-]
-
-[[package]]
-name = "bit-set"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d"
 dependencies = [
- "bit-vec 0.9.1",
+ "bit-vec",
 ]
-
-[[package]]
-name = "bit-vec"
-version = "0.6.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "349f9b6a179ed607305526ca489b34ad0a41aed5f7980fa90eb03160b69598fb"
 
 [[package]]
 name = "bit-vec"
@@ -4278,7 +4073,7 @@ dependencies = [
  "arrayvec",
  "cc",
  "cfg-if",
- "constant_time_eq",
+ "constant_time_eq 0.4.2",
  "cpufeatures 0.3.1",
 ]
 
@@ -4303,7 +4098,7 @@ dependencies = [
  "icu_segmenter",
  "image",
  "keyboard-types",
- "kurbo 0.13.1",
+ "kurbo",
  "linebender_resource_handle",
  "markup5ever 0.40.0",
  "objc2 0.6.5",
@@ -4319,12 +4114,12 @@ dependencies = [
  "stylo_static_prefs",
  "stylo_taffy",
  "stylo_traits",
- "svgtypes 0.16.1",
+ "svgtypes",
  "taffy",
  "thin-vec",
  "thread_local",
  "url",
- "usvg 0.48.1",
+ "usvg",
  "web-time",
  "writeable",
  "wuff",
@@ -4353,14 +4148,14 @@ dependencies = [
  "bytemuck",
  "color",
  "euclid",
- "kurbo 0.13.1",
+ "kurbo",
  "parley",
  "peniko",
  "skrifa 0.44.0",
  "smallvec",
  "stylo",
  "taffy",
- "usvg 0.48.1",
+ "usvg",
 ]
 
 [[package]]
@@ -4471,12 +4266,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "brotli"
+version = "9.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8aa80dae1bf2461007e6b64308edc7c59b1aca84e5b0fc59dc0a22606d897a86"
+dependencies = [
+ "alloc-no-stdlib 3.0.0",
+ "alloc-stdlib",
+ "brotli-decompressor 6.4.2",
+]
+
+[[package]]
 name = "brotli-decompressor"
 version = "5.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a32acac15fe1967bc3986b2a6347dffc965602354ea6f450ad07e8bfd253583"
 dependencies = [
- "alloc-no-stdlib",
+ "alloc-no-stdlib 2.0.4",
+]
+
+[[package]]
+name = "brotli-decompressor"
+version = "6.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "968e28b51837a735d00f25c8d10cca6ab376cec4813a65bb8eab1bbce97502c2"
+dependencies = [
+ "alloc-no-stdlib 3.0.0",
+ "alloc-stdlib",
 ]
 
 [[package]]
@@ -4572,6 +4388,16 @@ checksum = "4dde6d05e75a31ec9610eb6446a6f0a10dd30ff5100d720fee4c7c7a9008b5ba"
 dependencies = [
  "bytes",
  "serde",
+]
+
+[[package]]
+name = "calendrical_calculations"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5abbd6eeda6885048d357edc66748eea6e0268e3dd11f326fff5bd248d779c26"
+dependencies = [
+ "core_maths",
+ "displaydoc",
 ]
 
 [[package]]
@@ -4804,7 +4630,7 @@ checksum = "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a"
 dependencies = [
  "glob",
  "libc",
- "libloading",
+ "libloading 0.8.9",
 ]
 
 [[package]]
@@ -5028,26 +4854,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6ef517f0926dd24a1582492c791b6a4818a4d94e789a334894aa15b0d12f55c"
 
 [[package]]
-name = "const-random"
-version = "0.1.18"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87e00182fe74b066627d63b85fd550ac2998d4b0bd86bfed477a0ae4c7c71359"
-dependencies = [
- "const-random-macro",
-]
-
-[[package]]
-name = "const-random-macro"
-version = "0.1.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9d839f2a20b0aee515dc581a6172f2321f96cab76c1a38a4c584a194955390e"
-dependencies = [
- "getrandom 0.2.17",
- "once_cell",
- "tiny-keccak",
-]
-
-[[package]]
 name = "const-str"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5073,6 +4879,15 @@ name = "constant_time_eq"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b"
+
+[[package]]
+name = "constant_time_eq"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9eb6feb175df65d0a3ccd3e73484e940d0ac664e8034f0519fd49a93db3071d9"
+dependencies = [
+ "rustversion",
+]
 
 [[package]]
 name = "constgebra"
@@ -5557,100 +5372,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ctt"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c119cc328a986d0bae3a1753941595f1dc6a0f2d938b5f49edf8937bd606fa9"
-dependencies = [
- "bytemuck",
- "ctt-astcenc",
- "ctt-bc7enc-rdo",
- "ctt-compressonator",
- "ctt-etcpak",
- "ctt-intel-texture-compressor",
- "ddsfile",
- "fast_image_resize",
- "flate2",
- "half",
- "ktx2",
- "log",
- "miniz_oxide 0.8.9",
- "profiling",
- "thiserror 2.0.21",
- "zstd",
-]
-
-[[package]]
-name = "ctt-astcenc"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "24a806826f523401c1c8a9afded1c5625f005fd8e6567ceba2fe6254d8c59e3e"
-dependencies = [
- "bitflags 2.13.2",
- "cc",
- "paste",
-]
-
-[[package]]
-name = "ctt-bc7enc-rdo"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a4ad8fcbfcafc39a9e02bfb344fd517dd0bcd7adabcc25de19e9703eb3b99a3"
-dependencies = [
- "ctt-bc7enc-rdo-prebuilt",
- "ispc-build-utils",
-]
-
-[[package]]
-name = "ctt-bc7enc-rdo-prebuilt"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f27a2776bbafcc2d335c0621aa9dbd40ecfecdb02a636d3fcd2a2379f96f7472"
-dependencies = [
- "ispc-build-utils",
-]
-
-[[package]]
-name = "ctt-compressonator"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21eefd5a6f96023adc6bc8c95de1afccded8f958afdbf7e02fa98bf325c41058"
-dependencies = [
- "cc",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "ctt-etcpak"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2c6025bf0456c4a8c0a693c803eb7368f045f74709adc6b271223ca7f76898ab"
-dependencies = [
- "cc",
- "paste",
-]
-
-[[package]]
-name = "ctt-intel-texture-compressor"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "452985b4223f1a68da0722161ff9a7dbb33bcb32cd30f341b541fd980c58fb26"
-dependencies = [
- "cc",
- "ctt-intel-texture-compressor-prebuilt",
- "ispc-build-utils",
-]
-
-[[package]]
-name = "ctt-intel-texture-compressor-prebuilt"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa4031e53991b02e2b9fb903f3bb458ab9a2afcec99320800d4d4092dc43d33c"
-dependencies = [
- "ispc-build-utils",
-]
-
-[[package]]
 name = "cursor-icon"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5668,8 +5389,18 @@ version = "0.20.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc7f46116c46ff9ab3eb1597a45688b6715c6e628b5c133e288e709a29bcb4ee"
 dependencies = [
- "darling_core",
- "darling_macro",
+ "darling_core 0.20.11",
+ "darling_macro 0.20.11",
+]
+
+[[package]]
+name = "darling"
+version = "0.24.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ed17f5901b6630b993ca003def43f2f8ef4014fc13b047b57aad617ff32bc2ec"
+dependencies = [
+ "darling_core 0.24.1",
+ "darling_macro 0.24.1",
 ]
 
 [[package]]
@@ -5687,14 +5418,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "darling_core"
+version = "0.24.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6837e2cf7485aaae18f86181d2f0e9a7ed297a025e220aeabf63fdebd3a2ddff"
+dependencies = [
+ "ident_case",
+ "proc-macro2",
+ "quote",
+ "strsim 0.11.1",
+ "syn 3.0.9",
+]
+
+[[package]]
 name = "darling_macro"
 version = "0.20.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc34b93ccb385b40dc71c6fceac4b2ad23662c7eeb248cf10d529b7e055b6ead"
 dependencies = [
- "darling_core",
+ "darling_core 0.20.11",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "darling_macro"
+version = "0.24.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ac7135c3ef02b2f7833bbeb1be5ba7f966dcde8a87c6b87f65a778d71a02785"
+dependencies = [
+ "darling_core 0.24.1",
+ "quote",
+ "syn 3.0.9",
 ]
 
 [[package]]
@@ -5821,35 +5576,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "deep_filter"
-version = "0.5.6"
-source = "git+https://github.com/Rikorose/DeepFilterNet?tag=v0.5.6#978576aa8400552a4ce9730838c635aa30db5e61"
-dependencies = [
- "anyhow",
- "flate2",
- "itertools 0.10.5",
- "log",
- "ndarray 0.15.6",
- "num-complex",
- "realfft",
- "rubato",
- "rust-ini",
- "rustfft",
- "tar",
- "thiserror 1.0.69",
- "tract-core",
- "tract-hir",
- "tract-onnx",
- "tract-pulse",
-]
-
-[[package]]
 name = "default-struct-builder"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e0df63c21a4383f94bd5388564829423f35c316aed85dc4f8427aded372c7c0d"
 dependencies = [
- "darling",
+ "darling 0.20.11",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -5937,6 +5669,12 @@ dependencies = [
  "unicode-width",
  "url",
 ]
+
+[[package]]
+name = "deno_core_icudata"
+version = "0.78.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b963d2d79672b4c379e4511acccd27bb35b4c1b32a93f596d52ff14a064293bc"
 
 [[package]]
 name = "deno_error"
@@ -6137,17 +5875,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "derive-new"
-version = "0.5.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3418329ca0ad70234b9735dc4ceed10af4df60eff9c8e7b06cb5e520d92c3535"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 1.0.109",
-]
-
-[[package]]
 name = "derive_builder"
 version = "0.20.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6162,7 +5889,7 @@ version = "0.20.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2d5bcf7b024d6835cfb3d473887cd966994907effbe9227e8c8219824d06c4e8"
 dependencies = [
- "darling",
+ "darling 0.20.11",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -6229,6 +5956,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "diplomat"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8b37a6cea72eb6df5143d3e091d4c34cb0cf4046dd1ddcc082988886fe1f809"
+dependencies = [
+ "diplomat_core",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.9",
+]
+
+[[package]]
+name = "diplomat-runtime"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d9d981121ba76150987fda68185b37853c0b928a55dfdc28897348cd068440be"
+
+[[package]]
+name = "diplomat_core"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "73b18e806f9ecb92df828d080efe47984ae1193958295d4a84fb8b32c9a1aa1b"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde",
+ "smallvec",
+ "strck",
+ "syn 3.0.9",
+]
+
+[[package]]
 name = "disjoint-sets"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6275,16 +6034,7 @@ version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab8ecd87370524b461f8557c119c405552c396ed91fc0a8eec68679eab26f94a"
 dependencies = [
- "libloading",
-]
-
-[[package]]
-name = "dlv-list"
-version = "0.5.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "442039f5147480ba31067cb00ada1adae6892028e40e45fc5de7b7df6dcc1b5f"
-dependencies = [
- "const-random",
+ "libloading 0.8.9",
 ]
 
 [[package]]
@@ -6416,24 +6166,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "educe"
-version = "0.4.23"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f0042ff8246a363dbe77d2ceedb073339e85a804b9a47636c6e016a9a32c05f"
-dependencies = [
- "enum-ordinalize",
- "proc-macro2",
- "quote",
- "syn 1.0.109",
-]
-
-[[package]]
 name = "egui"
 version = "0.36.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc938cc27cd911415e1e4d151bc56ff9df063d8db081374e87aeb805ea74b2ba"
 dependencies = [
- "accesskit 0.24.1",
+ "accesskit",
  "ahash 0.8.12",
  "bitflags 2.13.2",
  "emath",
@@ -6552,12 +6290,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "endi"
-version = "1.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
-
-[[package]]
 name = "endian-type"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6568,19 +6300,6 @@ name = "endian-type"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "869b0adbda23651a9c5c0c3d270aac9fcb52e8622a8f2b17e57802d7791962f2"
-
-[[package]]
-name = "enum-ordinalize"
-version = "3.1.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1bf1fa3f06bbff1ea5b1a9c7b14aa992a39657db60a2759457328d7e058f49ee"
-dependencies = [
- "num-bigint 0.4.8",
- "num-traits",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
 
 [[package]]
 name = "enum-primitive-derive"
@@ -6600,7 +6319,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1027f7680c853e056ebcec683615fb6fbbc07dbaa13b4d5d9442b146ded4ecef"
 dependencies = [
  "enumflags2_derive",
- "serde",
 ]
 
 [[package]]
@@ -6792,18 +6510,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2a044ed96eb57253e806d08b74260638af189687e583f04947a5e11e75e0b0d1"
 dependencies = [
  "arrayvec",
-]
-
-[[package]]
-name = "fast_image_resize"
-version = "6.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9c50201dc184ba6553da1695aac20a042efffbe2d84542cee31917c86c3ab1e"
-dependencies = [
- "cfg-if",
- "document-features",
- "num-traits",
- "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -7094,7 +6800,7 @@ checksum = "457e789b3d1202543297a350643cf459f836cade38934e7a4cf6a39e7cde2905"
 dependencies = [
  "fontconfig-parser",
  "log",
- "memmap2 0.9.11",
+ "memmap2",
  "slotmap",
  "tinyvec",
  "ttf-parser",
@@ -7108,7 +6814,7 @@ checksum = "2660c5e9157bf76d2db1294e4a9feba604ef610819a3b591088d0d8392a3290f"
 dependencies = [
  "fontconfig-parser",
  "log",
- "memmap2 0.9.11",
+ "memmap2",
  "slotmap",
  "tinyvec",
 ]
@@ -7121,7 +6827,7 @@ checksum = "bbf1df16263783918b7da396077521f92b729ef7c429444dfcf03581f1448b77"
 dependencies = [
  "hashbrown 0.17.1",
  "linebender_resource_handle",
- "memmap2 0.9.11",
+ "memmap2",
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-text",
@@ -7220,6 +6926,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76ee7a02da4d231650c7cea31349b889be2f45ddb3ef3032d2ec8185f6313fd2"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "fslock"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "04412b8935272e3a9bae6f48c7bfff74c2911f60525404edfdd28e49884c3bfb"
+dependencies = [
+ "libc",
+ "winapi",
 ]
 
 [[package]]
@@ -7763,6 +7479,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "gzip-header"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "86848f4fd157d91041a62c78046fb7b248bcc2dce78376d436a1756e9a038577"
+dependencies = [
+ "crc32fast",
+]
+
+[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7830,27 +7555,12 @@ dependencies = [
 
 [[package]]
 name = "hashbrown"
-version = "0.11.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab5ef0d4909ef3724cc8cce6ccc8572c5c817592e9285f5464f8e86f8bd3726e"
-dependencies = [
- "ahash 0.7.8",
-]
-
-[[package]]
-name = "hashbrown"
 version = "0.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a9ee70c43aaf417c914396645a0fa852624801b24ebb7ae78fe8272889ac888"
 dependencies = [
  "ahash 0.7.8",
 ]
-
-[[package]]
-name = "hashbrown"
-version = "0.13.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43a3c133739dddd0d2990f9a4bdf8eb4b21ef50e4851ca85ab661199821d510e"
 
 [[package]]
 name = "hashbrown"
@@ -7998,6 +7708,15 @@ name = "hmac-sha256"
 version = "1.1.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ad320b3b96fb2a455a0726d16efe0a5afdbd34b71dea5bc53b05ea057714d4e"
+
+[[package]]
+name = "home"
+version = "0.5.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc627f471c528ff0c4a49e1d5e60450c8f6461dd6d10ba9dcd3a61d3dff7728d"
+dependencies = [
+ "windows-sys 0.61.2",
+]
 
 [[package]]
 name = "hound"
@@ -8248,6 +7967,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "icu_calendar"
+version = "2.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "58655df2f728e46e4eee80bddebefacf52ec3e77cdb925014b47c5a5905eb55c"
+dependencies = [
+ "calendrical_calculations",
+ "displaydoc",
+ "icu_calendar_data",
+ "icu_locale_core",
+ "icu_locale_fallback",
+ "icu_provider",
+ "tinystr",
+ "zerovec",
+]
+
+[[package]]
+name = "icu_calendar_data"
+version = "2.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc00caaa3fb3201ff7a18aa458e8c3ab042b9da154cfdf948bdde3936c31c36e"
+
+[[package]]
 name = "icu_casemap"
 version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8461,7 +8202,7 @@ dependencies = [
  "image-webp",
  "moxcms",
  "num-traits",
- "png 0.18.1",
+ "png",
  "qoi",
  "tiff",
  "zune-core",
@@ -8477,12 +8218,6 @@ dependencies = [
  "byteorder-lite",
  "quick-error",
 ]
-
-[[package]]
-name = "imagesize"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "edcd27d72f2f071c64249075f42e205ff93c9a4c5f6c6da53e79ed9f9832c285"
 
 [[package]]
 name = "imagesize"
@@ -8554,6 +8289,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01"
 dependencies = [
  "generic-array",
+]
+
+[[package]]
+name = "intel_tex_2"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7980d359170e7da4bc2421aa74c49d338a3153313e006d732a3430f1af375a60"
+dependencies = [
+ "ispc_rt",
 ]
 
 [[package]]
@@ -8640,12 +8384,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
-name = "ispc-build-utils"
-version = "0.5.0"
+name = "ispc_rt"
+version = "2.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a4cda913ddb107b9bb5c46769855e3849e62daa52fc7e70de0080ca4e6cfd030"
+checksum = "a396f76fd253fab9945bb4c6080f515d0c4036bc30219462d199b58886fd37b4"
 dependencies = [
- "find-msvc-tools",
+ "libc",
+ "num_cpus",
 ]
 
 [[package]]
@@ -8689,6 +8434,12 @@ name = "itoa"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
+
+[[package]]
+name = "ixdtf"
+version = "0.6.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4754a1731458af0443709c9667302793d3f63cc90ec4ba4c8259f2b9515478e5"
 
 [[package]]
 name = "iyes_progress"
@@ -8789,6 +8540,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "jpeg-encoder"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a0370574b86f7eca156b9f298392b5e69a23f8c86f3f865add60bbc2e79467a6"
+
+[[package]]
 name = "js-sys"
 version = "0.3.106"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8850,7 +8607,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6aae1df220ece3c0ada96b8153459b67eebe9ae9212258bb0134ae60416fdf76"
 dependencies = [
  "libc",
- "libloading",
+ "libloading 0.8.9",
  "pkg-config",
 ]
 
@@ -8873,7 +8630,7 @@ dependencies = [
  "pastey 0.2.3",
  "rtrb",
  "send_wrapper",
- "symphonia",
+ "symphonia 0.5.5",
  "triple_buffer",
 ]
 
@@ -8898,33 +8655,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "kstring"
-version = "2.0.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a09b82a7f771ed02dc0dd9b27130a0fa5499fa15ed3027116c1e5e4e591bd9e"
-dependencies = [
- "serde",
- "static_assertions",
-]
-
-[[package]]
 name = "ktx2"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d50be8a24c37debdf3170be6ca396d5b5b165f37f94837891adac735ca416b8"
 dependencies = [
  "bitflags 2.13.2",
-]
-
-[[package]]
-name = "kurbo"
-version = "0.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c62026ae44756f8a599ba21140f350303d4f08dcdcc71b5ad9c9bb8128c13c62"
-dependencies = [
- "arrayvec",
- "euclid",
- "smallvec",
 ]
 
 [[package]]
@@ -9121,6 +8857,16 @@ name = "libloading"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+dependencies = [
+ "cfg-if",
+ "windows-link",
+]
+
+[[package]]
+name = "libloading"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10"
 dependencies = [
  "cfg-if",
  "windows-link",
@@ -9966,60 +9712,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
-name = "liquid"
-version = "0.26.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a494c3f9dad3cb7ed16f1c51812cbe4b29493d6c2e5cd1e2b87477263d9534d"
-dependencies = [
- "liquid-core",
- "liquid-derive",
- "liquid-lib",
- "serde",
-]
-
-[[package]]
-name = "liquid-core"
-version = "0.26.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc623edee8a618b4543e8e8505584f4847a4e51b805db1af6d9af0a3395d0d57"
-dependencies = [
- "anymap2",
- "itertools 0.14.0",
- "kstring",
- "liquid-derive",
- "pest",
- "pest_derive",
- "regex",
- "serde",
- "time",
-]
-
-[[package]]
-name = "liquid-derive"
-version = "0.26.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de66c928222984aea59fcaed8ba627f388aaac3c1f57dcb05cc25495ef8faefe"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "liquid-lib"
-version = "0.26.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9befeedd61f5995bc128c571db65300aeb50d62e4f0542c88282dbcb5f72372a"
-dependencies = [
- "itertools 0.14.0",
- "liquid-core",
- "percent-encoding",
- "regex",
- "time",
- "unicode-segmentation",
-]
-
-[[package]]
 name = "litemap"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10103,10 +9795,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "lz4_flex"
+version = "0.14.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f56455fff36934a9500d69062aec1c77037179b6f0669e4d5d6b72b84722d6a3"
+
+[[package]]
 name = "lzma-rust2"
 version = "0.15.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e20f57f9918e5bd7bc58c22cdd70a6afc7375d4dd9683af5f2b34bd3d2bba619"
+
+[[package]]
+name = "lzma-rust2"
+version = "0.21.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fde178a3caf126c440fa15628147772d8ee590a39477d711353fbe2e58a73a5b"
+
+[[package]]
+name = "mach-sys"
+version = "0.5.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "48460c2e82a3a0de197152fdf8d2c2d5e43adc501501553e439bf2156e6f87c7"
+dependencies = [
+ "fastrand",
+]
 
 [[package]]
 name = "mach2"
@@ -10171,12 +9884,6 @@ dependencies = [
  "num-traits",
  "rustc-hash 2.1.3",
 ]
-
-[[package]]
-name = "maplit"
-version = "1.0.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e2e65a1a2e43cfcb47a895c4c8b10d1f4a61097f9f254f183aee60cad9c651d"
 
 [[package]]
 name = "markup5ever"
@@ -10270,29 +9977,11 @@ dependencies = [
 
 [[package]]
 name = "memmap2"
-version = "0.5.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83faa42c0a078c393f6b29d5db232d8be22776a891f8f56e5284faee4a20b327"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "memmap2"
 version = "0.9.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d1219ed1b7f229ee7104d281dd01d6802fe28bb6e95d292942c4daacdeb798c0"
 dependencies = [
  "libc",
-]
-
-[[package]]
-name = "memoffset"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
-dependencies = [
- "autocfg",
 ]
 
 [[package]]
@@ -10319,8 +10008,6 @@ dependencies = [
 [[package]]
 name = "metis-sys"
 version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "769ee6be814b21c52afcc631f07051f578487d642f3e89a45f2a086fd94fffa9"
 dependencies = [
  "cc",
 ]
@@ -10404,6 +10091,66 @@ dependencies = [
  "log",
  "wasi",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "mlx-internal-macros"
+version = "0.34.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f11a82b6a4730c2c3778469d186cc3ee9585a5b27a8ffcdfd3c96179b76a895d"
+dependencies = [
+ "darling 0.24.1",
+ "itertools 0.15.0",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.9",
+]
+
+[[package]]
+name = "mlx-macros"
+version = "0.34.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "32fc73395b87b961f5556e10104e7c08ed72c500765f44d38e320a6ac83977ed"
+dependencies = [
+ "darling 0.24.1",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.9",
+]
+
+[[package]]
+name = "mlx-rs"
+version = "0.34.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f0d7721525b23f77bc38d7757e6c17ea7c925cd2b2889ce86965a17b5e85e86"
+dependencies = [
+ "dyn-clone",
+ "half",
+ "itertools 0.15.0",
+ "libc",
+ "mach-sys",
+ "mlx-internal-macros",
+ "mlx-macros",
+ "mlx-sys",
+ "num-complex",
+ "num-traits",
+ "num_enum",
+ "parking_lot",
+ "paste",
+ "smallvec",
+ "strum 0.28.0",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "mlx-sys"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "da965f83ce211b80f9b681d9bbd6fa625fe6bb2e659ba7bc55dd95eea8d3b028"
+dependencies = [
+ "bindgen",
+ "cc",
+ "cmake",
 ]
 
 [[package]]
@@ -10514,7 +10261,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a616d2fb8c89516ac2723a581f69d6c18576046bed761bd6b305e5618e6ae130"
 dependencies = [
  "arrayvec",
- "bit-set 0.10.0",
+ "bit-set",
  "bitflags 2.13.2",
  "cfg-if",
  "cfg_aliases",
@@ -10624,7 +10371,6 @@ dependencies = [
  "num-integer",
  "num-traits",
  "rawpointer",
- "serde",
 ]
 
 [[package]]
@@ -10915,7 +10661,6 @@ checksum = "73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495"
 dependencies = [
  "bytemuck",
  "num-traits",
- "serde",
 ]
 
 [[package]]
@@ -11346,6 +11091,7 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32b0446e98cf4a784cc7a0177715ff317eeaa8463841c616cfc78aa4f953c4ea"
 dependencies = [
+ "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-graphics",
@@ -11369,10 +11115,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d"
 dependencies = [
  "bitflags 2.13.2",
- "libc",
  "objc2 0.6.5",
  "objc2-core-foundation",
- "objc2-foundation 0.3.2",
 ]
 
 [[package]]
@@ -11419,21 +11163,22 @@ checksum = "a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794"
 dependencies = [
  "bitflags 2.13.2",
  "block2 0.6.2",
- "dispatch2",
  "objc2 0.6.5",
- "objc2-core-foundation",
  "objc2-foundation 0.3.2",
 ]
 
 [[package]]
-name = "objc2-metal-fx"
+name = "objc2-photos"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2db6f3a9d3b07481d9e5884f592aff6fd3f99e155423d1d1af3977e77a90ea0e"
+checksum = "d6ea9a706f18e32cf8a0723e99855af4f135282891e07259301bae9135ae3872"
 dependencies = [
+ "bitflags 2.13.2",
+ "block2 0.6.2",
  "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
  "objc2-foundation 0.3.2",
- "objc2-metal 0.3.2",
 ]
 
 [[package]]
@@ -11461,6 +11206,20 @@ dependencies = [
  "objc2-core-graphics",
  "objc2-foundation 0.3.2",
  "objc2-metal 0.3.2",
+]
+
+[[package]]
+name = "objc2-quick-look-thumbnailing"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ac8e00da1ca87ffe3ea8d20981026f013df91072a140432f0f88da9a356d9b3c"
+dependencies = [
+ "bitflags 2.13.2",
+ "block2 0.6.2",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation 0.3.2",
 ]
 
 [[package]]
@@ -11598,21 +11357,6 @@ dependencies = [
  "log",
  "rdst",
  "static_assertions",
-]
-
-[[package]]
-name = "ocrs"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e4192a7dbc7570398ef97ab2606799703b6ea11da53f637d705d44546614435"
-dependencies = [
- "anyhow",
- "rayon",
- "rten",
- "rten-imageproc",
- "rten-tensor",
- "thiserror 2.0.21",
- "wasm-bindgen",
 ]
 
 [[package]]
@@ -11786,12 +11530,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "opuscule"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "418827b94acaa183462024021324b6e733086466375604eb60e584c7acd4462c"
-
-[[package]]
 name = "opusic-sys"
 version = "0.7.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -11820,32 +11558,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "ordered-multimap"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ed8acf08e98e744e5384c8bc63ceb0364e68a6854187221c18df61c4797690e"
-dependencies = [
- "dlv-list",
- "hashbrown 0.13.2",
-]
-
-[[package]]
-name = "ordered-stream"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50"
-dependencies = [
- "futures-core",
- "pin-project-lite",
-]
-
-[[package]]
 name = "ort"
 version = "2.0.0-rc.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4336a1e2b38848325241c72889086886004e589b7c74f335e60a8e8db5138a0b"
 dependencies = [
  "half",
+ "libloading 0.9.1",
  "ndarray 0.17.2",
  "ort-sys",
  "smallvec",
@@ -11860,18 +11579,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf211e3776eea6aec988552fa118dd746d70e1b1e5e244058d1c98015f3e5872"
 dependencies = [
  "hmac-sha256",
- "lzma-rust2",
+ "lzma-rust2 0.15.8",
  "ureq 3.4.2",
-]
-
-[[package]]
-name = "os_pipe"
-version = "1.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
-dependencies = [
- "libc",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -12702,7 +12411,7 @@ checksum = "839c8299360d2e998bdb106dc0a6cd71dcc5f4df51df1b620361bf50e283cca6"
 dependencies = [
  "bytemuck",
  "color",
- "kurbo 0.13.1",
+ "kurbo",
  "linebender_resource_handle",
  "smallvec",
 ]
@@ -12712,48 +12421,6 @@ name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
-
-[[package]]
-name = "pest"
-version = "2.9.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "45d3aca230fad2e6f6317ca0a72724338c4960cb97168a85cdee66df4a9a21a8"
-dependencies = [
- "memchr",
- "ucd-trie",
-]
-
-[[package]]
-name = "pest_derive"
-version = "2.9.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "284b60557f2c4a2e72ad3f2d34d42685a2fa4a6a61d0d2a10c0ae2a5e916c2cf"
-dependencies = [
- "pest",
- "pest_generator",
-]
-
-[[package]]
-name = "pest_generator"
-version = "2.9.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d9d1f08a115309ee99268cf85e5228e0e56aa9caf8841ec12866b6be07c3109"
-dependencies = [
- "pest",
- "pest_meta",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "pest_meta"
-version = "2.9.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed93ba1a9ffcca32130a5188701c81c0c49cf00d4b7c5007d5148951d743adcb"
-dependencies = [
- "pest",
-]
 
 [[package]]
 name = "petgraph"
@@ -13011,19 +12678,6 @@ dependencies = [
 
 [[package]]
 name = "png"
-version = "0.17.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82151a2fc869e011c153adc57cf2789ccb8d9906ce52c0b39a6b5697749d7526"
-dependencies = [
- "bitflags 1.3.2",
- "crc32fast",
- "fdeflate",
- "flate2",
- "miniz_oxide 0.8.9",
-]
-
-[[package]]
-name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
@@ -13074,12 +12728,6 @@ name = "pollster"
 version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
-
-[[package]]
-name = "pollster"
-version = "1.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc6355899e1c9462875b6757c79f3caa011a1fdae12bbb1a2e72dd1f234f8336"
 
 [[package]]
 name = "poly1305"
@@ -13206,12 +12854,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
 
 [[package]]
-name = "primal-check"
-version = "0.3.4"
+name = "prettyplease"
+version = "0.2.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc0d895b311e3af9902528fbb8f928688abbd95872819320517cc24ca6b2bd08"
+checksum = "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b"
 dependencies = [
- "num-integer",
+ "proc-macro2",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -13306,29 +12955,6 @@ checksum = "4488a4a36b9a4ba6b9334a32a39971f77c1436ec82c38707bce707699cc3bbcb"
 dependencies = [
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "prost"
-version = "0.11.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b82eaa1d779e9a4bc1c3217db8ffbeabaae1dca241bf70183242128d48681cd"
-dependencies = [
- "bytes",
- "prost-derive",
-]
-
-[[package]]
-name = "prost-derive"
-version = "0.11.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5d2d8d10f3c6ded6da8b05b5fb3b8a5082514344d56c9f871412d29b4e075b4"
-dependencies = [
- "anyhow",
- "itertools 0.10.5",
- "proc-macro2",
- "quote",
- "syn 1.0.109",
 ]
 
 [[package]]
@@ -13589,62 +13215,142 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "019b4b213425016d7d84a153c4c73afb0946fbb4840e4eece7ba8848b9d6da22"
 
 [[package]]
-name = "raea-app-check"
-version = "0.1.0"
+name = "raea"
+version = "0.2.0"
 dependencies = [
- "raea-core-brief",
- "serde_json",
-]
-
-[[package]]
-name = "raea-app-ci"
-version = "0.1.0"
-dependencies = [
+ "bevy",
+ "dunce",
+ "raea-app-direction",
+ "raea-app-engines",
+ "raea-app-lightbake",
+ "raea-app-make",
+ "raea-app-play",
+ "raea-app-scene",
+ "raea-app-targets",
+ "raea-app-tools",
+ "raea-capcut-export",
+ "raea-core-alloc",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-core-facts",
+ "raea-core-program",
+ "raea-io-home",
+ "raea-io-media",
+ "raea-io-npm",
+ "raea-io-trace",
+ "raea-io-workspace",
+ "raea-layers-export",
+ "raea-playable",
+ "raea-runtime-bevy-plugins",
+ "raea-runtime-bundle",
+ "raea-runtime-check",
+ "raea-runtime-export",
+ "raea-runtime-light",
+ "raea-runtime-live",
+ "raea-runtime-media",
+ "raea-runtime-native",
+ "raea-runtime-plugins",
+ "raea-runtime-react",
+ "raea-runtime-render",
+ "raea-runtime-sandbox-wsx",
+ "raea-runtime-sound",
+ "raea-runtime-wear",
+ "raea-sys-fixes",
+ "raea-sys-index",
+ "raea-sys-measure",
+ "raea-sys-mix",
+ "raea-sys-speech",
+ "raea-zoo-prompts",
  "regex",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-app-game"
-version = "0.1.0"
+name = "raea-app-direction"
+version = "0.2.0"
 dependencies = [
- "base64 0.22.1",
- "raea-gpu-device",
+ "dunce",
+ "image",
+ "raea-core-args",
+ "raea-core-facts",
+ "raea-io-home",
  "raea-io-media",
- "raea-io-net",
- "raea-runtime-export",
- "raea-runtime-live",
- "raea-runtime-page",
+ "raea-io-trace",
+ "raea-io-workspace",
+ "raea-runtime-bundle",
+ "raea-runtime-check",
  "raea-runtime-react",
- "regex",
+ "raea-runtime-world",
+ "raea-zoo-prompts",
+ "serde",
  "serde_json",
- "twox-hash",
+ "tempfile",
+]
+
+[[package]]
+name = "raea-app-engines"
+version = "0.2.0"
+dependencies = [
+ "dunce",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-core-scene",
+ "raea-core-shape",
+ "raea-forma",
+ "raea-io-home",
+ "raea-io-net",
+ "raea-runtime-bundle",
+ "raea-runtime-calls",
+ "raea-runtime-export",
+ "raea-runtime-scene",
+ "raea-zoo-prompts",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "raea-app-game"
+version = "0.2.0"
+dependencies = [
+ "dunce",
+ "raea-core-args",
+ "raea-gpu-device",
+ "raea-io-home",
+ "raea-runtime-live",
+ "raea-runtime-react",
+ "serde_json",
  "winit",
 ]
 
 [[package]]
-name = "raea-app-judge"
+name = "raea-app-lightbake"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
  "image",
+ "libc",
+ "raea-core-args",
+ "raea-core-ease",
  "raea-io-home",
- "raea-runtime-bundle",
+ "raea-runtime-light",
+ "raea-zoo-prompts",
  "serde_json",
- "ureq 2.12.1",
+ "sha2 0.10.9",
 ]
 
 [[package]]
-name = "raea-app-media"
-version = "0.1.0"
+name = "raea-app-make"
+version = "0.2.0"
 dependencies = [
- "raea-io-home",
- "raea-io-media",
- "raea-page",
- "raea-render",
- "raea-runtime-encode",
- "raea-sys-frame",
+ "dunce",
+ "image",
+ "raea-core-args",
+ "raea-core-facts",
+ "raea-core-scene",
+ "raea-core-shape",
+ "raea-zoo",
+ "raea-zoo-prompts",
+ "resvg",
  "serde_json",
 ]
 
@@ -13654,6 +13360,7 @@ version = "0.1.0"
 dependencies = [
  "image",
  "raea-core-alloc",
+ "raea-core-args",
  "raea-gpu-device",
  "raea-io-trace",
  "raea-runtime-live",
@@ -13666,223 +13373,62 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-app-solid"
-version = "0.1.0"
+name = "raea-app-scene"
+version = "0.2.0"
 dependencies = [
- "raea-app-judge",
- "raea-core-meshcheck",
- "raea-core-shape",
- "raea-core-solidinfo",
+ "bevy",
+ "dunce",
+ "raea-core-args",
+ "raea-core-facts",
+ "raea-core-scene",
  "raea-runtime-bundle",
+ "raea-runtime-export",
+ "raea-sys-body",
+ "raea-sys-faults",
+ "raea-sys-measure",
  "serde_json",
 ]
 
 [[package]]
 name = "raea-app-targets"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
+ "dunce",
  "raea-io-home",
+ "raea-io-net",
  "raea-runtime-bundle",
+ "raea-zoo-prompts",
  "serde_json",
 ]
 
 [[package]]
 name = "raea-app-tools"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "dunce",
+ "image",
+ "raea-character-motion",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-core-facts",
+ "raea-forma",
  "raea-io-assets",
  "raea-io-gen",
  "raea-io-home",
- "raea-io-media",
- "raea-runtime-bundle",
+ "raea-io-net",
  "raea-runtime-export",
+ "raea-zoo-prompts",
  "serde_json",
-]
-
-[[package]]
-name = "raea-app-workspace"
-version = "0.1.0"
-dependencies = [
- "raea-core-brief",
- "serde_json",
-]
-
-[[package]]
-name = "raea-bench-swatch"
-version = "0.1.0"
-dependencies = [
- "anyrender",
- "blitz-dom",
- "kurbo 0.13.1",
- "peniko",
-]
-
-[[package]]
-name = "raea-bevy-adapters"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_easings",
- "bevy_ecs_ldtk",
- "bevy_ecs_tilemap",
- "bevy_enoki",
- "bevy_light_2d",
- "bevy_rapier2d",
- "bevy_rapier3d",
- "bevy_rich_text3d",
- "bevy_spritesheet_animation",
- "bevy_tween",
- "raea-runtime-plugins",
- "raea-sys-sprite",
-]
-
-[[package]]
-name = "raea-bevy-calls"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_console",
- "bevy_egui",
- "bevy_http_client",
- "bevy_kira_audio",
- "bevy_lookup_curve",
- "bevy_mod_debugdump",
- "bevy_northstar",
- "bevy_quinnet",
- "bevy_remote",
- "bevy_simple_tilemap",
- "bevy_sprite3d",
- "bevy_trauma_shake",
- "bevy_tweening",
- "fastnoise-lite",
- "moonshine-save",
- "noise",
- "noisy_bevy",
- "serde",
- "serde_json",
- "shlex 1.3.0",
- "vleue_navigator",
-]
-
-[[package]]
-name = "raea-bevy-parity"
-version = "0.1.0"
-dependencies = [
- "accesskit 0.24.1",
- "argh",
- "bevy",
- "bytemuck",
- "chacha20 0.10.2",
- "indexmap",
- "nonmax",
- "raea-sys-parity",
- "rand 0.10.3",
-]
-
-[[package]]
-name = "raea-bevy-plugins"
-version = "0.1.0"
-dependencies = [
- "avian2d",
- "avian3d",
- "bevy",
- "bevy-inspector-egui",
- "bevy-tnua",
- "bevy-tnua-avian3d",
- "bevy-yoleck",
- "bevy_aseprite_ultra",
- "bevy_asset_loader",
- "bevy_common_assets",
- "bevy_console",
- "bevy_ecs_tiled",
- "bevy_egui",
- "bevy_enhanced_input",
- "bevy_flair",
- "bevy_ghx_proc_gen",
- "bevy_hanabi",
- "bevy_http_client",
- "bevy_hui",
- "bevy_kira_audio",
- "bevy_lookup_curve",
- "bevy_northstar",
- "bevy_obj",
- "bevy_pancam",
- "bevy_panorbit_camera",
- "bevy_quinnet",
- "bevy_rand",
- "bevy_remote",
- "bevy_simple_tilemap",
- "bevy_skein",
- "bevy_smud",
- "bevy_sprite3d",
- "bevy_trauma_shake",
- "bevy_trenchbroom",
- "bevy_tweening",
- "bevy_vector_shapes",
- "bevy_vox_scene",
- "big_space",
- "iyes_progress",
- "leafwing-input-manager",
- "lightyear",
- "lightyear_core",
- "mock_instant",
- "noisy_bevy",
- "raea-bench-swatch",
- "raea-bevy-adapters",
- "raea-bevy-calls",
- "raea-bevy-world",
- "raea-core-calls",
- "raea-io-home",
- "raea-runtime-plugins",
- "raea-sys-page",
- "rand_pcg",
- "serde",
- "serde_json",
- "symphonia",
- "vleue_navigator",
-]
-
-[[package]]
-name = "raea-bevy-world"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bevy_remote",
- "raea-core-calls",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "raea-bridge-bench"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "image",
- "raea-core-alloc",
- "raea-core-wire",
- "raea-io-home",
- "raea-page",
- "raea-render",
- "raea-runtime-dom",
- "raea-runtime-input",
- "raea-runtime-js",
- "raea-runtime-page",
- "raea-runtime-react",
- "raea-runtime-twins",
- "raea-sys-fonts",
- "raea-sys-image",
- "raea-sys-page",
- "serde_json",
- "winit",
 ]
 
 [[package]]
 name = "raea-bundle"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
+ "base64 0.22.1",
+ "dunce",
  "lightningcss",
  "oxc",
  "raea-io-home",
@@ -13914,175 +13460,142 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-cli"
-version = "0.1.0"
+name = "raea-capcut-export"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "raea-app-check",
- "raea-app-ci",
- "raea-app-game",
- "raea-app-judge",
- "raea-app-media",
- "raea-app-play",
- "raea-app-solid",
- "raea-app-targets",
- "raea-app-tools",
- "raea-app-workspace",
- "raea-bevy-plugins",
- "raea-core-alloc",
- "raea-core-animate",
- "raea-core-brief",
- "raea-core-program",
+ "dunce",
+ "image",
+ "raea-core-args",
+ "raea-core-ease",
  "raea-io-home",
  "raea-io-media",
- "raea-io-npm",
- "raea-io-trace",
- "raea-native",
- "raea-neural",
- "raea-render",
- "raea-runtime-bake",
- "raea-runtime-export",
- "raea-runtime-live",
- "raea-runtime-plugins",
- "raea-runtime-react",
- "raea-runtime-sound",
- "regex",
- "serde",
+ "raea-layers-export",
+ "raea-zoo-prompts",
  "serde_json",
- "wsx",
+]
+
+[[package]]
+name = "raea-character-motion"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "dunce",
+ "glam 0.33.12",
+ "mlx-rs",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-io-home",
+ "raea-sys-mlx",
+ "raea-zoo",
+ "raea-zoo-prompts",
+ "serde_json",
+ "tokenizers",
 ]
 
 [[package]]
 name = "raea-core-alloc"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
-name = "raea-core-animate"
-version = "0.1.0"
+name = "raea-core-args"
+version = "0.2.0"
+
+[[package]]
+name = "raea-core-ease"
+version = "0.2.0"
 dependencies = [
  "bevy",
- "raea-core-ease",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-core-brief"
-version = "0.1.0"
+name = "raea-core-facts"
+version = "0.2.0"
 dependencies = [
+ "dunce",
+ "raea-core-ease",
  "serde",
  "serde_json",
  "ts-rs",
 ]
 
 [[package]]
-name = "raea-core-calls"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "serde_json",
-]
-
-[[package]]
-name = "raea-core-ease"
-version = "0.1.0"
-
-[[package]]
 name = "raea-core-fonts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "wuff",
 ]
 
 [[package]]
-name = "raea-core-grow"
-version = "0.1.0"
-dependencies = [
- "raea-core-sdf",
-]
-
-[[package]]
-name = "raea-core-k"
-version = "0.1.0"
-
-[[package]]
-name = "raea-core-meshcheck"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "raea-core-place"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "raea-core-program"
-version = "0.1.0"
-
-[[package]]
-name = "raea-core-review"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-core-scene",
- "serde_json",
-]
+version = "0.2.0"
 
 [[package]]
 name = "raea-core-scene"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
- "bevy",
+ "glam 0.33.12",
  "raea-core-shape",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-core-sdf"
-version = "0.1.0"
-
-[[package]]
 name = "raea-core-shape"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "blake3",
  "manifold-rust",
+ "raea-core-ease",
  "raea-core-fonts",
- "raea-core-grow",
- "raea-core-sdf",
  "serde_json",
  "skrifa 0.44.0",
 ]
 
 [[package]]
-name = "raea-core-solidinfo"
-version = "0.1.0"
-dependencies = [
- "manifold-rust",
- "raea-core-place",
- "raea-core-shape",
- "serde_json",
-]
-
-[[package]]
 name = "raea-core-wire"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "base64 0.22.1",
  "serde",
  "serde_json",
 ]
 
 [[package]]
+name = "raea-decompose"
+version = "0.2.0"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "gltf",
+ "image-webp",
+ "png",
+ "raea-zoo-prompts",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "texture2ddecoder",
+ "unity-rs-core",
+ "zip",
+]
+
+[[package]]
+name = "raea-forma"
+version = "0.2.0"
+dependencies = [
+ "raea-io-home",
+ "raea-io-net",
+ "raea-zoo-prompts",
+]
+
+[[package]]
 name = "raea-gpu-device"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "objc2 0.6.5",
  "objc2-metal 0.3.2",
- "pollster 0.4.0",
+ "pollster",
  "raea-io-trace",
  "serde_json",
  "vello",
@@ -14091,157 +13604,114 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-io-apple"
-version = "0.1.0"
-dependencies = [
- "block2 0.6.2",
- "muxide",
- "objc2 0.6.5",
- "objc2-av-foundation",
- "objc2-avf-audio",
- "objc2-core-foundation",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-foundation 0.3.2",
- "objc2-video-toolbox",
- "raea-io-apple-coding",
- "raea-io-codec",
- "raea-io-soft",
- "raea-io-trace",
- "serde_json",
-]
-
-[[package]]
-name = "raea-io-apple-coding"
-version = "0.1.0"
-dependencies = [
- "block2 0.6.2",
- "objc2 0.6.5",
- "objc2-av-foundation",
- "objc2-avf-audio",
- "objc2-core-foundation",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-foundation 0.3.2",
- "objc2-video-toolbox",
- "raea-io-codec",
-]
-
-[[package]]
 name = "raea-io-assets"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "dunce",
  "image",
+ "raea-core-ease",
  "raea-io-home",
+ "raea-io-net",
  "ruzstd",
  "serde_json",
  "sha2 0.10.9",
 ]
 
 [[package]]
-name = "raea-io-av1"
-version = "0.1.0"
-dependencies = [
- "muxide",
- "raea-io-codec",
- "raea-io-soft",
- "rav1d",
- "rav1e",
-]
-
-[[package]]
-name = "raea-io-codec"
-version = "0.1.0"
-dependencies = [
- "libc",
- "muxide",
- "objc2-core-foundation",
- "objc2-core-video",
- "raea-io-home",
- "re_mp4",
- "serde",
-]
-
-[[package]]
-name = "raea-io-ffmpeg"
-version = "0.1.0"
-dependencies = [
- "raea-io-codec",
- "serde_json",
-]
-
-[[package]]
 name = "raea-io-gen"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "dunce",
  "image",
- "raea-core-meshcheck",
- "raea-io-gen-comfy",
- "raea-io-gen-core",
+ "raea-core-args",
+ "raea-core-facts",
+ "raea-core-shape",
  "raea-io-home",
- "serde_json",
-]
-
-[[package]]
-name = "raea-io-gen-comfy"
-version = "0.1.0"
-dependencies = [
- "raea-io-gen-core",
- "serde_json",
-]
-
-[[package]]
-name = "raea-io-gen-core"
-version = "0.1.0"
-dependencies = [
- "raea-io-home",
+ "raea-zoo",
+ "raea-zoo-prompts",
  "serde_json",
  "sha2 0.10.9",
 ]
 
 [[package]]
 name = "raea-io-home"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "dunce",
  "serde_json",
+ "sha2 0.10.9",
+ "url",
+]
+
+[[package]]
+name = "raea-io-host"
+version = "0.2.0"
+dependencies = [
+ "arboard",
+ "base64 0.22.1",
+ "dunce",
+ "flate2",
+ "htmd",
+ "opener",
+ "pollster",
+ "raea-core-wire",
+ "raea-io-home",
+ "raea-io-net",
+ "rfd",
+ "rusqlite",
+ "serde_json",
+ "sha2 0.10.9",
+ "tar",
+ "tungstenite",
  "url",
 ]
 
 [[package]]
 name = "raea-io-media"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
- "raea-io-apple",
- "raea-io-av1",
- "raea-io-codec",
- "raea-io-ffmpeg",
- "raea-io-soft",
+ "block2 0.6.2",
+ "image",
+ "libc",
+ "muxide",
+ "objc2 0.6.5",
+ "objc2-av-foundation",
+ "objc2-avf-audio",
+ "objc2-core-foundation",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-foundation 0.3.2",
+ "objc2-video-toolbox",
+ "openh264",
+ "opus",
+ "raea-core-ease",
+ "raea-io-assets",
+ "raea-io-home",
+ "raea-io-trace",
+ "rav1d",
+ "rav1e",
+ "re_mp4",
+ "serde",
+ "serde_json",
+ "symphonia 0.5.5",
 ]
 
 [[package]]
 name = "raea-io-net"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
+ "raea-core-ease",
  "raea-io-home",
  "serde_json",
  "tungstenite",
  "ureq 2.12.1",
-]
-
-[[package]]
-name = "raea-io-net-calls"
-version = "0.1.0"
-dependencies = [
- "raea-core-wire",
- "raea-io-net",
- "serde_json",
- "tungstenite",
+ "url",
 ]
 
 [[package]]
 name = "raea-io-npm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -14255,6 +13725,7 @@ dependencies = [
  "junction",
  "libc",
  "raea-io-home",
+ "raea-zoo-prompts",
  "reqwest",
  "serde",
  "serde_json",
@@ -14265,498 +13736,338 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-io-os"
-version = "0.1.0"
-dependencies = [
- "arboard",
- "base64 0.22.1",
- "opener",
- "pollster 0.4.0",
- "rfd",
- "serde_json",
-]
-
-[[package]]
-name = "raea-io-shell"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "htmd",
- "raea-core-calls",
- "raea-io-home",
- "raea-io-net",
- "rusqlite",
- "serde_json",
- "sha2 0.10.9",
- "tar",
- "url",
-]
-
-[[package]]
-name = "raea-io-soft"
-version = "0.1.0"
-dependencies = [
- "muxide",
- "openh264",
- "opus",
- "raea-io-codec",
- "re_mp4",
- "symphonia",
-]
-
-[[package]]
 name = "raea-io-trace"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
+ "raea-core-ease",
  "raea-io-home",
  "serde_json",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "raea-modules"
-version = "0.1.0"
+name = "raea-io-workspace"
+version = "0.2.0"
 dependencies = [
- "deno_ast",
-]
-
-[[package]]
-name = "raea-native"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "flate2",
- "getrandom 0.3.4",
- "libc",
- "raea-core-calls",
- "raea-io-shell",
- "raea-modules",
- "raea-runtime-jsengine",
+ "dunce",
+ "oxc",
+ "raea-core-args",
+ "raea-core-facts",
+ "raea-io-assets",
+ "raea-io-home",
+ "raea-zoo-prompts",
  "serde_json",
- "sha1 0.10.7",
- "sha2 0.10.9",
- "url",
 ]
 
 [[package]]
-name = "raea-neural"
-version = "0.1.0"
+name = "raea-layers-export"
+version = "0.2.0"
 dependencies = [
- "image",
- "raea-runtime-bundle",
-]
-
-[[package]]
-name = "raea-page"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "blitz-dom",
- "blitz-html",
- "image",
- "raea-core-wire",
- "raea-gpu-device",
+ "dunce",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-core-scene",
  "raea-io-media",
- "raea-runtime-dom",
- "raea-runtime-edit",
- "raea-runtime-input",
- "raea-runtime-js",
- "raea-runtime-plugins",
- "raea-runtime-twins",
- "raea-sys-fonts",
- "raea-sys-page",
- "serde_json",
- "stylo",
- "url",
- "vello",
- "wgpu",
-]
-
-[[package]]
-name = "raea-page-host"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bevy",
- "blitz-dom",
- "blitz-traits",
- "image",
- "raea-io-media",
- "raea-io-net-calls",
- "raea-io-os",
- "raea-page",
- "raea-page-stage",
- "raea-page-window",
- "raea-rune-slots",
- "raea-runtime-dom",
- "raea-runtime-input",
- "raea-runtime-js",
- "raea-runtime-plugins",
- "raea-runtime-view",
- "raea-sys-a11y",
- "raea-sys-fonts",
- "raea-sys-page",
- "serde_json",
- "stylo",
- "tiny_http",
-]
-
-[[package]]
-name = "raea-page-stage"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "blitz-dom",
- "raea-gpu-device",
- "raea-runtime-bake",
- "raea-runtime-dom",
- "raea-runtime-js",
- "raea-runtime-live",
- "raea-runtime-react",
- "raea-runtime-sound",
- "raea-sys-page",
- "raea-sys-tweak",
- "serde_json",
- "wgpu",
-]
-
-[[package]]
-name = "raea-page-window"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "block2 0.6.2",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "raea-runtime-js",
- "raw-window-handle",
- "serde_json",
-]
-
-[[package]]
-name = "raea-perceive"
-version = "0.1.0"
-dependencies = [
- "image",
- "raea-io-media",
- "raea-sys-footage",
- "raea-sys-layout",
- "raea-sys-perceive",
- "raea-sys-song",
- "raea-sys-vision",
- "serde_json",
-]
-
-[[package]]
-name = "raea-render"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bytemuck",
- "image",
- "raea-core-program",
- "raea-core-shape",
- "raea-gpu-device",
- "raea-io-media",
- "raea-io-trace",
- "raea-render-raytrace",
- "raea-runtime-gpuframe",
- "raea-runtime-plugins",
- "raea-runtime-scene3d",
- "raea-runtime-view",
- "raea-sys-compose",
- "raea-sys-compute",
- "raea-sys-environment",
- "raea-sys-fog",
- "raea-sys-fog-half",
- "raea-sys-frame",
- "raea-sys-framepass",
- "raea-sys-grass",
- "raea-sys-grid",
- "raea-sys-look",
- "raea-sys-matchmove",
- "raea-sys-material",
- "raea-sys-meshseq",
- "raea-sys-page",
- "raea-sys-parity",
- "raea-sys-phase",
- "raea-sys-post",
- "raea-sys-procmat",
- "raea-sys-rt",
- "raea-sys-sampler",
- "raea-sys-screen",
- "raea-sys-shader",
- "raea-sys-splat",
- "raea-sys-sprite",
- "raea-sys-text3d",
- "raea-sys-three-shader",
- "raea-sys-volume",
- "raea-sys-wear",
- "serde_json",
- "wgpu",
-]
-
-[[package]]
-name = "raea-render-raytrace"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "objc2 0.6.5",
- "objc2-metal 0.3.2",
- "objc2-metal-fx",
- "wgpu",
-]
-
-[[package]]
-name = "raea-rune-bevy"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "rune",
- "wgpu",
-]
-
-[[package]]
-name = "raea-rune-host"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "png 0.18.1",
- "raea-core-wire",
- "raea-io-net-calls",
- "raea-io-os",
- "raea-rune-bevy",
- "raea-rune-js",
- "raea-rune-look",
- "raea-rune-media",
- "raea-rune-page",
- "raea-runtime-bundle-lib",
- "rune",
+ "raea-zoo-prompts",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-rune-js"
-version = "0.1.0"
+name = "raea-page-host"
+version = "0.2.0"
 dependencies = [
- "raea-core-wire",
- "raea-io-net-calls",
- "raea-io-os",
- "raea-rune-page",
- "raea-runtime-jsengine",
- "serde_json",
-]
-
-[[package]]
-name = "raea-rune-layer"
-version = "0.1.0"
-dependencies = [
- "raea-core-wire",
- "serde_json",
-]
-
-[[package]]
-name = "raea-rune-look"
-version = "0.1.0"
-dependencies = [
- "raea-rune-page",
- "rune",
- "serde_json",
-]
-
-[[package]]
-name = "raea-rune-media"
-version = "0.1.0"
-dependencies = [
- "raea-io-net",
- "raea-rune-style",
- "rune",
- "serde_json",
- "ttf-parser",
- "wuff",
-]
-
-[[package]]
-name = "raea-rune-page"
-version = "0.1.0"
-dependencies = [
- "raea-core-wire",
- "raea-rune-media",
- "raea-rune-style",
- "rune",
- "rune-kit",
- "serde_json",
-]
-
-[[package]]
-name = "raea-rune-slots"
-version = "0.1.0"
-dependencies = [
+ "base64 0.22.1",
  "bevy",
  "blitz-dom",
- "raea-core-wire",
- "raea-rune-bevy",
- "raea-rune-layer",
- "raea-rune-media",
- "raea-rune-page",
- "raea-runtime-dom",
- "raea-runtime-twins",
- "raea-sys-page",
- "rune",
- "serde_json",
-]
-
-[[package]]
-name = "raea-rune-style"
-version = "0.1.0"
-dependencies = [
- "rune",
- "serde_json",
-]
-
-[[package]]
-name = "raea-runtime-bake"
-version = "0.1.0"
-dependencies = [
- "bevy",
+ "blitz-html",
+ "blitz-traits",
+ "image",
+ "keyboard-types",
  "raea-io-home",
- "raea-modules",
- "raea-runtime-bundle",
+ "raea-io-host",
+ "raea-io-media",
+ "raea-io-net",
+ "raea-io-trace",
+ "raea-runtime-blitz",
+ "raea-runtime-live",
  "raea-runtime-react",
+ "raea-runtime-sound",
+ "raea-runtime-view",
+ "raea-sys-a11y",
+ "raea-sys-mix",
+ "raea-sys-page",
+ "raea-sys-tweak",
+ "raea-zoo-prompts",
  "serde_json",
+ "stylo",
+ "tiny_http",
+ "wgpu",
+]
+
+[[package]]
+name = "raea-perceive"
+version = "0.2.0"
+dependencies = [
+ "image",
+ "raea-core-args",
+ "raea-io-media",
+ "raea-sys-vision",
+ "raea-zoo-prompts",
+ "serde_json",
+]
+
+[[package]]
+name = "raea-playable"
+version = "0.2.0"
+dependencies = [
+ "base64 0.22.1",
+ "dunce",
+ "raea-core-args",
+ "raea-core-fonts",
+ "raea-io-assets",
+ "raea-io-home",
+ "raea-runtime-bundle",
+ "raea-zoo-prompts",
+ "regex",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "raea-runtime-bevy-plugins"
+version = "0.2.0"
+dependencies = [
+ "avian2d",
+ "avian3d",
+ "bevy",
+ "bevy-inspector-egui",
+ "bevy-tnua",
+ "bevy-tnua-avian3d",
+ "bevy-yoleck",
+ "bevy_aseprite_ultra",
+ "bevy_asset_loader",
+ "bevy_common_assets",
+ "bevy_console",
+ "bevy_easings",
+ "bevy_ecs_ldtk",
+ "bevy_ecs_tiled",
+ "bevy_ecs_tilemap",
+ "bevy_egui",
+ "bevy_enhanced_input",
+ "bevy_enoki",
+ "bevy_flair",
+ "bevy_ghx_proc_gen",
+ "bevy_hanabi",
+ "bevy_http_client",
+ "bevy_hui",
+ "bevy_kira_audio",
+ "bevy_light_2d",
+ "bevy_lookup_curve",
+ "bevy_mod_debugdump",
+ "bevy_northstar",
+ "bevy_obj",
+ "bevy_pancam",
+ "bevy_panorbit_camera",
+ "bevy_quinnet",
+ "bevy_rand",
+ "bevy_rapier2d",
+ "bevy_rapier3d",
+ "bevy_remote",
+ "bevy_rich_text3d",
+ "bevy_simple_tilemap",
+ "bevy_skein",
+ "bevy_smud",
+ "bevy_sprite3d",
+ "bevy_spritesheet_animation",
+ "bevy_trauma_shake",
+ "bevy_trenchbroom",
+ "bevy_tween",
+ "bevy_tweening",
+ "bevy_vector_shapes",
+ "bevy_vox_scene",
+ "big_space",
+ "fastnoise-lite",
+ "iyes_progress",
+ "leafwing-input-manager",
+ "lightyear",
+ "lightyear_core",
+ "mock_instant",
+ "moonshine-save",
+ "noise",
+ "noisy_bevy",
+ "raea-core-wire",
+ "raea-io-home",
+ "raea-runtime-bevy-plugins-swatch",
+ "raea-runtime-plugins",
+ "raea-sys-page",
+ "raea-sys-sprite",
+ "rand_pcg",
+ "serde",
+ "serde_json",
+ "shlex 1.3.0",
+ "symphonia 0.5.5",
+ "vleue_navigator",
+]
+
+[[package]]
+name = "raea-runtime-bevy-plugins-swatch"
+version = "0.2.0"
+dependencies = [
+ "anyrender",
+ "blitz-dom",
+ "kurbo",
+ "peniko",
+]
+
+[[package]]
+name = "raea-runtime-blitz"
+version = "0.2.0"
+dependencies = [
+ "base64 0.22.1",
+ "bevy",
+ "blitz-dom",
+ "blitz-html",
+ "blitz-traits",
+ "cpal 0.15.3",
+ "dunce",
+ "image",
+ "keyboard-types",
+ "parley",
+ "raea-core-wire",
+ "raea-gpu-device",
+ "raea-io-home",
+ "raea-io-host",
+ "raea-io-media",
+ "raea-io-net",
+ "raea-io-trace",
+ "raea-runtime-bundle",
+ "raea-runtime-native",
+ "raea-runtime-plugins",
+ "raea-sys-layers",
+ "raea-sys-page",
+ "serde",
+ "serde_json",
+ "stylo",
+ "url",
+ "usvg",
+ "vello",
+ "wgpu",
 ]
 
 [[package]]
 name = "raea-runtime-bundle"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dunce",
  "junction",
  "libc",
+ "libloading 0.8.9",
+ "raea-core-args",
+ "raea-core-ease",
  "raea-core-scene",
  "raea-io-home",
  "raea-io-media",
- "raea-native",
- "raea-runtime-bundle-lib",
+ "raea-io-trace",
+ "raea-runtime-native",
+ "raea-sys-layers",
  "regex",
  "serde_json",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "raea-runtime-bundle-lib"
-version = "0.1.0"
-dependencies = [
- "libloading",
- "raea-io-home",
- "serde_json",
-]
-
-[[package]]
 name = "raea-runtime-calls"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
- "bevy",
+ "blitz-dom",
+ "dunce",
  "image",
  "manifold-rust",
  "parley",
- "raea-core-place",
+ "raea-core-args",
+ "raea-core-ease",
  "raea-core-scene",
  "raea-core-shape",
+ "raea-core-wire",
+ "raea-io-assets",
  "raea-io-media",
  "raea-io-net",
- "raea-native",
+ "raea-io-trace",
+ "raea-runtime-ecs",
+ "raea-runtime-native",
  "raea-runtime-plugins",
- "raea-sys-fonts",
+ "raea-runtime-wear",
+ "raea-sys-bake",
+ "raea-sys-body",
  "raea-sys-mix",
- "raea-sys-ml",
+ "raea-sys-page",
  "raea-sys-speech",
+ "raea-zoo",
+ "raea-zoo-prompts",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-runtime-dom"
-version = "0.1.0"
+name = "raea-runtime-check"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "blitz-dom",
- "blitz-traits",
- "keyboard-types",
- "raea-core-wire",
- "raea-io-net",
- "raea-runtime-js",
- "raea-runtime-twins",
- "raea-sys-canvas",
- "raea-sys-image",
- "raea-sys-page",
- "serde_json",
- "stylo",
- "url",
- "vello",
-]
-
-[[package]]
-name = "raea-runtime-edit"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "blitz-dom",
- "parley",
- "raea-runtime-dom",
- "raea-runtime-js",
- "raea-sys-page",
- "serde_json",
-]
-
-[[package]]
-name = "raea-runtime-encode"
-version = "0.1.0"
-dependencies = [
- "raea-core-program",
- "raea-gpu-device",
+ "dunce",
+ "image",
+ "libc",
+ "raea-core-args",
+ "raea-core-facts",
  "raea-io-home",
  "raea-io-media",
- "raea-io-net",
- "raea-page",
- "raea-render",
- "raea-runtime-view",
- "raea-sys-frame",
- "raea-sys-k",
- "raea-sys-mix",
+ "raea-io-trace",
+ "raea-runtime-media",
+ "raea-sys-measure",
+ "raea-zoo-prompts",
  "serde_json",
- "wgpu",
+]
+
+[[package]]
+name = "raea-runtime-ecs"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "serde_json",
 ]
 
 [[package]]
 name = "raea-runtime-export"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "dunce",
  "image",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-core-facts",
  "raea-core-program",
- "raea-core-review",
  "raea-core-scene",
  "raea-gpu-device",
  "raea-io-assets",
+ "raea-io-home",
  "raea-io-media",
  "raea-io-net",
- "raea-page",
- "raea-render",
- "raea-runtime-bake",
- "raea-runtime-encode",
+ "raea-io-trace",
+ "raea-runtime-blitz",
  "raea-runtime-page",
  "raea-runtime-react",
+ "raea-runtime-render",
  "raea-runtime-scene",
  "raea-runtime-scene3d",
  "raea-runtime-sound",
  "raea-runtime-view",
- "raea-sys-contact",
- "raea-sys-light-meter",
+ "raea-sys-faults",
+ "raea-sys-frame",
+ "raea-sys-k",
+ "raea-sys-layers",
+ "raea-sys-measure",
  "raea-sys-mix",
  "raea-sys-page",
  "serde_json",
@@ -14765,81 +14076,46 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-runtime-gpuframe"
-version = "0.1.0"
+name = "raea-runtime-light"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "bytemuck",
- "raea-core-k",
- "raea-core-program",
- "raea-gpu-device",
- "raea-runtime-view",
- "raea-sys-frame",
- "raea-sys-k",
- "serde_json",
- "wgpu",
-]
-
-[[package]]
-name = "raea-runtime-input"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "blitz-dom",
- "blitz-html",
- "blitz-traits",
- "keyboard-types",
- "raea-runtime-dom",
- "raea-runtime-twins",
- "raea-sys-page",
- "serde_json",
-]
-
-[[package]]
-name = "raea-runtime-js"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bevy",
- "raea-bevy-world",
- "raea-core-wire",
+ "image",
+ "raea-core-args",
+ "raea-core-facts",
  "raea-io-home",
- "raea-io-media",
- "raea-io-net",
- "raea-io-net-calls",
- "raea-io-os",
- "raea-runtime-bundle",
- "raea-runtime-jsengine",
- "serde",
+ "raea-io-trace",
+ "raea-zoo-prompts",
  "serde_json",
-]
-
-[[package]]
-name = "raea-runtime-jsengine"
-version = "0.1.0"
-dependencies = [
- "objc2 0.6.5",
- "rquickjs",
 ]
 
 [[package]]
 name = "raea-runtime-live"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "base64 0.22.1",
  "bevy",
  "cpal 0.15.3",
+ "dunce",
  "image",
+ "raea-core-args",
+ "raea-core-ease",
  "raea-core-program",
  "raea-gpu-device",
+ "raea-io-home",
+ "raea-io-media",
  "raea-io-net",
  "raea-io-trace",
- "raea-render",
- "raea-runtime-bake",
  "raea-runtime-export",
  "raea-runtime-page",
  "raea-runtime-react",
+ "raea-runtime-render",
+ "raea-runtime-scene",
+ "raea-runtime-scene3d",
  "raea-runtime-sound",
+ "raea-sys-frame",
  "raea-sys-mix",
+ "raea-zoo-prompts",
+ "regex",
  "serde_json",
  "twox-hash",
  "wgpu",
@@ -14847,197 +14123,267 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-runtime-look"
-version = "0.1.0"
+name = "raea-runtime-media"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "raea-core-program",
- "raea-core-scene",
+ "meshopt",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-io-media",
+ "raea-runtime-blitz",
+ "raea-runtime-export",
+ "raea-runtime-render",
+ "raea-sys-frame",
  "serde_json",
 ]
 
 [[package]]
+name = "raea-runtime-native"
+version = "0.2.0"
+dependencies = [
+ "base64 0.22.1",
+ "deno_ast",
+ "deno_core_icudata",
+ "dunce",
+ "flate2",
+ "getrandom 0.3.4",
+ "libc",
+ "raea-core-wire",
+ "raea-io-home",
+ "raea-io-host",
+ "raea-io-trace",
+ "serde_json",
+ "sha1 0.10.7",
+ "sha2 0.10.9",
+ "url",
+ "v8",
+]
+
+[[package]]
 name = "raea-runtime-page"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "bevy",
- "image",
- "raea-core-scene",
+ "blitz-traits",
+ "keyboard-types",
  "raea-core-wire",
- "raea-io-assets",
  "raea-io-home",
- "raea-io-media",
  "raea-io-net",
- "raea-page",
- "raea-render",
- "raea-runtime-input",
+ "raea-runtime-blitz",
+ "raea-runtime-bundle",
+ "raea-runtime-native",
  "raea-runtime-react",
- "raea-runtime-twins",
+ "raea-runtime-render",
  "raea-runtime-view",
- "raea-sys-fonts",
- "raea-sys-frame",
- "raea-sys-image",
  "raea-sys-page",
  "raea-sys-screen",
- "raea-sys-shader",
  "serde_json",
  "wgpu",
 ]
 
 [[package]]
 name = "raea-runtime-plugins"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
- "raea-bevy-world",
+ "bevy_remote",
  "raea-core-program",
  "raea-core-shape",
+ "raea-core-wire",
+ "raea-io-trace",
  "raea-sys-frame",
  "raea-sys-material",
  "raea-sys-shader",
- "raea-sys-three-shader",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "raea-runtime-react"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "raea-core-alloc",
+ "raea-core-args",
+ "raea-core-ease",
+ "raea-core-scene",
+ "raea-core-shape",
+ "raea-core-wire",
+ "raea-io-assets",
+ "raea-io-home",
+ "raea-io-media",
+ "raea-io-trace",
+ "raea-runtime-bevy-plugins",
+ "raea-runtime-blitz",
+ "raea-runtime-bundle",
+ "raea-runtime-calls",
+ "raea-runtime-native",
+ "raea-runtime-plugins",
+ "raea-runtime-render",
+ "raea-runtime-scene",
+ "raea-runtime-view",
+ "raea-sys-bake",
+ "raea-sys-faults",
+ "raea-sys-measure",
+ "raea-sys-page",
+ "raea-zoo-prompts",
+ "serde_json",
+ "xxhash-rust",
+]
+
+[[package]]
+name = "raea-runtime-render"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "dunce",
+ "image",
+ "raea-core-facts",
+ "raea-core-program",
+ "raea-core-shape",
+ "raea-gpu-device",
+ "raea-io-media",
+ "raea-io-trace",
+ "raea-runtime-plugins",
+ "raea-runtime-render-plugins",
+ "raea-runtime-render-raytrace",
+ "raea-runtime-scene3d",
+ "raea-runtime-view",
+ "raea-sys-compose",
+ "raea-sys-engine-shaders",
+ "raea-sys-environment",
+ "raea-sys-fog",
+ "raea-sys-frame",
+ "raea-sys-material",
+ "raea-sys-page",
+ "raea-sys-post",
+ "raea-sys-procmat",
+ "raea-sys-rt",
+ "raea-sys-screen",
+ "raea-sys-shader",
+ "raea-sys-splat",
+ "raea-sys-sprite",
+ "raea-sys-toon",
+ "raea-sys-viewbox",
+ "serde_json",
+ "wgpu",
+]
+
+[[package]]
+name = "raea-runtime-render-plugins"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "raea-runtime-plugins",
+ "raea-runtime-scene3d",
+ "raea-sys-compose",
+ "raea-sys-compute",
+ "raea-sys-environment",
+ "raea-sys-fog",
+ "raea-sys-frame",
+ "raea-sys-framepass",
+ "raea-sys-gi",
+ "raea-sys-lod",
+ "raea-sys-material",
+ "raea-sys-parity",
+ "raea-sys-post",
+ "raea-sys-procmat",
+ "raea-sys-rt",
+ "raea-sys-screen",
+ "raea-sys-shader",
+ "raea-sys-splat",
+ "raea-sys-sprite",
+ "raea-sys-toon",
+]
+
+[[package]]
+name = "raea-runtime-render-raytrace"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "raea-bevy-plugins",
- "raea-bevy-world",
- "raea-core-alloc",
- "raea-core-animate",
- "raea-core-scene",
+ "raea-sys-post",
+ "raea-sys-rt",
+]
+
+[[package]]
+name = "raea-runtime-sandbox-wsx"
+version = "0.1.0"
+dependencies = [
  "raea-core-wire",
- "raea-io-assets",
- "raea-io-media",
- "raea-native",
- "raea-page",
- "raea-render",
- "raea-runtime-bundle",
- "raea-runtime-calls",
- "raea-runtime-input",
- "raea-runtime-jsengine",
- "raea-runtime-plugins",
- "raea-runtime-scene",
- "raea-runtime-shared",
- "raea-runtime-twins",
- "raea-runtime-view",
- "raea-sys-animate",
- "raea-sys-bake",
- "raea-sys-contact",
- "raea-sys-light-meter",
- "raea-sys-page",
  "serde_json",
+ "wasmtime",
+ "wasmtime-wasi",
 ]
 
 [[package]]
 name = "raea-runtime-scene"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "raea-core-ease",
  "raea-core-program",
- "raea-core-review",
  "raea-core-scene",
- "raea-runtime-look",
- "raea-runtime-scene2d",
+ "raea-sys-frame",
+ "raea-sys-layers",
  "raea-sys-procmat",
- "raea-sys-wear",
- "serde_json",
-]
-
-[[package]]
-name = "raea-runtime-scene2d"
-version = "0.1.0"
-dependencies = [
- "raea-core-program",
- "raea-core-scene",
- "raea-runtime-look",
  "serde_json",
 ]
 
 [[package]]
 name = "raea-runtime-scene3d"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "bevy_rich_text3d",
+ "cosmic-text",
+ "raea-core-ease",
+ "raea-core-fonts",
  "raea-core-program",
+ "raea-io-assets",
+ "raea-io-trace",
  "raea-runtime-plugins",
- "raea-sys-compose",
  "raea-sys-compute",
  "raea-sys-fog",
- "raea-sys-fog-half",
  "raea-sys-frame",
  "raea-sys-framepass",
- "raea-sys-look",
  "raea-sys-material",
  "raea-sys-post",
- "raea-sys-sampler",
  "raea-sys-shader",
- "serde_json",
-]
-
-[[package]]
-name = "raea-runtime-shared"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-bevy-world",
- "raea-native",
- "raea-runtime-twins",
+ "raea-sys-toon",
  "serde_json",
 ]
 
 [[package]]
 name = "raea-runtime-sound"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "raea-io-assets",
+ "raea-io-trace",
  "raea-runtime-calls",
  "raea-runtime-react",
- "raea-seedling",
  "raea-sys-mix",
+ "raea-sys-seedling",
  "serde_json",
-]
-
-[[package]]
-name = "raea-runtime-twins"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "blitz-dom",
- "blitz-html",
- "blitz-traits",
- "keyboard-types",
- "raea-core-wire",
- "raea-sys-page",
- "serde_json",
- "stylo",
- "wgpu",
 ]
 
 [[package]]
 name = "raea-runtime-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "bytemuck",
  "image",
- "objc2-core-foundation",
- "objc2-core-video",
- "objc2-metal 0.3.2",
- "raea-core-k",
  "raea-core-program",
  "raea-core-shape",
  "raea-core-wire",
  "raea-gpu-device",
  "raea-io-home",
  "raea-io-media",
- "raea-page",
+ "raea-io-trace",
+ "raea-runtime-blitz",
  "raea-sys-frame",
  "raea-sys-k",
  "serde_json",
@@ -15045,26 +14391,46 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-sdk-props"
-version = "0.1.0"
+name = "raea-runtime-wear"
+version = "0.2.0"
+dependencies = [
+ "image",
+ "parry3d",
+ "raea-core-ease",
+ "raea-io-assets",
+ "raea-runtime-native",
+ "raea-sys-atlas",
+ "raea-sys-bake",
+ "raea-zoo-prompts",
+ "rayon",
+ "serde_json",
+ "sha2 0.10.9",
+]
 
 [[package]]
-name = "raea-seedling"
-version = "0.1.0"
+name = "raea-runtime-world"
+version = "0.2.0"
 dependencies = [
- "audioadapter-buffers",
  "bevy",
- "bevy_seedling",
- "firewheel",
+ "dunce",
+ "image",
+ "raea-core-facts",
+ "raea-core-scene",
  "raea-io-media",
- "raea-sys-mix",
- "raea-sys-tone",
+ "raea-runtime-bundle",
+ "raea-runtime-page",
+ "raea-runtime-react",
+ "raea-runtime-scene",
+ "raea-sys-layers",
+ "raea-sys-measure",
+ "raea-sys-vision",
  "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
 name = "raea-shape-web"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "raea-core-shape",
  "wasm-bindgen",
@@ -15072,26 +14438,31 @@ dependencies = [
 
 [[package]]
 name = "raea-sys-a11y"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
- "accesskit 0.24.1",
- "accesskit_consumer 0.38.0",
+ "accesskit",
+ "accesskit_consumer",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-animate"
-version = "0.1.0"
+name = "raea-sys-atlas"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "raea-core-animate",
+ "parry3d",
+ "raea-core-ease",
+ "raea-core-shape",
+ "rayon",
+ "serde_json",
 ]
 
 [[package]]
 name = "raea-sys-bake"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
+ "raea-io-assets",
+ "raea-io-home",
  "rapier3d",
  "serde_json",
  "sha2 0.10.9",
@@ -15099,26 +14470,59 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-sys-canvas"
-version = "0.1.0"
+name = "raea-sys-body"
+version = "0.2.0"
 dependencies = [
- "base64 0.22.1",
- "bevy",
- "raea-io-media",
- "raea-io-net",
- "resvg 0.48.1",
+ "glam 0.33.12",
  "serde_json",
- "tiny-skia 0.12.0",
- "ttf-parser",
- "usvg 0.48.1",
 ]
 
 [[package]]
 name = "raea-sys-compose"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "bytemuck",
  "indexmap",
+ "raea-core-ease",
+ "raea-core-program",
+ "raea-io-trace",
+ "raea-sys-frame",
+ "raea-sys-rt",
+ "serde_json",
+ "wgpu",
+]
+
+[[package]]
+name = "raea-sys-compute"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "raea-sys-frame",
+ "raea-sys-material",
+ "raea-sys-shader",
+ "serde_json",
+]
+
+[[package]]
+name = "raea-sys-engine-shaders"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "raea-core-ease",
+ "raea-core-program",
+ "raea-io-trace",
+ "raea-sys-frame",
+ "serde_json",
+]
+
+[[package]]
+name = "raea-sys-environment"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "image",
+ "raea-core-ease",
  "raea-core-program",
  "raea-sys-frame",
  "raea-sys-rt",
@@ -15126,362 +14530,290 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-sys-compute"
-version = "0.1.0"
+name = "raea-sys-faults"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "raea-sys-frame",
- "raea-sys-material",
- "raea-sys-sampler",
- "raea-sys-shader",
- "serde_json",
-]
-
-[[package]]
-name = "raea-sys-contact"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-core-meshcheck",
+ "dunce",
+ "glam 0.33.12",
+ "raea-core-ease",
+ "raea-core-facts",
  "raea-core-scene",
  "raea-core-shape",
+ "raea-io-home",
+ "raea-io-trace",
+ "raea-sys-body",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-environment"
-version = "0.1.0"
+name = "raea-sys-fixes"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "image",
- "raea-core-program",
- "raea-sys-frame",
- "serde_json",
-]
-
-[[package]]
-name = "raea-sys-filters"
-version = "0.1.0"
-dependencies = [
- "anyrender",
- "anyrender_vello",
- "blitz-paint",
- "rustc-hash 2.1.3",
- "vello",
- "wgpu",
+ "raea-io-home",
+ "raea-zoo-prompts",
+ "rusqlite",
 ]
 
 [[package]]
 name = "raea-sys-fog"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "bytemuck",
+ "raea-core-ease",
  "raea-core-program",
+ "raea-io-trace",
+ "raea-sys-compose",
  "raea-sys-frame",
- "raea-sys-volume",
-]
-
-[[package]]
-name = "raea-sys-fog-half"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-sys-frame",
+ "raea-sys-rt",
+ "serde_json",
  "wgpu",
 ]
 
 [[package]]
-name = "raea-sys-fonts"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "blitz-dom",
- "blitz-traits",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-core-text",
- "parley",
- "raea-io-net",
- "serde_json",
- "swash",
- "wuff",
-]
-
-[[package]]
-name = "raea-sys-footage"
-version = "0.1.0"
-dependencies = [
- "image",
- "raea-io-media",
- "raea-sys-layout",
- "raea-sys-song",
- "raea-sys-vision",
- "serde",
- "serde_json",
- "sha2 0.10.9",
-]
-
-[[package]]
 name = "raea-sys-frame"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "raea-core-ease",
  "raea-core-program",
  "raea-core-scene",
  "raea-io-media",
+ "raea-sys-layers",
  "serde_json",
+ "wgpu",
 ]
 
 [[package]]
 name = "raea-sys-framepass"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "raea-sys-compose",
+ "raea-sys-engine-shaders",
  "raea-sys-frame",
  "raea-sys-material",
- "raea-sys-sampler",
  "raea-sys-shader",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-grass"
+name = "raea-sys-gi"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "raea-core-program",
- "raea-sys-frame",
+ "raea-sys-compose",
+ "raea-sys-framepass",
+ "raea-sys-rt",
+ "wgpu",
+]
+
+[[package]]
+name = "raea-sys-index"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "block2 0.6.2",
+ "dunce",
+ "half",
+ "image",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-av-foundation",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-media",
+ "objc2-foundation 0.3.2",
+ "objc2-image-io",
+ "objc2-photos",
+ "objc2-quick-look-thumbnailing",
+ "ort",
+ "raea-io-home",
+ "raea-io-media",
+ "raea-sys-vision",
+ "raea-zoo",
+ "raea-zoo-prompts",
+ "rayon",
+ "rusqlite",
+ "serde",
  "serde_json",
-]
-
-[[package]]
-name = "raea-sys-grid"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-core-program",
- "raea-sys-fog",
- "raea-sys-frame",
-]
-
-[[package]]
-name = "raea-sys-image"
-version = "0.1.0"
-dependencies = [
- "bevy",
+ "tokenizers",
+ "walkdir",
 ]
 
 [[package]]
 name = "raea-sys-k"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
- "pollster 0.4.0",
- "raea-core-k",
+ "pollster",
  "raea-gpu-device",
  "serde_json",
  "wgpu",
 ]
 
 [[package]]
-name = "raea-sys-layout"
-version = "0.1.0"
+name = "raea-sys-layers"
+version = "0.2.0"
 dependencies = [
- "serde",
+ "anyrender",
+ "blitz-dom",
+ "blitz-paint",
+ "flate2",
+ "glifo",
  "serde_json",
+ "vello_cpu",
 ]
 
 [[package]]
-name = "raea-sys-light-meter"
+name = "raea-sys-lightbake"
 version = "0.1.0"
 dependencies = [
- "bevy",
- "image",
- "raea-core-scene",
+ "bytemuck",
+ "parry3d",
+ "pollster",
+ "raea-gpu-device",
+ "raea-sys-atlas",
+ "rayon",
  "serde_json",
+ "wgpu",
 ]
 
 [[package]]
-name = "raea-sys-look"
-version = "0.1.0"
+name = "raea-sys-lod"
+version = "0.2.0"
 dependencies = [
  "bevy",
- "raea-core-program",
- "raea-sys-compose",
- "raea-sys-fog",
- "raea-sys-frame",
- "raea-sys-post",
- "serde_json",
-]
-
-[[package]]
-name = "raea-sys-matchmove"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-core-program",
+ "raea-io-trace",
  "raea-sys-frame",
 ]
 
 [[package]]
 name = "raea-sys-material"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "bevy",
+ "blake3",
  "image",
+ "intel_tex_2",
  "raea-core-program",
  "raea-core-shape",
+ "raea-io-home",
  "raea-io-net",
+ "raea-io-trace",
  "raea-sys-frame",
- "raea-sys-mesh",
- "raea-sys-sampler",
- "resvg 0.48.1",
+ "resvg",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-mesh"
-version = "0.1.0"
+name = "raea-sys-measure"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "raea-core-shape",
+ "glam 0.33.12",
+ "image",
+ "raea-core-args",
+ "raea-core-facts",
+ "raea-core-scene",
+ "serde",
  "serde_json",
-]
-
-[[package]]
-name = "raea-sys-meshseq"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-core-program",
- "raea-io-assets",
- "raea-sys-frame",
- "raea-sys-material",
 ]
 
 [[package]]
 name = "raea-sys-mix"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "audioadapter-buffers",
  "cpal 0.15.3",
  "firewheel",
+ "raea-core-ease",
+ "raea-io-home",
  "raea-io-media",
- "raea-sys-tone",
+ "raea-io-trace",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-ml"
-version = "0.1.0"
+name = "raea-sys-mlx"
+version = "0.2.0"
 dependencies = [
  "anyhow",
- "half",
- "ort",
- "raea-io-home",
- "ureq 2.12.1",
+ "mlx-rs",
 ]
 
 [[package]]
 name = "raea-sys-page"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyrender",
+ "anyrender_vello",
+ "base64 0.22.1",
  "bevy",
  "blitz-dom",
  "blitz-html",
  "blitz-paint",
  "blitz-traits",
  "color",
+ "dunce",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-text",
  "parley",
+ "percent-encoding",
+ "png",
+ "raea-core-facts",
  "raea-core-wire",
  "raea-gpu-device",
- "raea-sys-filters",
- "raea-sys-fonts",
- "raea-sys-image",
- "raea-sys-page-net",
- "raea-sys-page-ops",
+ "raea-io-media",
+ "raea-io-net",
+ "raea-io-trace",
+ "raea-sys-frame",
+ "resvg",
+ "rustc-hash 2.1.3",
  "serde_json",
+ "skrifa 0.44.0",
+ "stylo",
+ "swash",
+ "tiny-skia 0.12.0",
+ "ttf-parser",
+ "url",
+ "usvg",
  "vello",
  "wgpu",
-]
-
-[[package]]
-name = "raea-sys-page-net"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bevy",
- "blitz-dom",
- "blitz-traits",
- "percent-encoding",
- "raea-io-net",
- "raea-sys-image",
- "serde_json",
- "url",
-]
-
-[[package]]
-name = "raea-sys-page-ops"
-version = "0.1.0"
-dependencies = [
- "blitz-dom",
- "raea-core-wire",
- "raea-sys-canvas",
- "serde_json",
- "stylo",
- "vello",
+ "wuff",
 ]
 
 [[package]]
 name = "raea-sys-parity"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "raea-sys-frame",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-perceive"
-version = "0.1.0"
-dependencies = [
- "image",
- "ocrs",
- "raea-io-home",
- "raea-sys-layout",
- "raea-sys-vision",
- "rten",
- "rten-tensor",
-]
-
-[[package]]
-name = "raea-sys-phase"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "bytemuck",
- "indexmap",
- "nonmax",
- "raea-sys-shader",
-]
-
-[[package]]
 name = "raea-sys-post"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "raea-core-program",
+ "raea-sys-compose",
+ "raea-sys-fog",
  "raea-sys-frame",
+ "raea-sys-framepass",
+ "raea-sys-rt",
+ "serde_json",
 ]
 
 [[package]]
 name = "raea-sys-procmat"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "raea-core-program",
+ "raea-sys-fog",
  "raea-sys-frame",
  "serde_json",
 ]
@@ -15491,21 +14823,17 @@ name = "raea-sys-rt"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "bevy_derive",
+ "bevy_platform",
+ "bytemuck",
+ "derive_more",
+ "serde_json",
  "wgpu",
 ]
 
 [[package]]
-name = "raea-sys-sampler"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-core-program",
- "serde_json",
-]
-
-[[package]]
 name = "raea-sys-screen"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "image",
@@ -15517,56 +14845,58 @@ dependencies = [
 ]
 
 [[package]]
-name = "raea-sys-shader"
-version = "0.1.0"
+name = "raea-sys-seedling"
+version = "0.2.0"
 dependencies = [
+ "audioadapter-buffers",
  "bevy",
- "raea-gpu-device",
- "raea-sys-material",
- "raea-sys-sampler",
- "raea-sys-shader-wgsl",
- "serde_json",
- "wgpu",
-]
-
-[[package]]
-name = "raea-sys-shader-wgsl"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "raea-sys-material",
- "serde_json",
-]
-
-[[package]]
-name = "raea-sys-song"
-version = "0.1.0"
-dependencies = [
- "deep_filter",
- "ndarray 0.15.6",
- "ort",
- "raea-io-home",
+ "bevy_seedling",
+ "firewheel",
  "raea-io-media",
- "raea-sys-vision",
+ "raea-io-trace",
+ "raea-sys-frame",
+ "raea-sys-mix",
+ "serde_json",
+]
+
+[[package]]
+name = "raea-sys-shader"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "image",
+ "indexmap",
+ "naga",
+ "nonmax",
+ "raea-gpu-device",
+ "raea-sys-frame",
+ "raea-sys-material",
  "serde_json",
 ]
 
 [[package]]
 name = "raea-sys-speech"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
+ "cpal 0.15.3",
  "ort",
- "raea-sys-ml",
+ "raea-core-ease",
+ "raea-io-home",
+ "raea-io-trace",
+ "raea-zoo",
+ "raea-zoo-prompts",
  "serde_json",
  "tokenizers",
 ]
 
 [[package]]
 name = "raea-sys-splat"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
+ "raea-core-ease",
  "raea-core-program",
  "raea-sys-frame",
  "serde_json",
@@ -15574,63 +14904,49 @@ dependencies = [
 
 [[package]]
 name = "raea-sys-sprite"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "raea-core-program",
  "raea-sys-frame",
- "raea-sys-mesh",
- "raea-sys-sampler",
+ "raea-sys-material",
  "raea-sys-shader",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-text3d"
-version = "0.1.0"
+name = "raea-sys-toon"
+version = "0.2.0"
 dependencies = [
  "bevy",
- "bevy_rich_text3d",
- "cosmic-text",
- "raea-core-fonts",
  "raea-core-program",
+ "raea-core-shape",
  "raea-sys-frame",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-three-shader"
-version = "0.1.0"
-dependencies = [
- "bevy",
- "image",
- "naga",
- "raea-sys-material",
- "raea-sys-sampler",
- "serde_json",
-]
-
-[[package]]
-name = "raea-sys-tone"
-version = "0.1.0"
-dependencies = [
- "firewheel",
- "raea-io-media",
- "serde_json",
-]
-
-[[package]]
 name = "raea-sys-tweak"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "oxc",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-vision"
-version = "0.1.0"
+name = "raea-sys-viewbox"
+version = "0.2.0"
 dependencies = [
+ "bevy",
+ "raea-sys-compose",
+ "raea-sys-frame",
+]
+
+[[package]]
+name = "raea-sys-vision"
+version = "0.2.0"
+dependencies = [
+ "dunce",
  "image",
  "objc2 0.6.5",
  "objc2-core-foundation",
@@ -15639,45 +14955,113 @@ dependencies = [
  "objc2-core-video",
  "objc2-foundation 0.3.2",
  "objc2-vision",
+ "ort",
+ "raea-core-ease",
+ "raea-io-home",
  "raea-io-media",
- "raea-sys-layout",
+ "raea-io-trace",
+ "raea-zoo",
+ "rten",
+ "rten-tensor",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-volume"
+name = "raea-tool-bench-bevy-parity"
+version = "0.2.0"
+dependencies = [
+ "accesskit",
+ "argh",
+ "bevy",
+ "bytemuck",
+ "chacha20 0.10.2",
+ "indexmap",
+ "nonmax",
+ "raea-io-home",
+ "raea-sys-parity",
+ "rand 0.10.3",
+]
+
+[[package]]
+name = "raea-tool-bench-dual"
+version = "0.2.0"
+dependencies = [
+ "bytemuck",
+ "pollster",
+ "wgpu",
+]
+
+[[package]]
+name = "raea-tool-bench-lightbench"
 version = "0.1.0"
 dependencies = [
  "bevy",
- "raea-core-program",
- "raea-sys-frame",
+ "bytemuck",
+ "meshopt",
+ "wgpu",
+]
+
+[[package]]
+name = "raea-tool-bench-notice"
+version = "0.2.0"
+dependencies = [
+ "bevy",
+ "dunce",
+ "raea-app-scene",
+ "raea-core-args",
+ "raea-core-scene",
+ "raea-sys-faults",
+ "raea-zoo-prompts",
  "serde_json",
 ]
 
 [[package]]
-name = "raea-sys-wear"
-version = "0.1.0"
+name = "raea-tool-sdk-props"
+version = "0.2.0"
+
+[[package]]
+name = "raea-tool-skillcheck"
+version = "0.2.0"
 dependencies = [
- "bevy",
- "raea-core-program",
- "serde_json",
+ "anyhow",
+ "serde",
+ "serde_yaml",
+ "tempfile",
 ]
 
 [[package]]
 name = "raea-web"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "console_error_panic_hook",
  "raea-core-scene",
- "raea-render",
+ "raea-runtime-render",
  "raea-runtime-scene",
  "raw-window-handle",
  "serde_json",
  "wasm-bindgen",
  "web-sys",
 ]
+
+[[package]]
+name = "raea-zoo"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "dunce",
+ "half",
+ "ort",
+ "raea-core-ease",
+ "raea-io-home",
+ "raea-io-net",
+ "serde_json",
+]
+
+[[package]]
+name = "raea-zoo-prompts"
+version = "0.2.0"
 
 [[package]]
 name = "rand"
@@ -15754,16 +15138,6 @@ name = "rand_core"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
-
-[[package]]
-name = "rand_distr"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32cb0b9bc82b0a0876c2dd994a7e7a2683d3e7390ca40e6886785ef0c7e3ee31"
-dependencies = [
- "num-traits",
- "rand 0.8.8",
-]
 
 [[package]]
 name = "rand_distr"
@@ -16063,15 +15437,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "realfft"
-version = "3.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f821338fddb99d089116342c46e9f1fbf3828dba077674613e734e01d6ea8677"
-dependencies = [
- "rustfft",
-]
-
-[[package]]
 name = "reborrow"
 version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -16154,6 +15519,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "regex-lite"
+version = "0.1.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973"
+
+[[package]]
 name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -16166,15 +15537,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32eef8b209c3c1c15dbad02c1f30f9539f00dc7253e0cbcdaae442a50a09d7c1"
 dependencies = [
  "memchr",
-]
-
-[[package]]
-name = "relative-path"
-version = "2.0.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38540a682c6e9bca04a8bca9e5ec5a6ba168dfbb04c9998fe517a9befb92eb68"
-dependencies = [
- "serde_core",
 ]
 
 [[package]]
@@ -16249,17 +15611,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "resvg"
-version = "0.45.1"
+name = "resb"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8928798c0a55e03c9ca6c4c6846f76377427d2c1e1f7e6de3c06ae57942df43"
+checksum = "22d392791f3c6802a1905a509e9d1a6039cbbcb5e9e00e5a6d3661f7c874f390"
 dependencies = [
- "log",
- "pico-args",
- "rgb",
- "svgtypes 0.15.3",
- "tiny-skia 0.11.4",
- "usvg 0.45.1",
+ "potential_utf",
+ "serde_core",
 ]
 
 [[package]]
@@ -16272,9 +15630,9 @@ dependencies = [
  "log",
  "pico-args",
  "rgb",
- "svgtypes 0.16.1",
+ "svgtypes",
  "tiny-skia 0.12.0",
- "usvg 0.48.1",
+ "usvg",
 ]
 
 [[package]]
@@ -16293,7 +15651,7 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-foundation 0.3.2",
  "percent-encoding",
- "pollster 0.4.0",
+ "pollster",
  "raw-window-handle",
  "wasm-bindgen",
  "wasm-bindgen-futures",
@@ -16407,7 +15765,7 @@ dependencies = [
  "hound",
  "lewton",
  "num-rational",
- "symphonia",
+ "symphonia 0.5.5",
  "thiserror 2.0.21",
  "tracing",
 ]
@@ -16880,35 +16238,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rquickjs"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0a22bf72f515cc4189dd7c63d016f6de92a11eee98ddf7dd64794198f6eb34e"
-dependencies = [
- "rquickjs-core",
-]
-
-[[package]]
-name = "rquickjs-core"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6657979a24d543e5fc66f32cef2f47ca82ce8eb55cec5f7d59a12b7b570bbf24"
-dependencies = [
- "hashbrown 0.17.1",
- "relative-path",
- "rquickjs-sys",
-]
-
-[[package]]
-name = "rquickjs-sys"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cee271d0eeba64f0915b846cb7ae02e16faf3dfdffdca91731101d9d30fe3423"
-dependencies = [
- "cc",
-]
-
-[[package]]
 name = "rstar"
 version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -16970,15 +16299,6 @@ dependencies = [
  "rten-base",
  "rten-parallel",
  "rten-simd",
- "rten-tensor",
-]
-
-[[package]]
-name = "rten-imageproc"
-version = "0.26.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "18726eae9614e23a400560eb3a5e3fdb06526914c31aadaf767f14afde7680dd"
-dependencies = [
  "rten-tensor",
 ]
 
@@ -17054,121 +16374,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fae8ee26b0371a29a77d2b2d6b3ae13aa81def6f9bf1b1b92a32d279a5e709b7"
 
 [[package]]
-name = "rubato"
-version = "0.14.1"
+name = "ruopus"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6dd52e80cfc21894deadf554a5673002938ae4625f7a283e536f9cf7c17b0d5"
-dependencies = [
- "num-complex",
- "num-integer",
- "num-traits",
- "realfft",
-]
-
-[[package]]
-name = "rune"
-version = "0.0.1"
-source = "git+https://github.com/anomalyco/rune?rev=7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b#7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b"
-dependencies = [
- "accesskit 0.25.2",
- "accesskit_macos 0.27.2",
- "accesskit_unix",
- "accesskit_windows 0.35.2",
- "arboard",
- "blake3",
- "block2 0.5.1",
- "block2 0.6.2",
- "bytemuck",
- "console_error_panic_hook",
- "futures-util",
- "half",
- "image",
- "js-sys",
- "libc",
- "libloading",
- "objc2 0.5.3",
- "objc2 0.6.5",
- "objc2-app-kit 0.2.2",
- "objc2-av-foundation",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-foundation 0.2.2",
- "objc2-foundation 0.3.2",
- "objc2-io-surface",
- "objc2-metal 0.3.2",
- "objc2-quartz-core 0.3.2",
- "opuscule",
- "parking_lot",
- "parley",
- "png 0.18.1",
- "pollster 1.0.1",
- "portable-atomic",
- "raw-window-handle",
- "raw-window-metal",
- "resvg 0.45.1",
- "rune-motion",
- "rune-staging",
- "rune-taffy",
- "rustc-demangle",
- "rustc-hash 2.1.3",
- "serde",
- "serde_json",
- "swash",
- "symphonia",
- "taffy",
- "tokio",
- "unicode-segmentation",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wayland-protocols-wlr",
- "web-sys",
- "web-time",
- "wgpu",
- "wgpu-core",
- "wgpu-hal",
- "wgpu-naga-bridge",
- "windows-sys 0.59.0",
- "winit",
- "x11rb",
- "xkbcommon",
- "zbus 6.2.1",
- "zeroize",
-]
-
-[[package]]
-name = "rune-kit"
-version = "0.0.1"
-source = "git+https://github.com/anomalyco/rune?rev=7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b#7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b"
-dependencies = [
- "rune",
- "rune-motion",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "rune-motion"
-version = "0.1.0"
-source = "git+https://github.com/anomalyco/rune?rev=7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b#7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b"
-
-[[package]]
-name = "rune-staging"
-version = "0.0.1"
-source = "git+https://github.com/anomalyco/rune?rev=7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b#7ead7d63fcf6f9dd9669385a8b90e2ae80015d7b"
-dependencies = [
- "wgpu",
-]
-
-[[package]]
-name = "rune-taffy"
-version = "0.0.1"
-dependencies = [
- "taffy",
-]
+checksum = "fcfcd963c83fc1ada2180ccdac7f1568d87fb0f2ad7236b266fdc9fb9122fbfd"
 
 [[package]]
 name = "rusqlite"
@@ -17182,16 +16391,6 @@ dependencies = [
  "hashlink",
  "libsqlite3-sys",
  "smallvec",
-]
-
-[[package]]
-name = "rust-ini"
-version = "0.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e2a3bcec1f113553ef1c88aae6c020a369d03d55b58de9869a0908930385091"
-dependencies = [
- "cfg-if",
- "ordered-multimap",
 ]
 
 [[package]]
@@ -17219,20 +16418,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92"
 dependencies = [
  "semver",
-]
-
-[[package]]
-name = "rustfft"
-version = "6.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21db5f9893e91f41798c88680037dba611ca6674703c1a18601b01a72c8adb89"
-dependencies = [
- "num-complex",
- "num-integer",
- "num-traits",
- "primal-check",
- "strength_reduce",
- "transpose",
 ]
 
 [[package]]
@@ -17421,15 +16606,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "scan_fmt"
-version = "0.2.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b53b0a5db882a8e2fdaae0a43f7b39e7e9082389e978398bdf223a55b581248"
-dependencies = [
- "regex",
-]
-
-[[package]]
 name = "schannel"
 version = "0.1.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -17458,7 +16634,7 @@ checksum = "b6277f0217056f77f1d8f49f2950ac6c278c0d607c45f5ee99328d792ede24ec"
 dependencies = [
  "ab_glyph",
  "log",
- "memmap2 0.9.11",
+ "memmap2",
  "smithay-client-toolkit",
  "tiny-skia 0.11.4",
 ]
@@ -17652,17 +16828,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde_repr"
-version = "0.1.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8d3b1629de253c70a0508c3899572da79ca359fdab27c7920ff00406df418906"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.9",
-]
-
-[[package]]
 name = "serde_spanned"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -17785,16 +16950,6 @@ name = "sif-itree"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7f45b8998ced5134fb1d75732c77842a3e888f19c1ff98481822e8fbfbf930b"
-
-[[package]]
-name = "signal-hook-registry"
-version = "1.4.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
-dependencies = [
- "errno",
- "libc",
-]
 
 [[package]]
 name = "simba"
@@ -17978,7 +17133,7 @@ dependencies = [
  "cursor-icon",
  "libc",
  "log",
- "memmap2 0.9.11",
+ "memmap2",
  "rustix 0.38.44",
  "thiserror 1.0.69",
  "wayland-backend",
@@ -18182,10 +17337,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d08889ec5408683408db66ad89e0e1f93dff55c73a4ccc71c427d5b277ee47e6"
 
 [[package]]
-name = "strength_reduce"
-version = "0.2.4"
+name = "strck"
+version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe895eb47f22e2ddd4dabc02bce419d2e643c8e3b585c78158b349195bc24d82"
+checksum = "42316e70da376f3d113a68d138a60d8a9883c604fe97942721ec2068dab13a9f"
+dependencies = [
+ "unicode-ident",
+]
 
 [[package]]
 name = "strict-num"
@@ -18194,17 +17352,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731"
 dependencies = [
  "float-cmp 0.9.0",
-]
-
-[[package]]
-name = "string-interner"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91e2531d8525b29b514d25e275a43581320d587b86db302b9a7e464bac579648"
-dependencies = [
- "cfg-if",
- "hashbrown 0.11.2",
- "serde",
 ]
 
 [[package]]
@@ -18326,6 +17473,9 @@ name = "strum"
 version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
+dependencies = [
+ "strum_macros 0.28.0",
+]
 
 [[package]]
 name = "strum_macros"
@@ -18435,7 +17585,7 @@ version = "0.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ee5c550c2e00a0b3c046bef84a9ee217e04e7c014142eeb96f9e48781c5cfd3"
 dependencies = [
- "darling",
+ "darling 0.20.11",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -18538,21 +17688,11 @@ checksum = "0193cc4331cfd2f3d2011ef287590868599a2f33c3e69bc22c1a3d3acf9e02fb"
 
 [[package]]
 name = "svgtypes"
-version = "0.15.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68c7541fff44b35860c1a7a47a7cadf3e4a304c457b58f9870d9706ece028afc"
-dependencies = [
- "kurbo 0.11.3",
- "siphasher 1.0.4",
-]
-
-[[package]]
-name = "svgtypes"
 version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "695b5790b3131dafa99b3bbfd25a216edb3d216dad9ca208d4657bfb8f2abc3d"
 dependencies = [
- "kurbo 0.13.1",
+ "kurbo",
  "siphasher 1.0.4",
 ]
 
@@ -18956,19 +18096,31 @@ checksum = "5773a4c030a19d9bfaa090f49746ff35c75dfddfa700df7a5939d5e076a57039"
 dependencies = [
  "lazy_static",
  "symphonia-bundle-flac",
- "symphonia-bundle-mp3",
+ "symphonia-bundle-mp3 0.5.5",
  "symphonia-codec-aac",
  "symphonia-codec-adpcm",
  "symphonia-codec-alac",
  "symphonia-codec-pcm",
  "symphonia-codec-vorbis",
- "symphonia-core",
+ "symphonia-core 0.5.5",
  "symphonia-format-caf",
  "symphonia-format-isomp4",
  "symphonia-format-mkv",
  "symphonia-format-ogg",
  "symphonia-format-riff",
- "symphonia-metadata",
+ "symphonia-metadata 0.5.5",
+]
+
+[[package]]
+name = "symphonia"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7edef6a96b696d4e0cab5ee9ebb7ca155ed95f30a6b45bbb8b97d2727f02424"
+dependencies = [
+ "lazy_static",
+ "symphonia-bundle-mp3 0.6.1",
+ "symphonia-core 0.6.1",
+ "symphonia-metadata 0.6.1",
 ]
 
 [[package]]
@@ -18978,8 +18130,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c91565e180aea25d9b80a910c546802526ffd0072d0b8974e3ebe59b686c9976"
 dependencies = [
  "log",
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
  "symphonia-utils-xiph",
 ]
 
@@ -18991,8 +18143,19 @@ checksum = "4872dd6bb56bf5eac799e3e957aa1981086c3e613b27e0ac23b176054f7c57ed"
 dependencies = [
  "lazy_static",
  "log",
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
+]
+
+[[package]]
+name = "symphonia-bundle-mp3"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "98ea5ffc8716bff677dfb3b01b420c7b758de901a72b8c330bf2040ab74b4add"
+dependencies = [
+ "lazy_static",
+ "log",
+ "symphonia-core 0.6.1",
 ]
 
 [[package]]
@@ -19003,7 +18166,7 @@ checksum = "4c263845aa86881416849c1729a54c7f55164f8b96111dba59de46849e73a790"
 dependencies = [
  "lazy_static",
  "log",
- "symphonia-core",
+ "symphonia-core 0.5.5",
 ]
 
 [[package]]
@@ -19013,7 +18176,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2dddc50e2bbea4cfe027441eece77c46b9f319748605ab8f3443350129ddd07f"
 dependencies = [
  "log",
- "symphonia-core",
+ "symphonia-core 0.5.5",
 ]
 
 [[package]]
@@ -19023,7 +18186,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8413fa754942ac16a73634c9dfd1500ed5c61430956b33728567f667fdd393ab"
 dependencies = [
  "log",
- "symphonia-core",
+ "symphonia-core 0.5.5",
 ]
 
 [[package]]
@@ -19033,7 +18196,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e89d716c01541ad3ebe7c91ce4c8d38a7cf266a3f7b2f090b108fb0cb031d95"
 dependencies = [
  "log",
- "symphonia-core",
+ "symphonia-core 0.5.5",
 ]
 
 [[package]]
@@ -19043,7 +18206,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f025837c309cd69ffef572750b4a2257b59552c5399a5e49707cc5b1b85d1c73"
 dependencies = [
  "log",
- "symphonia-core",
+ "symphonia-core 0.5.5",
  "symphonia-utils-xiph",
 ]
 
@@ -19061,14 +18224,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "symphonia-core"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "01c412864d599d4750d0c3d684d7e093ec05e5309681ef5252cc1096a437f6e0"
+dependencies = [
+ "bitflags 2.13.2",
+ "bytemuck",
+ "lazy_static",
+ "log",
+ "num-complex",
+ "smallvec",
+]
+
+[[package]]
 name = "symphonia-format-caf"
 version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8faf379316b6b6e6bbc274d00e7a592e0d63ff1a7e182ce8ba25e24edd3d096"
 dependencies = [
  "log",
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
 ]
 
 [[package]]
@@ -19079,8 +18256,8 @@ checksum = "243739585d11f81daf8dac8d9f3d18cc7898f6c09a259675fc364b382c30e0a5"
 dependencies = [
  "encoding_rs",
  "log",
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
  "symphonia-utils-xiph",
 ]
 
@@ -19092,8 +18269,8 @@ checksum = "122d786d2c43a49beb6f397551b4a050d8229eaa54c7ddf9ee4b98899b8742d0"
 dependencies = [
  "lazy_static",
  "log",
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
  "symphonia-utils-xiph",
 ]
 
@@ -19104,8 +18281,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2b4955c67c1ed3aa8ae8428d04ca8397fbef6a19b2b051e73b5da8b1435639cb"
 dependencies = [
  "log",
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
  "symphonia-utils-xiph",
 ]
 
@@ -19117,8 +18294,8 @@ checksum = "c2d7c3df0e7d94efb68401d81906eae73c02b40d5ec1a141962c592d0f11a96f"
 dependencies = [
  "extended",
  "log",
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
 ]
 
 [[package]]
@@ -19130,7 +18307,20 @@ dependencies = [
  "encoding_rs",
  "lazy_static",
  "log",
- "symphonia-core",
+ "symphonia-core 0.5.5",
+]
+
+[[package]]
+name = "symphonia-metadata"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "83713a97705d77bdef7cdbc0768fd6e5a54e4cd7e48d60a806ae85639e2c87c6"
+dependencies = [
+ "lazy_static",
+ "log",
+ "regex-lite",
+ "smallvec",
+ "symphonia-core 0.6.1",
 ]
 
 [[package]]
@@ -19139,8 +18329,8 @@ version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee27c85ab799a338446b68eec77abf42e1a6f1bb490656e121c6e27bfbab9f16"
 dependencies = [
- "symphonia-core",
- "symphonia-metadata",
+ "symphonia-core 0.5.5",
+ "symphonia-metadata 0.5.5",
 ]
 
 [[package]]
@@ -19253,8 +18443,6 @@ dependencies = [
 [[package]]
 name = "taffy"
 version = "0.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c8480887e8803986d96a7173729565520d4bbb721ad6b7ad6941a22897207aa"
 dependencies = [
  "serde",
  "slotmap",
@@ -19298,6 +18486,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "temporal_capi"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f48eb9ca4ca22caaa48d1e7a534ad3fd598a23d1a71945e8ad5ac0be501fa5f2"
+dependencies = [
+ "diplomat",
+ "diplomat-runtime",
+ "icu_calendar",
+ "icu_locale_core",
+ "num-traits",
+ "temporal_rs",
+ "timezone_provider",
+ "writeable",
+ "zoneinfo64",
+]
+
+[[package]]
+name = "temporal_rs"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1a978fef907a27736827d336c0bfaab14fb8a7509dd6dc2b43c44e51d59aca5b"
+dependencies = [
+ "calendrical_calculations",
+ "core_maths",
+ "icu_calendar",
+ "icu_locale_core",
+ "ixdtf",
+ "num-traits",
+ "timezone_provider",
+ "tinystr",
+ "writeable",
+]
+
+[[package]]
 name = "tendril"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -19322,6 +18544,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7fd5828de7deaa782e1dd713006ae96b3bee32d3279b79eb67ecf8072c059bcf"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "texture2ddecoder"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "427ae8ec7f2f0fdd3146b77cfa44bea880caf066f7e55398a8467afe2645c832"
+dependencies = [
+ "paste",
 ]
 
 [[package]]
@@ -19476,12 +18707,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "tiny-keccak"
-version = "2.0.2"
+name = "timezone_provider"
+version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237"
+checksum = "89ec4f4eebb4817fde02a411aedc7ac5f66c89c68c49e5d4b17a8139f077af52"
 dependencies = [
- "crunchy",
+ "tinystr",
+ "zerotrie",
+ "zerovec",
+ "zoneinfo64",
 ]
 
 [[package]]
@@ -19495,7 +18729,6 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "log",
- "png 0.17.16",
  "tiny-skia-path 0.11.4",
 ]
 
@@ -19510,7 +18743,7 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "log",
- "png 0.18.1",
+ "png",
  "tiny-skia-path 0.12.0",
 ]
 
@@ -19622,7 +18855,7 @@ version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0f8e91a023810fd2019648410d00eea13a71f21d849e71d6d9ed936fb8061174"
 dependencies = [
- "darling",
+ "darling 0.20.11",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
@@ -19672,7 +18905,6 @@ dependencies = [
  "libc",
  "mio",
  "pin-project-lite",
- "signal-hook-registry",
  "socket2",
  "tokio-macros",
  "windows-sys 0.61.2",
@@ -19983,181 +19215,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tract-core"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dae91e4486af81c5a154dce2a1d7c0780d35c2de8bc42e94bdec995333f31b90"
-dependencies = [
- "anyhow",
- "bit-set 0.5.3",
- "derive-new",
- "downcast-rs 1.2.1",
- "dyn-clone",
- "educe",
- "lazy_static",
- "log",
- "maplit",
- "ndarray 0.15.6",
- "num-integer",
- "num-traits",
- "rustfft",
- "smallvec",
- "tract-data",
- "tract-linalg",
-]
-
-[[package]]
-name = "tract-data"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "027e05e3537cb13f5e84b7664de25ed326a1d42c08d9985694f48f6efe3483ee"
-dependencies = [
- "anyhow",
- "educe",
- "half",
- "itertools 0.10.5",
- "lazy_static",
- "maplit",
- "ndarray 0.15.6",
- "nom 7.1.3",
- "num-complex",
- "num-integer",
- "num-traits",
- "scan_fmt",
- "smallvec",
- "string-interner",
-]
-
-[[package]]
-name = "tract-hir"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5f72648d914f724e188cf679f3dd74f069eea36d8670633acf8889b94391a54"
-dependencies = [
- "derive-new",
- "educe",
- "log",
- "tract-core",
-]
-
-[[package]]
-name = "tract-linalg"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "49fb02b3ee7b77054a3d1fecfe4bc2f7523f587a8f1814b32089f93e2a573244"
-dependencies = [
- "cc",
- "derive-new",
- "downcast-rs 1.2.1",
- "dyn-clone",
- "half",
- "lazy_static",
- "liquid",
- "liquid-core",
- "log",
- "num-traits",
- "paste",
- "scan_fmt",
- "smallvec",
- "tract-data",
- "unicode-normalization",
- "walkdir",
-]
-
-[[package]]
-name = "tract-nnef"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0895153ea97091967f92121715a5c80fbcc0841c53a1b2fb9ba93a89ed644357"
-dependencies = [
- "byteorder",
- "flate2",
- "log",
- "nom 7.1.3",
- "tar",
- "tract-core",
- "walkdir",
-]
-
-[[package]]
-name = "tract-onnx"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21f752abf4627894827cdfea0ffd9089bcd31d4b5467bb32bd0908a4d3ab22b5"
-dependencies = [
- "bytes",
- "derive-new",
- "educe",
- "log",
- "memmap2 0.5.10",
- "num-integer",
- "prost",
- "smallvec",
- "tract-hir",
- "tract-nnef",
- "tract-onnx-opl",
-]
-
-[[package]]
-name = "tract-onnx-opl"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb740c8e25f65f6e070c9438fb4c2671d72d36470c01e49b3002e61c7c01d0cb"
-dependencies = [
- "educe",
- "getrandom 0.2.17",
- "log",
- "rand 0.8.8",
- "rand_distr 0.4.3",
- "rustfft",
- "tract-nnef",
-]
-
-[[package]]
-name = "tract-pulse"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "502f5ecdcb6c84d3c7caa1bbb2f23dbe0980055f8bd615fe3ef9ba37cb8f22dd"
-dependencies = [
- "downcast-rs 1.2.1",
- "lazy_static",
- "log",
- "tract-pulse-opl",
-]
-
-[[package]]
-name = "tract-pulse-opl"
-version = "0.19.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a5fcf838d40dd2b8b6454aaef8d4ce772aeca44e87c9628591d0b2919a06ed89"
-dependencies = [
- "downcast-rs 1.2.1",
- "lazy_static",
- "tract-nnef",
-]
-
-[[package]]
-name = "transpose"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ad61aed86bc3faea4300c7aee358b4c6d0c8d6ccc36524c96e4c92ccf26e77e"
-dependencies = [
- "num-integer",
- "strength_reduce",
-]
-
-[[package]]
-name = "tree_magic_mini"
-version = "3.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8765b90061cba6c22b5831f675da109ae5561588290f9fa2317adab2714d5a6"
-dependencies = [
- "memchr",
- "nom 8.0.0",
- "petgraph",
-]
-
-[[package]]
 name = "trie-rs"
 version = "0.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -20248,6 +19305,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2"
 
 [[package]]
+name = "typed-path"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
+
+[[package]]
 name = "typedmap"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -20270,23 +19333,6 @@ name = "typewit"
 version = "1.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "214ca0b2191785cbc06209b9ca1861e048e39b5ba33574b3cedd58363d5bb5f6"
-
-[[package]]
-name = "ucd-trie"
-version = "0.1.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2896d95c02a80c6d6a5d6e953d479f5ddf2dfdb6a244441010e373ac0fb88971"
-
-[[package]]
-name = "uds_windows"
-version = "1.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2f6fb2847f6742cd76af783a2a2c49e9375d0a111c7bef6f71cd9e738c72d6e"
-dependencies = [
- "memoffset",
- "tempfile",
- "windows-sys 0.61.2",
-]
 
 [[package]]
 name = "uluru"
@@ -20326,15 +19372,6 @@ name = "unicode-linebreak"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b09c83c3c29d37506a3e260c08c03743a6bb66a9cd432c6934ab501a190571f"
-
-[[package]]
-name = "unicode-normalization"
-version = "0.1.25"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5fd4f6878c9cb28d874b009da9e8d183b5abc80117c40bbd187a1fde336be6e8"
-dependencies = [
- "tinyvec",
-]
 
 [[package]]
 name = "unicode-normalization-alignments"
@@ -20382,6 +19419,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39ec24b3121d976906ece63c9daad25b85969647682eee313cb5779fdd69e14e"
 
 [[package]]
+name = "unity-rs-core"
+version = "0.6.1"
+dependencies = [
+ "brotli",
+ "crc32fast",
+ "fdeflate",
+ "flate2",
+ "image-webp",
+ "jpeg-encoder",
+ "lewton",
+ "lz4_flex 0.14.2",
+ "lzma-rust2 0.21.0",
+ "qoi",
+ "ruopus",
+ "serde",
+ "serde_json",
+ "symphonia 0.6.1",
+ "texture2ddecoder",
+ "zip",
+ "zstd",
+]
+
+[[package]]
 name = "universal-hash"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -20426,8 +19486,6 @@ dependencies = [
  "once_cell",
  "rustls",
  "rustls-pki-types",
- "serde",
- "serde_json",
  "url",
  "webpki-roots 0.26.11",
 ]
@@ -20486,39 +19544,15 @@ checksum = "daf8dba3b7eb870caf1ddeed7bc9d2a049f3cfdfae7cb521b087cc33ae4c49da"
 
 [[package]]
 name = "usvg"
-version = "0.45.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80be9b06fbae3b8b303400ab20778c80bbaf338f563afe567cf3c9eea17b47ef"
-dependencies = [
- "base64 0.22.1",
- "data-url 0.3.2",
- "flate2",
- "imagesize 0.13.0",
- "kurbo 0.11.3",
- "log",
- "pico-args",
- "roxmltree 0.20.0",
- "simplecss",
- "siphasher 1.0.4",
- "strict-num",
- "svgtypes 0.15.3",
- "tiny-skia-path 0.11.4",
- "xmlwriter",
-]
-
-[[package]]
-name = "usvg"
 version = "0.48.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "977d0a4abdef933f424a99fe09f95576e089b90aebc6f016a3bc813762493e91"
 dependencies = [
  "base64 0.23.1",
  "data-url 0.3.2",
  "flate2",
  "fontdb 0.24.0",
  "harfrust 0.12.0",
- "imagesize 0.15.0",
- "kurbo 0.13.1",
+ "imagesize",
+ "kurbo",
  "log",
  "pico-args",
  "roxmltree 0.21.1",
@@ -20526,7 +19560,7 @@ dependencies = [
  "siphasher 1.0.4",
  "skrifa 0.44.0",
  "strict-num",
- "svgtypes 0.16.1",
+ "svgtypes",
  "tiny-skia-path 0.12.0",
  "unicode-bidi",
  "unicode-script",
@@ -20563,6 +19597,23 @@ dependencies = [
  "rand 0.10.3",
  "serde_core",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "v8"
+version = "158.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d75077d9df3edb43e4826380649c15c228af8f3d4b4fa1f9565341e8bff6d0f"
+dependencies = [
+ "bindgen",
+ "bitflags 2.13.2",
+ "fslock",
+ "gzip-header",
+ "home",
+ "miniz_oxide 0.8.9",
+ "paste",
+ "temporal_capi",
+ "which",
 ]
 
 [[package]]
@@ -20626,7 +19677,7 @@ dependencies = [
  "futures-intrusive",
  "log",
  "peniko",
- "png 0.18.1",
+ "png",
  "skrifa 0.44.0",
  "static_assertions",
  "thiserror 2.0.21",
@@ -21441,8 +20492,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "14c018fce9b6270aa203c2fdd56f3cce996713534bd757e4ea58c8560b121f14"
 dependencies = [
  "arrayvec",
- "bit-set 0.10.0",
- "bit-vec 0.9.1",
+ "bit-set",
+ "bit-vec",
  "bitflags 2.13.2",
  "bytemuck",
  "cfg_aliases",
@@ -21507,7 +20558,7 @@ dependencies = [
  "android_system_properties",
  "arrayvec",
  "ash",
- "bit-set 0.10.0",
+ "bit-set",
  "bitflags 2.13.2",
  "block2 0.6.2",
  "bytemuck",
@@ -21520,7 +20571,7 @@ dependencies = [
  "js-sys",
  "khronos-egl",
  "libc",
- "libloading",
+ "libloading 0.8.9",
  "log",
  "naga",
  "naga-types",
@@ -21616,6 +20667,18 @@ dependencies = [
  "half",
  "itertools 0.15.0",
  "num-traits",
+]
+
+[[package]]
+name = "which"
+version = "6.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b4ee928febd44d98f2f459a4a79bd4d928591333a494a10a868418ac1b39cf1f"
+dependencies = [
+ "either",
+ "home",
+ "rustix 0.38.44",
+ "winsafe",
 ]
 
 [[package]]
@@ -22100,7 +21163,7 @@ dependencies = [
  "dpi",
  "js-sys",
  "libc",
- "memmap2 0.9.11",
+ "memmap2",
  "ndk 0.9.0",
  "objc2 0.5.3",
  "objc2-app-kit 0.2.2",
@@ -22157,6 +21220,12 @@ checksum = "23b97319f7b8343df12cc98938e5c3eb436064524c8d2b4e30a1d3a36eecdf81"
 dependencies = [
  "memchr",
 ]
+
+[[package]]
+name = "winsafe"
+version = "0.0.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d135d17ab770252ad95e9a872d365cf3090e3be864a34ab46f48555993efc904"
 
 [[package]]
 name = "winx"
@@ -22225,24 +21294,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "wl-clipboard-rs"
-version = "0.9.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4d7888ccd4896447b2d14d3a9350a85df2aeb6f181e2e7a31349d104ac46cac1"
-dependencies = [
- "libc",
- "log",
- "os_pipe",
- "rustix 1.1.5",
- "thiserror 2.0.21",
- "tree_magic_mini",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wayland-protocols-wlr",
-]
-
-[[package]]
 name = "wmidi"
 version = "4.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -22267,7 +21318,7 @@ checksum = "3d3d8c2a5be94ed1451407100aa168d50893f3ea125a493a6a46722b01795bbe"
 dependencies = [
  "font-types 0.11.3",
  "indexmap",
- "kurbo 0.13.1",
+ "kurbo",
  "log",
  "read-fonts 0.38.0",
 ]
@@ -22277,16 +21328,6 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
-
-[[package]]
-name = "wsx"
-version = "0.1.0"
-dependencies = [
- "raea-core-calls",
- "serde_json",
- "wasmtime",
- "wasmtime-wasi",
-]
 
 [[package]]
 name = "wtransport"
@@ -22330,7 +21371,7 @@ version = "0.2.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "200a7b806377b65f1ff9a985874332f15357c87e5dd7855f35f06dade95b8b3d"
 dependencies = [
- "brotli-decompressor",
+ "brotli-decompressor 5.0.3",
  "bytes",
  "flate2",
 ]
@@ -22373,7 +21414,7 @@ dependencies = [
  "as-raw-xcb-connection",
  "gethostname",
  "libc",
- "libloading",
+ "libloading 0.8.9",
  "once_cell",
  "rustix 1.1.5",
  "x11rb-protocol",
@@ -22430,17 +21471,6 @@ name = "xcursor"
 version = "0.3.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "163b33ed8786455e2fa5d72f554057ce3f3182425434f756cd39c99839d88e23"
-
-[[package]]
-name = "xkbcommon"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7a974f48060a14e95705c01f24ad9c3345022f4d97441b8a36beb7ed5c4a02d"
-dependencies = [
- "libc",
- "memmap2 0.9.11",
- "xkeysym",
-]
 
 [[package]]
 name = "xkbcommon-dl"
@@ -22553,7 +21583,7 @@ version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282"
 dependencies = [
- "bit-vec 0.9.1",
+ "bit-vec",
  "time",
 ]
 
@@ -22595,165 +21625,6 @@ dependencies = [
  "quote",
  "syn 3.0.9",
  "synstructure 0.14.0",
-]
-
-[[package]]
-name = "zbus"
-version = "5.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5db4be7c075cb421e4b7ee645541604239bd243ba7c357511f4ff3a74b555907"
-dependencies = [
- "async-broadcast",
- "async-executor",
- "async-io",
- "async-lock",
- "async-process",
- "async-recursion",
- "async-task",
- "async-trait",
- "blocking",
- "enumflags2",
- "event-listener",
- "futures-core",
- "futures-lite",
- "hex",
- "libc",
- "ordered-stream",
- "rustix 1.1.5",
- "serde",
- "serde_repr",
- "tracing",
- "uds_windows",
- "uuid",
- "windows-sys 0.61.2",
- "winnow 1.0.4",
- "zbus_macros 5.19.0",
- "zbus_names",
- "zvariant",
-]
-
-[[package]]
-name = "zbus"
-version = "6.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0ddb2961d9587ef9f24ad14cde1c3bc4c5edc9f1525932a8cffdd5bd98886eb9"
-dependencies = [
- "async-trait",
- "bitflags 2.13.2",
- "endi",
- "futures-core",
- "hex",
- "libc",
- "ordered-stream",
- "rustix 1.1.5",
- "serde",
- "serde_repr",
- "socket2",
- "tokio",
- "uds_windows",
- "uuid",
- "windows-sys 0.61.2",
- "winnow 1.0.4",
- "zbus_macros 6.2.1",
- "zbus_utils",
- "zcheapstr",
- "zruntime",
-]
-
-[[package]]
-name = "zbus-lockstep"
-version = "0.5.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6998de05217a084b7578728a9443d04ea4cd80f2a0839b8d78770b76ccd45863"
-dependencies = [
- "zbus_xml",
- "zvariant",
-]
-
-[[package]]
-name = "zbus-lockstep-macros"
-version = "0.5.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "10da05367f3a7b7553c8cdf8fa91aee6b64afebe32b51c95177957efc47ca3a0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
- "zbus-lockstep",
- "zbus_xml",
- "zvariant",
-]
-
-[[package]]
-name = "zbus_macros"
-version = "5.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2990635d09ade6df1868f72f8cac69a876a90981e8bd3c40b1be413f8dc88f40"
-dependencies = [
- "proc-macro-crate 3.5.0",
- "proc-macro2",
- "quote",
- "syn 3.0.9",
- "zbus_names",
- "zvariant",
- "zvariant_utils",
-]
-
-[[package]]
-name = "zbus_macros"
-version = "6.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "083b38add47c340fc12ec560124fb1d9c23acb584f7021099f85ec6587a03c54"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.9",
- "zbus_utils",
-]
-
-[[package]]
-name = "zbus_names"
-version = "4.3.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8bf88b4a3ff53e883001e0e0115b297a9d53c31b9c1edd2bfdd853e3428624e"
-dependencies = [
- "serde",
- "winnow 1.0.4",
- "zvariant",
-]
-
-[[package]]
-name = "zbus_utils"
-version = "6.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af55e52da295311b368c45bcae221f020e28e97a2420360170ce389218e76ec7"
-dependencies = [
- "proc-macro2",
- "quote",
- "serde",
- "syn 3.0.9",
- "winnow 1.0.4",
-]
-
-[[package]]
-name = "zbus_xml"
-version = "5.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1586c021a01ca0a9216dcd874e546382e156a5cbab5fab6cb5f10087e22682a"
-dependencies = [
- "serde",
- "winnow 1.0.4",
- "zbus_names",
- "zvariant",
-]
-
-[[package]]
-name = "zcheapstr"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1afec51604565183aeb5c54c20aeab286120d4e4460f7f76e3e8bb8c0d99473"
-dependencies = [
- "serde",
 ]
 
 [[package]]
@@ -22880,6 +21751,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "zip"
+version = "9.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e3476fd497ac8af5b1ec7b51acab7bef380f7e8dd8e0487595bafd839417a302"
+dependencies = [
+ "constant_time_eq 0.6.1",
+ "crc32fast",
+ "flate2",
+ "getrandom 0.4.3",
+ "indexmap",
+ "libc",
+ "memchr",
+ "nix",
+ "typed-path",
+ "windows-sys 0.61.2",
+ "zeroize",
+]
+
+[[package]]
 name = "zlib-rs"
 version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -22892,38 +21782,41 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[package]]
-name = "zruntime"
-version = "0.2.2"
+name = "zoneinfo64"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23ef5ed7d628cdf0af82f93dfe03330a8e37383bf7422a1d3d6eb72326680be5"
+checksum = "ed6eb2607e906160c457fd573e9297e65029669906b9ac8fb1b5cd5e055f0705"
 dependencies = [
- "futures-core",
- "futures-io",
+ "calendrical_calculations",
+ "icu_locale_core",
+ "potential_utf",
+ "resb",
+ "serde",
 ]
 
 [[package]]
 name = "zstd"
-version = "0.13.4"
+version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cdb02c3132d251ab1606e9fc913a7da6c6ed08cc263df15edf082e1dc497d157"
+checksum = "465cb081cac3a28a84ef547702dba1fe0f4a9f22e4e57a0b675ceee028c2af80"
 dependencies = [
  "zstd-safe",
 ]
 
 [[package]]
 name = "zstd-safe"
-version = "7.4.0"
+version = "8.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c8ea04668f5de8d8d51051714ba560c9536519cadcdb8829bba4fe2ad159b03"
+checksum = "9b09bddd92c53b91833f4df03e0ea07e02d8367cfcd15a3b9acda94fc273f793"
 dependencies = [
  "zstd-sys",
 ]
 
 [[package]]
 name = "zstd-sys"
-version = "2.1.2+zstd.1.5.7"
+version = "2.2.0+zstd.1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "481ada9c543b2323cbb7bbdbb5249177fbf0188ed959ed2c15e4b22421c84ed3"
+checksum = "c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160"
 dependencies = [
  "cc",
  "pkg-config",
@@ -22951,45 +21844,4 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296"
 dependencies = [
  "zune-core",
-]
-
-[[package]]
-name = "zvariant"
-version = "5.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1d34c27cc6cdd1f458427519dd6b8612f7b7e3f7b9a0b2355d041dda9869147"
-dependencies = [
- "endi",
- "enumflags2",
- "serde",
- "winnow 1.0.4",
- "zcheapstr",
- "zvariant_derive",
- "zvariant_utils",
-]
-
-[[package]]
-name = "zvariant_derive"
-version = "5.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "864155e69b4352db0c7f374917bf45d1e0c8d17659c8b3dbf9795f3673f8c497"
-dependencies = [
- "proc-macro-crate 3.5.0",
- "proc-macro2",
- "quote",
- "syn 3.0.9",
- "zvariant_utils",
-]
-
-[[package]]
-name = "zvariant_utils"
-version = "4.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bad0294361a320b694a328460dc73add56c306150f5cb6bfafc44446120008a3"
-dependencies = [
- "proc-macro2",
- "quote",
- "serde",
- "syn 3.0.9",
- "winnow 1.0.4",
 ]

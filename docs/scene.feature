@@ -11,7 +11,7 @@ Feature: Scenes that know where things meet
 
   Rule: Measured: the kitchen as the island shots see it (wreck.tsx, composition b, frame 0; 2026-10-21, M5 Pro)
     Scenario: Linting the kitchen
-      When `raea scene explain kitchen/wreck.tsx --composition b --frame 0` runs
+      When `raea check kitchen/wreck.tsx --world --composition b --frames 0` runs
       Then 149 parts are measured in 4-7 s on the CPU, with no engine and no GPU
       And it finds faults a viewer would see:
         | part                                     | finding                                   | why                                     |
@@ -50,8 +50,8 @@ Feature: Scenes that know where things meet
     Scenario: Still open
       Then crumbs hovering on each other read as mounted on each other
 
-  Rule: The lint (built: systems/contact/src/lint.rs)
-    `raea scene lint|explain EDIT.tsx [--composition ID] [--frame N] [--json]` steps the composition's React to
+  Rule: The lint (built: engine/systems/faults/src/contact/lint.rs)
+    `raea check EDIT.tsx [--composition ID] [--frames N]` (scene.contact) and its `--world` steps the composition's React to
     the frame without the engine (scene_frames_to, as the clipping check does) and measures every mesh and glTF model
     from its real triangles in the world. See-through, unlit, allowOverlap and animating parts aren't faulted but are
     still surfaces others rest on.
@@ -73,17 +73,17 @@ Feature: Scenes that know where things meet
       And the big part with nothing under it is the ground
     Scenario: Clipping anywhere
       Then two parts passing deep into each other are an error wherever they are, by the clipping check's own test
-        (systems/contact: deep for the smaller part's size, a real share of it, not resting contact, not a foot seated in what's
+        (engine/systems/faults/src/contact: deep for the smaller part's size, a real share of it, not resting contact, not a foot seated in what's
         below); the render's check still says only those the camera sees
     Scenario: Tilted
       Then a part resting on a surface whose up leans more than 2° off the world's is a warning, unless it's `posed`
         (Mesh and Model take `posed`: the island's upturned bowl, its crumbs and loops)
     Scenario: Machine-readable
-      Then --json gives each part its check, level, what it's on, the gap and a fix ({y, dy}: the y of its origin, for a
+      Then --json gives each part its source, severity, what it's on, the gap and a fix ({y, dy}: the y of its origin, for a
         part with no parent group moving it), so an agent applies the fixes mechanically
       And lint exits 1 on any error, for CI and agents to gate on
     Scenario: Tested
-      Then `cargo test -p raea-sys-contact` checks a mug on the floor, 3.5 mm over it, 6 mm into it; the floor as the ground; a
+      Then `cargo test -p raea-sys-faults` checks a mug on the floor, 3.5 mm over it, 6 mm into it; the floor as the ground; a
         shelf on its wall mounted and 2 cm off it in the air; a mug on its side resting on its lowest edge; a sill set
         into its wall mounted over a cupboard 4 cm below; a wall's strip over a window not sunk into it; a door 2 cm in
         front of its carcass hung on it; a magnet on its paper on a door mounted, not sunk
@@ -134,7 +134,7 @@ Feature: Scenes that know where things meet
 
     Scenario: Exposure from a meter, not typed
       Given a shot's key subject (a named part, or by default what the camera's centre looks at)
-      When `raea scene light EDIT.tsx --composition ID [--frame N] [--part NAME] [--json]` runs (CPU, no
+      When `raea check EDIT.tsx --world --composition ID [--frames N] [--part NAME] [--json]` runs (CPU, no
         engine, as the lint does)
       Then it gives the incident light on the subject in lux, split light by light, each light's share seen or in
         shadow (rays against the scene's triangles), the light's colour (its mix of colour temperatures), the key to
@@ -143,8 +143,8 @@ Feature: Scenes that know where things meet
       And a shot's exposure becomes the metered one plus a planned offset (a darker beat, a bright one), so a cut
         between two shots of one subject under one rig is the same brightness by construction
 
-    Scenario: Built: the meter (systems/light-meter), on the island shots (wreck.tsx a-h, 2026-10-21)
-      When `raea scene light kitchen/wreck.tsx --composition a,b,d,e,f,g,h` runs (62 s, CPU)
+    Scenario: Built: the meter (engine/systems/measure/src/light.rs), on the island shots (wreck.tsx a-h, 2026-10-21)
+      When `raea check kitchen/wreck.tsx --only scene.light --composition a,b,d,e,f,g,h` runs (62 s, CPU)
       Then each shot is metered at its first and last frames, on its subject and on the whole picture (a matrix meter:
         7 by 5 rays across the frame, the light where each lands averaged in stops), and each cut on the picture
       And it finds: the bounce light over the island (bounce-top, a point light 25 cm above the stone, no shadows) is

@@ -1,35 +1,33 @@
 #!/bin/bash
-# Copied code, as a ratchet: exits 1 when cargo-dupes finds more exact or near-duplicate groups in raea's own Rust
-# than tools/dupes.max allows. When it finds fewer, it says so: lower the numbers in the same commit, so they only
-# go down. Vendored crates, the conformance runner (sdk/ui/conformance: a test tool in its own workspace, its
-# one-line closures matching other crates') and tests are left out: #[cfg(test)] modules and files named tests.rs (a
-# module's tests split into a file of their own, which cargo-dupes reads as code). So is engine/bevy-plugins/src/
-# declared.rs, which tools/bevy-plugins.sh generates: one registration closure per catalog plugin, alike by design.
-#   tools/dupes.sh            the check (L0, tools/agents/check)
-#   tools/dupes.sh report     every group, to find what to fold together
-# Needs cargo-dupes (cargo install cargo-dupes --locked).
+# Copied code, as a ratchet: jscpd's token clones in raea's hand-written Rust (tests too), TypeScript, JavaScript and
+# Python. Exits 1 when it finds more clones, or more duplicated lines, than tools/dupes.max allows; when it finds fewer
+# it says so: lower the numbers in the same commit, so they only go down. The files are the census's (tools/system.py
+# files: what .gitattributes marks generated or vendored, vendor/ and node_modules/ are left out), less fixtures/. A
+# clone counts from 20 lines, the DRY stop line: a shorter one saves too little once a shared signature is added. A
+# deliberate copy is fenced in its file (jscpd:ignore-start, -end, with why) and listed in tools/dupes.max (fenced=).
+#   tools/dupes.sh            the check (tools/check)
+#   tools/dupes.sh report     every clone, to find what to fold together
+# jscpd at the version CI installs (.github/workflows/ci.yml's pinned tools), else that version through bunx; under
+# antsy, held to 4 GB, where antsy is (a scan of the tree peaks near 1.3 GB).
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT" || exit 2
-# tools/rask and skills (raea-skills) are their own repositories (submodules, empty in a fresh export), so they never count
-X=(--exclude vendor --exclude target --exclude sdk/ui/conformance --exclude-tests --exclude tests.rs --exclude engine/bevy-plugins/src/declared.rs \
-   --exclude tools/rask --exclude skills)
-command -v cargo-dupes >/dev/null || { echo "dupes: cargo-dupes isn't installed (cargo install cargo-dupes --locked)"; exit 1; }
-[ "${1:-}" = report ] && exec cargo dupes report "${X[@]}"
-
-read -r max_exact max_near < <(awk -F= '/^exact=/{e=$2} /^near=/{n=$2} END{print e, n}' tools/dupes.max)
-[ -n "$max_exact" ] && [ -n "$max_near" ] || { echo "dupes: tools/dupes.max names no exact= and near= limits"; exit 1; }
-out=$(cargo dupes stats "${X[@]}" 2>&1) || { echo "$out"; exit 1; }
-exact=$(echo "$out" | awk '/^Exact duplicates:/{print $3}')
-near=$(echo "$out" | awk '/^Near duplicates:/{print $3}')
-[ -n "$exact" ] && [ -n "$near" ] || { echo "dupes: couldn't read cargo-dupes' stats:"; echo "$out"; exit 1; }
-if [ "$exact" -gt "$max_exact" ] || [ "$near" -gt "$max_near" ]; then
-  echo "dupes: $exact exact and $near near-duplicate groups (allowed $max_exact and $max_near): fold the new copy into"
-  echo "  what it copies (tools/dupes.sh report lists every group)"
-  exit 1
-fi
-if [ "$exact" -lt "$max_exact" ] || [ "$near" -lt "$max_near" ]; then
-  echo "dupes: ok, and down to $exact exact and $near near: set tools/dupes.max to exact=$exact near=$near"
-else
-  echo "dupes: ok ($exact exact, $near near)"
-fi
+pin=$(grep -o 'jscpd@[0-9.]*' .github/workflows/ci.yml | head -1)
+if [ "$(jscpd --version 2>/dev/null)" = "jscpd ${pin#jscpd@}" ]; then jscpd=(jscpd)
+elif command -v bunx >/dev/null && [ -n "$pin" ]; then jscpd=(bunx "$pin")
+else echo "dupes: needs jscpd at CI's pin, ${pin:-none found} (cargo install --locked $pin)"; exit 1; fi
+command -v antsy >/dev/null && jscpd=(antsy run --name dupes --mem 4G --stall 5m -- "${jscpd[@]}")
+jscpd+=(--min-lines 20 --no-gitignore --no-tips)
+files=$(python3 tools/system.py files | grep -E '\.(rs|ts|tsx|js|jsx|mjs|py)$' | grep -Ev '(^|/)fixtures?/') || exit 1
+out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
+[ "${1:-}" = report ] && { "${jscpd[@]}" --reporters console --no-colors --absolute $files | sed "s#$ROOT/##g"; exit; }
+"${jscpd[@]}" --reporters json --output "$out" --silent $files >"$out/log" 2>&1 || { cat "$out/log"; echo "dupes: jscpd failed"; exit 1; }
+read -r clones lines < <(python3 -c 'import json,sys; t=json.load(open(sys.argv[1]))["statistics"]["total"]; print(t["clones"], t["duplicatedLines"])' "$out/jscpd-report.json")
+read -r max_clones max_lines < <(awk -F= '/^clones=/{c=$2} /^lines=/{l=$2} END{print c, l}' tools/dupes.max)
+[ -n "$clones" ] && [ -n "$max_clones" ] && [ -n "$max_lines" ] || { echo "dupes: no count from jscpd, or no clones= and lines= in tools/dupes.max"; exit 1; }
+# a copy fenced off from jscpd (jscpd:ignore-start) counts only where tools/dupes.max lists it as deliberate
+unlisted=$(grep -l 'jscpd:ignore-start' $files | grep -vxF -f <(sed -n 's/^fenced=//p' tools/dupes.max))
+[ -z "$unlisted" ] || { echo "dupes: fenced off from jscpd but not listed in tools/dupes.max as a deliberate copy: $unlisted"; exit 1; }
+[ "$clones" -gt "$max_clones" ] || [ "$lines" -gt "$max_lines" ] && { echo "dupes: $clones clones of $lines lines (allowed $max_clones and $max_lines): fold the new copy into what it copies (tools/dupes.sh report lists every clone)"; exit 1; }
+if [ "$clones $lines" != "$max_clones $max_lines" ]; then echo "dupes: ok, and down to $clones clones of $lines lines: set tools/dupes.max to clones=$clones lines=$lines"
+else echo "dupes: ok ($clones clones of $lines lines)"; fi

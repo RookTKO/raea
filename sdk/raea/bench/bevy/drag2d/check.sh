@@ -1,5 +1,5 @@
 #!/bin/sh
-# The drag2d fixture's measurements (docs/sdk.feature S2c: drag and drop on 2D parts (<Shape2D>)), from a render of its 30 frames
+# The drag2d fixture's measurements (drag and drop on 2D parts (<Shape2D>)), from a render of its 30 frames
 # with input.json's pointer: over the square from frame 4, pressed at 6, dragged right from 8 onto the circle (over it from
 # about 13), let go at 18.
 #   drag   the square is its first colour before the drag (frame 7), another while dragged (frame 12), its first again after
@@ -11,7 +11,7 @@ root=$(cd "$here/../../../../.." && pwd)
 bin=${1:-${RAEA_BIN:-$root/target/release/raea}}
 out=$(mktemp -d "${TMPDIR:-/tmp}/raea-drag2d-check-XXXXXX")
 trap 'rm -rf "$out"' EXIT
-RAEA_SIGN=0 "$bin" render "$here/edit.tsx" --input "$here/input.json" -o "$out/" > "$out/render.log" 2>&1 || { echo "drag2d: the render failed ($out/render.log)"; cat "$out/render.log"; exit 1; }
+"$bin" render "$here/edit.tsx" --input "$here/input.json" -o "$out/" > "$out/render.log" 2>&1 || { echo "drag2d: the render failed ($out/render.log)"; cat "$out/render.log"; exit 1; }
 px() { ffmpeg -v error -i "$out/frame-$(printf %05d "$1").png" -vf "crop=1:1:$2:270" -f rawvideo -pix_fmt rgb24 - | xxd -p; }
 square() { px "$1" 295; }
 circle() { px "$1" 690; }

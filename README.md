@@ -11,7 +11,7 @@
 
 <p align="center">
   Tell your AI what to make. Videos, motion graphics, 3D and games, written as React and TypeScript<br>
-  (the code your AI already writes) and rendered on your own GPU, faster than they play.
+  (the code your AI already writes) and rendered on your own GPU.
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 <p align="center">
   <img alt="licence FSL-1.1-ALv2" src="https://img.shields.io/badge/licence-FSL--1.1--ALv2-black">
-  <img alt="status canary" src="https://img.shields.io/badge/status-canary-black">
+  <img alt="latest release" src="https://img.shields.io/github/v/release/shinyobjectz/raea?label=release&color=black">
   <img alt="macOS, Apple Silicon" src="https://img.shields.io/badge/macOS-Apple%20Silicon-black">
   <img alt="Linux x86_64" src="https://img.shields.io/badge/Linux-x86__64-black">
   <img alt="Windows x86_64" src="https://img.shields.io/badge/Windows-x86__64-black">
@@ -32,8 +32,42 @@
 
 ---
 
-> **Canary.** raea changes daily. Releases run on macOS (Apple Silicon), Linux (x86_64) and, new and least tested,
-> Windows (x86_64). Expect breaking changes, rough edges and gaps in the docs.
+> raea releases experimentally and often, so the newest release is always on
+> [Releases](https://github.com/shinyobjectz/raea/releases). The app is unstable for now, especially on Linux and
+> Windows: expect rough edges, and tell us what you hit in an [issue](https://github.com/shinyobjectz/raea/issues), or
+> from your agent with `raea bug`.
+
+## The app
+
+The raea app is where you make video, 3D and games with your AI. You ask in a chat; your own AI (Claude, ChatGPT, Kimi
+or a local model) writes the raea code and renders it; what it makes lands in the project's feed, where you watch it,
+scrub it, mark it up and send it back with notes. Download it from [raea.io](https://raea.io) for the Mac, Windows or
+Linux. It tells you when a new version is out; on the Mac it updates itself.
+
+<p align="center">
+  <a href="https://media.raea.io/#goose-learns-raea"><img src="docs/readme/goose-learns-raea.jpg" width="720" alt="The raea app tutorial"></a>
+</p>
+
+New to the app? **[Watch the tutorial](https://media.raea.io/#goose-learns-raea)** (5:50).
+
+What the app does now:
+
+- **The chat comes first** (0.1.5): your projects in a rail, the conversation in the middle, and `/goal` to keep an
+  agent going until a condition you set holds.
+- **A timeline you edit by hand** (0.1.4): trim, split and move clips, speed curves, freeze frames and keys, the way
+  CapCut works, under every film, sound and scene.
+- **Scenes you walk around in** (0.1.3): your agent posts a 3D scene and you walk through it, pin comments in it and
+  move its parts by hand; every change is written into the scene's own code.
+- **Index** (0.1.5): your folders, drives and Apple Photos made searchable by what's in them, on your Mac. On an M5 Pro,
+  10,000 pictures were searchable in under a minute.
+- **Review** (0.1.6): each project has a Review tab, every comment you leave reaches the agent, and export is one
+  window.
+- **Lighter** (0.1.6): the window gives back memory it's finished with and rests when nothing changes, 34% less CPU
+  at rest.
+
+The app and the engine are free. Pro adds cloud storage, search across your computers and publishing; Team puts up to
+five people on one plan ([pricing](https://raea.io/pricing/)). Each release's notes are on the
+[releases page](https://github.com/shinyobjectz/raea/releases).
 
 ## Install
 
@@ -46,14 +80,21 @@ The installer puts the `raea` command under `~/.raea`, links it into `~/.local/b
 work. Run it again to update. The engine is free and needs no account. Tarballs and checksums are on the
 [releases page](https://github.com/shinyobjectz/raea/releases).
 
+Linux release builds also package an x86_64 AppImage of the engine command and
+attach it and its SHA256 checksum beside the release archives.
+Make it executable with `chmod +x raea-*.AppImage`, then run
+`./raea-VERSION-linux-x86_64.AppImage --help` or pass the usual `raea` arguments.
+See [the AppImage release recipe](tools/release/README.md#linux-appimage) for build
+instructions, runtime requirements and running without FUSE.
+
 On Windows 10 or 11, in PowerShell:
 
 ```powershell
 irm https://raea.io/install.ps1 | iex
 ```
 
-It does the same under `~\.raea` and adds raea to your PATH. raea needs the Microsoft Visual C++ Redistributable
-(x64), which most machines already have, and a DirectX 12 or Vulkan GPU driver.
+It does the same under `~\.raea` and adds raea to your PATH. raea needs a DirectX 12 or Vulkan GPU driver; what
+else it needs (the Visual C++ runtime, FFmpeg and uv) is in its `bin\` folder.
 
 ## Hello
 
@@ -86,20 +127,32 @@ floor (`raea check hello.mp4`). `raea init` starts a project, and `raea --help` 
 - **Games.** Input, physics, sound and 3D, played live with `raea play`, and exported as a program of their own
   (`raea export-game`).
 - **3D.** Scenes in TypeScript drawn by [Bevy](https://bevyengine.org) 0.20: cameras, lights, materials, glTF models,
-  Gaussian splats, and Bevy plugins compiled into the engine.
+  Gaussian splats, and Bevy plugins compiled into the engine. three.js work runs as it's written: a React Three Fiber
+  scene inside `<R3F>`, or a three.js page's script inside `<Three program>`.
 - **Sound.** One mixer for live play and offline render, instruments and effects, and local models for foley and
-  instrument notes (`raea sao`, `raea tokensynth`).
+  instrument notes (`raea make sao`, `raea make tokensynth`).
 - **Built for agents.** Everything it draws stays queryable as data, so an agent can render a frame, look at it, and
   fix what's wrong without a person in the loop.
 
+## Made in raea
+
+Films, music videos, a tutorial and a game made with raea are on [media.raea.io](https://media.raea.io). Six of them
+come with their source in [raea-films](https://github.com/shinyobjectz/raea-films): each project's code under
+Apache-2.0, to read, render and take apart, and its models, textures and sound for anyone with a free raea account.
+
 ## Use it from your agent
 
-- **Agent skills.** They live in [raea-skills](https://github.com/shinyobjectz/raea-skills), pinned here as
-  [`skills/`](skills): `raea` teaches an agent to write, render and check raea compositions, 3D and games
-  included. The installer adds it to `~/.claude/skills`, and `raea skills install --agent NAME` to other agents.
-- **Claude Code plugin.** `/plugin marketplace add shinyobjectz/raea`, then `/plugin install raea@raea`.
+- **Agent skills.** They live in [`skills/`](skills): `raea` teaches an agent to write, render and check raea
+  compositions, 3D and games included. The installer adds it to `~/.claude/skills`, and
+  `raea skills install --agent NAME` to other agents.
+- **Claude plugin.** The raea skill and its hooks: media an agent opens goes to the raea app, and `raea check` holds
+  the brief's goals as a turn ends. Nothing is checked after a save, since a render checks its own output. In Claude
+  Code: `/plugin install raea --marketplace shinyobjectz/raea`. It's this repository's `skills/` folder.
 - **Craft guides.** `raea guide` prints the floor every edit is held to and the guides for pitches, explainers, stories,
   games, motion, music and layout. `raea context PROJECT` says what to read before working on a project.
+- **Bug reports.** When an agent finds a bug in raea itself, `raea bug TITLE --text TEXT` sends it to raea's server
+  with raea's version and the OS, no account needed. It sends words only: paths, emails and keys are taken out before
+  it goes, and `--dry-run` prints what would go.
 
 ## Build from source
 
@@ -111,14 +164,12 @@ installs them.
 
 ```sh
 git clone https://github.com/shinyobjectz/raea && cd raea
-cargo build --release -p raea-cli --no-default-features
+cargo build --release -p raea --no-default-features
 for d in sdk/raea sdk/react/js sdk/react/tw; do (cd $d && bun install); done
 target/release/raea render sdk/react/bench/games/pong/edit.tsx -o pong.mp4
 ```
 
-`--no-default-features` builds the public engine, as the releases are. The default features add one hosted service,
-Content Credentials signed by raea's signing server, which isn't part of this repository. raea sends nothing on its
-own: no telemetry, crash reports or update checks. What reaches the network is what you ask for (a remote URL in a
+`--no-default-features` builds the public engine, as the releases are. raea sends nothing on its own: no telemetry, crash reports or update checks. What reaches the network is what you ask for (a remote URL in a
 composition, a model downloaded on first use, a `raea gen` step on a provider you hold a key for), and `RAEA_OFFLINE=1`
 refuses all of it. [docs/settings.md](docs/settings.md) lists the settings raea reads.
 
@@ -128,12 +179,12 @@ The workspace is layered, from pure building blocks up to the command.
 
 | Folder | What |
 |---|---|
-| [`core/`](core) | Pure building blocks: the kernel language (K, interpreted on the CPU and compiled to WGSL), easing and animation, shapes, fonts, the scene and wire formats |
-| [`gpu/`](gpu) | The one shared GPU device and its telemetry |
-| [`io/`](io) | Decode and encode (VideoToolbox, software codecs, AV1, a muxer), files, network, npm packages, traces |
-| [`systems/`](systems) | Engine systems: layout, canvas, compositing, filters, mixing, speech, ML on ONNX Runtime, footage reading, lighting, contact checks for 3D parts, splats |
-| [`runtime/`](runtime) | Running a composition: the JavaScript engine seam (JavaScriptCore on macOS, QuickJS elsewhere), React and HTML on Bevy, baking, encode, live play |
-| [`engine/`](engine) | The renderer (`engine/render`), the in-process TypeScript bundler, the Bevy plugin catalog, and the `raea` command itself (`engine/cli`) |
+| [`engine/core/`](core) | Pure building blocks: the kernel language (K, interpreted on the CPU and compiled to WGSL), easing and animation, shapes, fonts, the scene and wire formats |
+| [`engine/gpu/`](gpu) | The one shared GPU device and its telemetry |
+| [`engine/io/`](io) | Decode and encode (VideoToolbox, software codecs, AV1, a muxer), files, network, npm packages, traces |
+| [`engine/systems/`](systems) | Engine systems: layout, canvas, compositing, filters, mixing, speech, ML on ONNX Runtime, footage reading, lighting, contact checks for 3D parts, splats |
+| [`engine/runtime/`](runtime) | Running a composition: the JavaScript engine seam (V8), React and HTML on Bevy, baking, encode, live play |
+| [`engine/`](engine) | The renderer (`engine/runtime/render`), the in-process TypeScript bundler, the Bevy plugin catalog, and the `raea` command itself (`apps/cli`) |
 | [`apps/`](apps) | The crates behind the CLI's verbs: check, play, games, media |
 | [`sdk/`](sdk) | `raea`, the TypeScript SDK (`sdk/raea`), its 3D, physics, audio, video and UI packages, the craft guides, and the agent skills |
 | [`vendor/`](vendor) | Patched upstream crates, under their own licences ([`vendor/vendor.toml`](vendor/vendor.toml) says why each is patched) |

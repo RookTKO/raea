@@ -1,12 +1,11 @@
-// Bevy v0.20.0 examples/3d/rotate_environment_map.rs in raea's TSX (docs/control.feature FC0a): a 1.25 m sphere
+// Bevy v0.20.0 examples/3d/rotate_environment_map.rs in raea's TSX (docs/bevy-parity.md): a 1.25 m sphere
 // (Bevy's Sphere::new(1) mesh, tangents generated) in car paint, StandardMaterial of css GOLD, metallic 0.9, roughness
 // 0.1, clearcoat 1 at roughness 0.3 with textures/ScratchedGold-Normal.png as its clearcoat normal map (loaded with
 // is_srgb false), a white PointLight of 100000 lm at the origin, and the camera at (0, 0, 10) with a 27 degree
 // fov, HDR and AcesFitted, carrying Pisa's Skybox at brightness 5000 and its prefiltered EnvironmentMapLight at 2000.
 // rotate_skybox_and_environment_map turns both by Quat::from_rotation_y(0.2 * elapsed) every update. In Bevy's
-// default 1280 x 720 window. Its clearcoat normal map needs raea built with raea-sys-material's multi-layer feature
-// (Bevy's pbr_multi_layer_material_textures, off by default), so bench/bevy-parity/runs.tsv leaves it out until that
-// is the default.
+// default 1280 x 720 window. raea refuses its clearcoat normal map (Bevy's pbr_multi_layer_material_textures, which raea
+// leaves off), so tools/bench/bevy-parity/runs.tsv leaves it out.
 import { Composition, registerRoot, staticFile, useCurrentFrame } from "raea";
 import { ToneMapping } from "raea/3d";
 import { Transform } from "raea/transform";

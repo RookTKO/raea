@@ -580,9 +580,75 @@ impl NetHandler for ResourceHandler<ImageHandler> {
     }
 }
 
+/// raea: a picture asked for at the size it's drawn: `raea-w=N` and/or `raea-h=N` in its URL's query decode it scaled
+/// down to fit N pixels wide or high, its shape kept, never scaled up (the server doesn't read the query). The feed's
+/// cards ask theirs at the card's size (raea-feed src/feed/media.ts): a 2560x1440 still held 14.7 MB decoded on a card
+/// drawn 1440 pixels wide at most, 4.7 MB fitted (raea-feed e2e/memory.spec.ts). Area-averaged (`thumbnail`), on
+/// premultiplied pixels when any is see-through, so no edge takes the colour of the transparent pixels beside it.
+///
+/// And one larger than the GPU's largest texture on either side (`set_max_image_side`, the side of Vello's image
+/// atlas) is scaled down to fit it, its shape kept: Vello can only draw an image that fits its atlas, and a full-page
+/// site capture (1080x18000) drawn 880 wide was refused outright (raea#245). Chrome draws it; here it's drawn from a
+/// copy at most the atlas's side tall, which a page never draws larger than its own size anyway.
+pub fn fit(url: &str, w: u32, h: u32, rgba: Vec<u8>) -> (u32, u32, Vec<u8>) {
+    fit_within(url, w, h, rgba, MAX_IMAGE_SIDE.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+fn fit_within(url: &str, w: u32, h: u32, mut rgba: Vec<u8>, side: u32) -> (u32, u32, Vec<u8>) {
+    let query = url.split('#').next().and_then(|u| u.split_once('?')).map_or("", |(_, q)| q);
+    let want = |k: &str| query.split('&').find_map(|kv| kv.strip_prefix(k)?.strip_prefix('=')?.parse::<u32>().ok()).filter(|n| *n > 0);
+    let side = side.max(1) as f64;
+    let scale = [
+        want("raea-w").map(|n| n as f64 / w.max(1) as f64),
+        want("raea-h").map(|n| n as f64 / h.max(1) as f64),
+        (w.max(h) as f64 > side).then(|| side / w.max(h) as f64),
+    ]
+    .into_iter()
+    .flatten()
+    .fold(1.0f64, f64::min);
+    if scale >= 1.0 || w == 0 || h == 0 || rgba.len() != w as usize * h as usize * 4 {
+        return (w, h, rgba);
+    }
+    let (nw, nh) = (((w as f64 * scale).round() as u32).max(1), ((h as f64 * scale).round() as u32).max(1));
+    let see_through = rgba.chunks_exact(4).any(|p| p[3] != 255);
+    if see_through {
+        for p in rgba.chunks_exact_mut(4) {
+            let a = p[3] as u32;
+            for c in &mut p[..3] {
+                *c = ((*c as u32 * a + 127) / 255) as u8;
+            }
+        }
+    }
+    let Some(img) = image::RgbaImage::from_raw(w, h, rgba) else { unreachable!("the length was checked") };
+    let mut out = image::imageops::thumbnail(&img, nw, nh).into_raw();
+    if see_through {
+        for p in out.chunks_exact_mut(4) {
+            let a = p[3] as u32;
+            if a > 0 {
+                for c in &mut p[..3] {
+                    *c = ((*c as u32 * 255 + a / 2) / a).min(255) as u8;
+                }
+            }
+        }
+    }
+    (nw, nh, out)
+}
+
+/// raea: the longest side a decoded image keeps (`fit`): Vello's image atlas's side (the GPU's largest texture, 16384 at most).
+/// 16384 until the page's renderer says (engine/systems/page draw.rs, from the device's `max_texture_dimension_2d`)
+static MAX_IMAGE_SIDE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(16384);
+
+/// raea: the longest side an image is decoded at, from here on (the device's largest texture)
+pub fn set_max_image_side(px: u32) {
+    if px > 0 {
+        MAX_IMAGE_SIDE.store(px, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
 impl ImageHandler {
     fn parse(&self, bytes: Bytes, url: &str) -> Result<Resource, String> {
         if let Some((width, height, rgba)) = IMAGE_DECODER.get().and_then(|d| d(url, &bytes)) {
+            let (width, height, rgba) = fit(url, width, height, rgba);
             return Ok(Resource::Image(self.kind, width, height, Arc::new(rgba)));
         }
         let mut reader = image::ImageReader::new(Cursor::new(&bytes))
@@ -597,9 +663,7 @@ impl ImageHandler {
         }
         let image_err = match reader.decode() {
             Ok(image) => {
-                let width = image.width();
-                let height = image.height();
-                let raw_rgba8_data = image.into_rgba8().into_raw();
+                let (width, height, raw_rgba8_data) = fit(url, image.width(), image.height(), image.into_rgba8().into_raw());
                 return Ok(Resource::Image(
                     self.kind,
                     width,
@@ -631,6 +695,26 @@ impl ImageHandler {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_fits_the_size_its_url_asks() {
+        let px = |w: u32, h: u32| vec![255u8; (w * h * 4) as usize];
+        // the width asked, the shape kept
+        let (w, h, b) = fit("http://127.0.0.1:9/media/a.png?raea-w=100", 400, 200, px(400, 200));
+        assert_eq!((w, h, b.len()), (100, 50, 100 * 50 * 4));
+        // the tighter of a width and a height; a fragment after the query is no part of it
+        assert_eq!(fit("/media/a.png?x=1&raea-w=300&raea-h=50#t", 400, 200, px(400, 200)).0, 100);
+        // never larger, and nothing asked is the picture as it is
+        assert_eq!(fit("/media/a.png?raea-w=800", 400, 200, px(400, 200)).0, 400);
+        assert_eq!(fit("/media/a.png", 400, 200, px(400, 200)).0, 400);
+        assert_eq!(fit("/media/a.png?raea-wide=100", 400, 200, px(400, 200)).0, 400);
+        // a see-through pixel beside an opaque red one keeps no colour of its own in the average
+        let mut two = vec![255, 0, 0, 255, 0, 255, 0, 0];
+        two.extend_from_slice(&[255, 0, 0, 255, 0, 255, 0, 0]);
+        let (_, _, one) = fit("/a.png?raea-w=1", 2, 2, two);
+        assert_eq!(one.len(), 4);
+        assert!(one[1] < 8 && one[0] > 240, "green bled into red: {one:?}");
+    }
     use parley::fontique::FontStyle as Fq;
     use style::values::specified::Angle;
 
@@ -667,5 +751,27 @@ mod tests {
             stylo_to_fontique_style(&oblique(10.0, 20.0)),
             Fq::Oblique(Some(10.0)),
         );
+    }
+}
+
+#[cfg(test)]
+mod fit_tests {
+    use super::fit_within;
+
+    // raea#245: a picture taller than the GPU's largest texture is decoded at a size that fits it, its shape kept
+    #[test]
+    fn an_image_past_the_atlas_side_is_fitted_to_it() {
+        let (w, h) = (54, 900);
+        let (nw, nh, px) = fit_within("tall.png", w, h, vec![200; (w * h * 4) as usize], 819);
+        assert_eq!((nw, nh), (49, 819));
+        assert_eq!(px.len(), (nw * nh * 4) as usize);
+        assert!(px.iter().all(|&c| c == 200));
+    }
+
+    #[test]
+    fn an_image_inside_it_is_left_alone_and_a_url_s_size_still_wins() {
+        let (w, h) = (54, 800);
+        assert_eq!(fit_within("a.png", w, h, vec![0; (w * h * 4) as usize], 819).0, 54);
+        assert_eq!(fit_within("a.png?raea-h=400", w, h, vec![0; (w * h * 4) as usize], 819).1, 400);
     }
 }

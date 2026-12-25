@@ -1,7 +1,7 @@
 # Live speech (raea/speech)
 
 A game or a composition can say lines that are made while it plays: Pocket TTS (Kyutai's, on the engine's ONNX
-Runtime through `raea-sys-ml`) makes the audio on a worker thread, the frames that play a line stream its samples onto the
+Runtime through `raea-zoo`'s ml) makes the audio on a worker thread, the frames that play a line stream its samples onto the
 Tone graph's voice bus (so music ducks under it), and a word clock tells the game which word is being said. Nothing is
 recorded ahead, so the text can be made at run time.
 
@@ -72,7 +72,7 @@ frame 24-41 ms and broke the equality (found by `check.sh`); the cure is the lea
 
 ## Checking it
 
-`sdk/react/bench/speech/check.sh` (build `raea` first; `RAEA_MOTION` names another binary):
+`sdk/react/bench/speech/check.sh` (build `raea` first; `RAEA_BIN` names another binary):
 
 - **start**: the first line, asked for at frame 30, is silent before frame 39 and heard within 100 ms of it.
 - **cut**: Parakeet hears "tilts" and "careful" around the cut and not the rest of the line ("mountain"). Skipped
@@ -87,16 +87,16 @@ It prints each play's speech report too, and its outputs (a few WAVs, two small 
 
 Finished lines are kept in `~/.cache/raea-speech` (`RAEA_SPEECH_CACHE` moves it; `off` turns it off), so a line said
 once is ready at once the next time. Its name covers the model bundle and the way it's said (`VERSION` in
-`systems/speech/src/speech.rs`; bump it when either changes).
+`engine/systems/speech/src/speech.rs`; bump it when either changes).
 
 ## Under the hood
 
-- `systems/speech/src/pocket/`: Pocket TTS, resumable (`begin` / `step`) and seeded, so lines can be interleaved and cut.
-- `systems/speech/src/speech.rs`: the worker (one piece of 160 ms or a sentence's start at a time, always for the line with the
+- `engine/systems/speech/src/pocket/`: Pocket TTS, resumable (`begin` / `step`) and seeded, so lines can be interleaved and cut.
+- `engine/systems/speech/src/speech.rs`: the worker (one piece of 160 ms or a sentence's start at a time, always for the line with the
   least audio made beyond where it's needed), the disk cache, `word_at` and `cut_at`.
-- `systems/speech/src/words.rs`: the word clock (syllable peaks on a 10 ms loudness envelope, words placed by syllable counts).
-- `runtime/calls/src/ml.rs`: the `speech.*` native calls and `frame_speech`, each frame's speech for the mixer;
-  `runtime/react/src/audio.rs` puts it in `ToneCue.speech`, and the mixer plays it on the voice bus.
+- `engine/systems/speech/src/words.rs`: the word clock (syllable peaks on a 10 ms loudness envelope, words placed by syllable counts).
+- `engine/runtime/calls/src/ml.rs`: the `speech.*` native calls and `frame_speech`, each frame's speech for the mixer;
+  `engine/runtime/react/src/audio.rs` puts it in `ToneCue.speech`, and the mixer plays it on the voice bus.
 - `sdk/raea/src/speech.tsx`: the SDK.
 
 ## Known gaps

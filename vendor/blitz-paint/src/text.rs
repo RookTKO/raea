@@ -5,6 +5,7 @@ use parley::{Affinity, Cursor, Layout, Line, PositionedLayoutItem, Selection};
 use peniko::Fill;
 use std::collections::HashMap;
 use style::properties::generated::longhands::_moz_osx_font_smoothing::computed_value::T as FontSmoothing;
+use style::properties::generated::longhands::visibility::computed_value::T as StyloVisibility;
 use style::properties::generated::longhands::text_decoration_style::computed_value::T as TextDecorationStyle;
 use style::values::computed::{
     Length, LengthPercentage, TextDecorationLength, TextDecorationLine, TextUnderlinePosition,
@@ -14,7 +15,7 @@ use style::values::generics::text::{GenericTextDecorationInset, GenericTextDecor
 use crate::color::{Color, ToColorColor as _};
 use crate::FONT_EMBOLDEN_ENABLED;
 
-/// raea: how glyphs are drawn to match Chrome's text on macOS, as bevy-tsx's page fits it (its render/mod.rs
+/// raea: how glyphs are drawn to match Chrome's text on macOS, as raea's page fits it (raea-runtime-blitz
 /// `chrome_glyph_raster`): each outline grows by `per_size` of the font size up to `max` (CSS px), light text by
 /// `light_per_size` up to `light_max` more; glyphs sit at Skia's places, a quarter pixel across and whole pixels down.
 /// RAEA_PAGE_GLYPH="per_size,max,light_per_size,light_max" and RAEA_PAGE_GLYPH_SNAP (any of "x", "y", "u") override it.
@@ -114,12 +115,18 @@ fn snap_glyph(x: f32, y: f32, at: Affine) -> (f32, f32) {
 ///
 /// The inline root's own background is painted separately (as a normal block box). `transform` is the root's
 /// border box at device scale.
-pub(crate) fn draw_inline_backgrounds<'a>(
-    scene: &mut impl PaintScene,
+///
+/// raea: its background images too (raea #248: a highlighter's `linear-gradient` on a phrase drew nothing, its colour
+/// alone did), by `images` (the element, and the box they're laid out in, in the root's CSS px): each fragment clipped
+/// to itself from one box as wide as all its fragments side by side, as Chrome's `box-decoration-break: slice` lays a
+/// background out, so a `background-size` of 0% to 100% sweeps across the lines in turn.
+pub(crate) fn draw_inline_backgrounds<'a, S: PaintScene>(
+    scene: &mut S,
     lines: impl Iterator<Item = Line<'a, TextBrush>>,
     doc: &BaseDocument,
     transform: Affine,
     inline_root_id: NodeId,
+    mut images: impl FnMut(&mut S, NodeId, Rect),
 ) {
     let mut seen: Vec<(usize, NodeId)> = Vec::new();
     let mut add = |mut id: NodeId| {
@@ -168,12 +175,15 @@ pub(crate) fn draw_inline_backgrounds<'a>(
             side(&border.border_bottom_width, &border.border_bottom_color, border.border_bottom_style),
             side(&border.border_left_width, &border.border_left_color, border.border_left_style),
         ];
-        if bg == Color::TRANSPARENT && [top, right, bottom, left].iter().all(Option::is_none) {
+        let has_images = styles.get_background().background_image.0.iter().any(|i| !matches!(i, style::values::generics::image::GenericImage::None));
+        if bg == Color::TRANSPARENT && !has_images && [top, right, bottom, left].iter().all(Option::is_none) {
             continue;
         }
         let Some(frags) = node.inline_fragment_boxes() else { continue };
         let frags: Vec<_> = frags.collect();
         let n = frags.len();
+        let slices = frags.iter().map(|f| (f.right - f.left) as f64).sum::<f64>();
+        let mut before = 0.0;
         for (i, f) in frags.into_iter().enumerate() {
             let r = Rect::new(f.left as f64, f.top as f64, f.right as f64, f.bottom as f64);
             let (first, last) = (i == 0, i + 1 == n);
@@ -195,6 +205,12 @@ pub(crate) fn draw_inline_backgrounds<'a>(
             if bg != Color::TRANSPARENT {
                 scene.fill(Fill::NonZero, transform, bg, None, &shape);
             }
+            if has_images {
+                scene.push_clip_layer(Fill::NonZero, transform, &shape);
+                images(scene, id, Rect::new(r.x0 - before, r.y0, r.x0 - before + slices, r.y1));
+                scene.pop_layer();
+            }
+            before += r.width();
             if rounded {
                 scene.push_clip_layer(Fill::NonZero, transform, &shape);
             }
@@ -889,6 +905,14 @@ pub(crate) fn stroke_text<'a>(
                 let font_size = run.font_size();
                 let metrics = run.font_metrics();
                 let style = glyph_run.style();
+                // raea: a run whose element is visibility: hidden (or collapse) isn't drawn, though it keeps its place
+                // in the line, as Chrome draws it: `visibility` inherits, so the run's own element says (a visible
+                // child of a hidden span draws). Blitz hid only boxes, so a hidden inline word drew (#13, word-flip's
+                // slot strut)
+                if doc.get_node(style.brush.id).and_then(|n| n.primary_styles()).is_some_and(|s| s.get_inherited_box().visibility != StyloVisibility::Visible) {
+                    continue;
+                }
+                let _painting = crate::Painting::enter(style.brush.id);
                 let synthesis = run.synthesis();
                 // raea: a bevy_ui <Text> draws its glyphs upright, as bevy_text does: it takes no synthetic italic's
                 // skew from parley (an Italic or Oblique run of a face with no slant drawn as its upright face)
@@ -930,8 +954,8 @@ pub(crate) fn stroke_text<'a>(
                 // the run, multiplied: Blitz drew a `<span style="opacity: 0.14">`'s text at full strength
                 let alpha: f32 = stack.iter().skip(1).map(|e| e.opacity).product();
 
-                // raea: Chrome's macOS text (CoreText's font smoothing through Skia) as bevy-tsx's page fits it
-                // (engine/bevy-tsx/src/render/mod.rs): every outline grown by a share of its size, light text more
+                // raea: Chrome's macOS text (CoreText's font smoothing through Skia) as raea's page fits it
+                // (raea-runtime-blitz): every outline grown by a share of its size, light text more
                 // raea: none under -webkit-font-smoothing: antialiased (stylo's grayscale), where Chrome's macOS text
                 // isn't smoothed (feed's app screens: Geist 500 at 12px drawn heavy); RAEA_PAGE_FONT_SMOOTHING=0
                 // grows it anyway

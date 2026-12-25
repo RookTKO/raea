@@ -4,7 +4,7 @@
 // same whenever it's asked for (a frame of a video is a function of the frame, as rrl's `next:` rules make it). Under
 // plain bun the tables are TypeScript's own, with the same behaviour, so tests run anywhere.
 
-import { hasNative, native } from "./native";
+import { ecsCall, hasEcs } from "./native";
 
 export type Value = number | string | boolean;
 export type Cols = Record<string, Value>;
@@ -52,76 +52,83 @@ interface Store {
   free(): void;
 }
 
+/** A store's tables freed when nothing holds it any more: a game's kept states are let go (games.ts KEEP), and the
+ *  engine's (or a playable's wasm) worlds aren't collected with them. Freeing one twice is harmless. */
+const unheld = typeof FinalizationRegistry === "function" ? new FinalizationRegistry<number>((world) => ecsCall("ecs.free", { world })) : null;
+
 class NativeStore implements Store {
-  constructor(readonly world: number) {}
+  constructor(readonly world: number) {
+    unheld?.register(this, world, this);
+  }
   static create(): NativeStore {
-    return new NativeStore(native("ecs.new", {}).world);
+    return new NativeStore(ecsCall("ecs.new", {}).world);
   }
   spawn(kind: string, cols: Cols) {
-    return native("ecs.spawn", { world: this.world, kind, cols }).id;
+    return ecsCall("ecs.spawn", { world: this.world, kind, cols }).id;
   }
   spawnComponents(components: Components, parent?: number) {
-    return native("ecs.spawn", parent === undefined ? { world: this.world, components } : { world: this.world, components, parent }).id;
+    return ecsCall("ecs.spawn", parent === undefined ? { world: this.world, components } : { world: this.world, components, parent }).id;
   }
   insert(id: number, components: Components) {
-    native("ecs.insert", { world: this.world, id, components });
+    ecsCall("ecs.insert", { world: this.world, id, components });
   }
   remove(id: number, names: string[]) {
-    native("ecs.remove", { world: this.world, id, names });
+    ecsCall("ecs.remove", { world: this.world, id, names });
   }
   components(id: number) {
-    return native("ecs.components", { world: this.world, id }) as Components;
+    return ecsCall("ecs.components", { world: this.world, id }) as Components;
   }
   find(f: Find) {
-    return native("ecs.find", { world: this.world, with: f.with ?? [], without: f.without ?? [], where: f.where ?? [] }).ids;
+    return ecsCall("ecs.find", { world: this.world, with: f.with ?? [], without: f.without ?? [], where: f.where ?? [] }).ids;
   }
   setParent(id: number, parent: number | null) {
-    native("ecs.parent", { world: this.world, id, parent });
+    ecsCall("ecs.parent", { world: this.world, id, parent });
   }
   parent(id: number) {
-    return native("ecs.parent", { world: this.world, id }) as number | null;
+    return ecsCall("ecs.parent", { world: this.world, id }) as number | null;
   }
   children(id: number) {
-    return native("ecs.children", { world: this.world, id });
+    return ecsCall("ecs.children", { world: this.world, id });
   }
   resource(name: string, value?: unknown) {
-    return native("ecs.resource", value === undefined ? { world: this.world, name } : { world: this.world, name, value });
+    return ecsCall("ecs.resource", value === undefined ? { world: this.world, name } : { world: this.world, name, value });
   }
   send(name: string, value: unknown) {
-    native("ecs.send", { world: this.world, name, value });
+    ecsCall("ecs.send", { world: this.world, name, value });
   }
   events(name: string) {
-    return native("ecs.events", { world: this.world, name });
+    return ecsCall("ecs.events", { world: this.world, name });
   }
   clearEvents() {
-    native("ecs.clear_events", { world: this.world });
+    ecsCall("ecs.clear_events", { world: this.world });
   }
   set(id: number, cols: Cols) {
-    native("ecs.set", { world: this.world, id, cols });
+    ecsCall("ecs.set", { world: this.world, id, cols });
   }
   get(id: number) {
-    return native("ecs.get", { world: this.world, id });
+    return ecsCall("ecs.get", { world: this.world, id });
   }
   despawn(id: number) {
-    native("ecs.despawn", { world: this.world, id });
+    ecsCall("ecs.despawn", { world: this.world, id });
   }
   query(kind: string, where: Where) {
-    return native("ecs.query", { world: this.world, kind, where }).ids;
+    return ecsCall("ecs.query", { world: this.world, kind, where }).ids;
   }
   column(kind: string, col: string) {
-    return native("ecs.column", { world: this.world, kind, col });
+    return ecsCall("ecs.column", { world: this.world, kind, col });
   }
   count(kind: string) {
-    return native("ecs.count", { world: this.world, kind });
+    return ecsCall("ecs.count", { world: this.world, kind });
   }
   rows() {
-    return native("ecs.rows", { world: this.world });
+    return ecsCall("ecs.rows", { world: this.world });
   }
   clone() {
-    return new NativeStore(native("ecs.clone", { world: this.world }).world);
+    return new NativeStore(ecsCall("ecs.clone", { world: this.world }).world);
   }
   free() {
-    native("ecs.free", { world: this.world });
+    unheld?.unregister(this);
+    ecsCall("ecs.free", { world: this.world });
   }
 }
 
@@ -274,8 +281,11 @@ export class World {
   /** whether the tables are the engine's (native) or TypeScript's */
   readonly native: boolean;
 
+  /** A world on `store`: the engine's tables when it has them, else TypeScript's (createWorld picks for you). */
   constructor(store?: Store) {
-    this.native = store ? store instanceof NativeStore : hasNative();
+    this.native = store ? store instanceof NativeStore : hasEcs();
+    // a playable's export reads this to carry Bevy's world (integrations/playable/sdk export/walk.ts, PA12)
+    (globalThis as { __raeaEcsUsed?: boolean }).__raeaEcsUsed = true;
     this.store = store ?? (this.native ? NativeStore.create() : new JsStore());
   }
 
@@ -292,6 +302,7 @@ export class World {
   get(id: number): Row {
     return this.store.get(id);
   }
+  /** An entity taken out of the world, with its children. */
   despawn(id: number): void {
     this.store.despawn(id);
   }
@@ -303,6 +314,7 @@ export class World {
   column(kind: string, col: string): (number | null)[] {
     return this.store.column(kind, col);
   }
+  /** How many entities of `kind` there are. */
   count(kind: string): number {
     return this.store.count(kind);
   }
@@ -340,9 +352,11 @@ export class World {
   setParent(id: number, parent: number | null): void {
     this.store.setParent(id, parent);
   }
+  /** An entity's parent (null when it has none). */
   parent(id: number): number | null {
     return this.store.parent(id);
   }
+  /** An entity's children's ids. */
   children(id: number): number[] {
     return this.store.children(id);
   }
@@ -360,9 +374,9 @@ export class World {
   }
   /** What draws: Mesh + Transform entities (world space, parents composed) and lights (`<Entities world={w.at(frame)} />`
    * hands this to the renderer). From the engine's tables natively; from the world's own store in a browser (raea-web),
-   * the same list as runtime/calls ecs.scene makes. */
+   * the same list as engine/runtime/calls ecs.scene makes. */
   scene(): unknown[] {
-    if (this.store instanceof NativeStore) return native("ecs.scene", { world: this.store.world });
+    if (this.store instanceof NativeStore) return ecsCall("ecs.scene", { world: this.store.world });
     const store = this.store;
     const out: unknown[] = [];
     for (const id of store.find({ with: ["Mesh"] })) {
@@ -388,6 +402,12 @@ export class World {
   step(frame: number): void {
     this.store.clearEvents();
     for (const s of this.systems) s(this, frame);
+  }
+  /** A copy of the world as it is now, with its systems: a game's next state (`useGameState`), stepped on its own. */
+  copy(): World {
+    const w = new World(this.store.clone());
+    w.systems = this.systems;
+    return w;
   }
   /** The world after frames 0..frame-1 have run (a copy; this world as built is the state before frame 0). */
   at(frame: number): World {
@@ -417,7 +437,7 @@ export class World {
 }
 
 /** A new world: native tables in the engine, TypeScript's under plain bun (or with `{ native: false }`). */
-/** [x, y, z, rx, ry, rz, scale] from a Transform component (all optional), as runtime/calls ecs.rs transform_of. */
+/** [x, y, z, rx, ry, rz, scale] from a Transform component (all optional), as engine/runtime/calls ecs.rs transform_of. */
 function transformOf(t: unknown): number[] {
   const o = (t ?? {}) as Record<string, unknown>;
   const g = (k: string, d: number) => (typeof o[k] === "number" ? (o[k] as number) : d);
@@ -425,7 +445,7 @@ function transformOf(t: unknown): number[] {
 }
 
 /** a child's transform in its parent's space made world space (rotation by z, then y, then x; uniform scale), as
- * runtime/calls ecs.rs compose */
+ * engine/runtime/calls ecs.rs compose */
 function compose(p: number[], c: number[]): number[] {
   const [sx, cx, sy, cy, sz, cz] = [Math.sin(p[3]), Math.cos(p[3]), Math.sin(p[4]), Math.cos(p[4]), Math.sin(p[5]), Math.cos(p[5])];
   let [x, y, z] = [c[0] * p[6], c[1] * p[6], c[2] * p[6]];
@@ -437,7 +457,7 @@ function compose(p: number[], c: number[]): number[] {
 
 export function createWorld(opts: { native?: boolean } = {}): World {
   if (opts.native === false) return new World(new JsStore());
-  if (opts.native === true && !hasNative()) throw new Error("createWorld({ native: true }) needs the raea engine");
+  if (opts.native === true && !hasEcs()) throw new Error("createWorld({ native: true }) needs the raea engine");
   return new World();
 }
 

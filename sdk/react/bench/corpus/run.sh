@@ -10,18 +10,17 @@
 #   2. a timeline or a 3D scene: a baked play (--baked --offscreen, and --3d for 3D) snapshotted at four frames across it, the same
 #      frames rendered with RAEA_READBACK=rgba, each pair compared by SSIM (>= 0.999 passes)
 #   3. a game (useInput): a live play with random keys and its --input-log, then those frames rendered from the log,
-#      as sdk/react/bench/games/replay.sh does (>= 0.999 passes)
+#      (>= 0.999 passes)
 # A panic (in stderr, or panic.txt / crash.txt in the flight recorder's session folder, which is named by the pid) and
 # any frame the play painted on the CPU (the play report's cpu_paint) are reported. Times are wall times. The runs take
 # turns on the shared measurement lock (/tmp/raea-measure.lock): held in batches of at most ~10 minutes, then released
 # for 60 s so timing runs get theirs; CORPUS_TIMED=1 holds it for the whole run.
 # Generation is off: paid models refused (RAEA_GEN_PAID=0) and no local SAO, so only sounds already made play.
 # Outputs go to /tmp/raea-corpus (work/ is emptied after each edit; logs/ keeps each edit's logs for diagnosis).
-# Build first: lane build -- cargo build --release -p raea-cli.
+# Build first: lane build -- cargo build --release -p raea.
 cd "$(dirname "$0")/../.." || exit 2
-# pixel checks: no Content Credentials or TrustMark id in the frames (a still's mark moves its pixels: 0.997 for 1.0)
-export RAEA_SIGN=0 RAEA_MARK=0
 REPO=$(cd .. && pwd)
+. "$REPO/tools/bench/lib/compare.sh"
 LIST=${1:-bench/corpus/list.txt}
 FILTER=${2:-}
 BIN=$PWD/target/release/raea
@@ -72,11 +71,6 @@ run() {
   if grep -q "raea-corpus: killed" "$log"; then CRASH="hung: killed after ${limit} s${CRASH:+; }$CRASH"; fi
 }
 
-# ssim A B: SSIM of two images as RGB ("" when ffmpeg couldn't compare them, e.g. different sizes)
-ssim() {
-  ffmpeg -v error -i "$1" -i "$2" -filter_complex "[0]format=rgb24[a];[1]format=rgb24[b];[a][b]ssim=stats_file=-" -f null - 2>&1 | grep -o 'All:[0-9.]*' | tail -1 | cut -d: -f2
-}
-
 # why LOG: the line of a failed run's log that says why
 why() {
   grep -v '^\[\(INFO\|WARN\)' "$1" | grep -v 'bevy_log\|render statistics' | grep -m1 -iE 'refused|error|panicked|failed|cannot|no such|not found|wasn.t' | head -c 240
@@ -98,7 +92,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   if [ ! -f "$edit" ]; then echo "SKIP  $name: not on this Mac ($p)"; skip=$((skip + 1)); continue; fi
   KIND=timeline
   CONF=""
-  eval "$(python3 bench/corpus/info.py "$edit")"
+  eval "$(python3 tools/bench/corpus/info.py "$edit")"
   slug=$(echo "$p" | tr '/~' '__' | tr -cd 'A-Za-z0-9_.-' | tail -c 120)
   L=/tmp/raea-corpus/logs/$slug
   mkdir -p "$L"

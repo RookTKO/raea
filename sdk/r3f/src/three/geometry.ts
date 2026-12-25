@@ -1,7 +1,7 @@
 // A raea mesh's shape as a three.js BufferGeometry. The primitives (Box, Sphere ... `args` in three's own order) are
 // three's geometries; a <BufferMesh>'s arrays (the Mesh's data-shape "buffer:{...}") become attributes, its v turned
-// back to three's (raea's uvs count v from a picture's top, as Bevy's do); any other shape is core/shape's language
-// (minus, hull, extrude, text3d ...), meshed by raea's own shape module in wasm (engine/shape-web) once it is loaded.
+// back to three's (raea's uvs count v from a picture's top, as Bevy's do); any other shape is engine/core/shape's language
+// (minus, hull, extrude, text3d ...), meshed by raea's own shape module in wasm (apps/shape-web) once it is loaded.
 import * as THREE from "three";
 
 export const GEOMETRY: Record<string, (a: number[]) => THREE.BufferGeometry> = {
@@ -16,12 +16,26 @@ export const GEOMETRY: Record<string, (a: number[]) => THREE.BufferGeometry> = {
   Ring: (a) => new THREE.RingGeometry(a[0] ?? 0.5, a[1] ?? 1, 48),
 };
 
+/** A Plane3d's one face (its Mesh's data-shape "plane(nx, ny, nz, w, h)"), as Bevy's PlaneMeshBuilder makes it: the +Y
+ * plane, w along x and h along -z, turned to its normal by the shortest arc. Its Box child (a box with no depth, for
+ * three's sake) would face both ways, and three's BoxGeometry points a flat side's normal down */
+export function planeOf(kind: string, el: Element): THREE.BufferGeometry | undefined {
+  const m = kind === "Box" ? /^plane\(([^)]*)\)$/.exec(el.parentElement?.getAttribute("data-shape") ?? "") : null;
+  if (!m) return undefined;
+  const [nx, ny, nz, w, h] = m[1].split(",").map(Number);
+  const g = new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2);
+  const n = new THREE.Vector3(nx, ny, nz).normalize();
+  return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n));
+}
+
 interface BufferSpec {
   positions: number[];
   indices?: number[];
   normals?: number[];
   uvs?: number[];
   colors?: number[] | string[];
+  /** its own attributes for a <ThreeShaderMaterial> (each one's size, 1-4, and values a vertex) */
+  attributes?: Record<string, { size: number; values: number[] }>;
 }
 
 /** a <BufferMesh>'s arrays as a geometry */
@@ -37,17 +51,18 @@ export function bufferGeometry(b: BufferSpec): THREE.BufferGeometry {
     const rgba = typeof c[0] === "string" ? (c as string[]).flatMap((h) => { const k = new THREE.Color(h); return [k.r, k.g, k.b, 1]; }) : (c as number[]);
     g.setAttribute("color", new THREE.Float32BufferAttribute(rgba, 4));
   }
+  for (const [k, a] of Object.entries(b.attributes ?? {})) g.setAttribute(k, new THREE.Float32BufferAttribute(a.values, a.size));
   return g;
 }
 
-// ---- core/shape in wasm ----
+// ---- engine/core/shape in wasm ----
 interface ShapeModule {
   mesh(expr: string): Float32Array;
 }
 let shapes: ShapeModule | undefined;
 let loading: Promise<ShapeModule> | undefined;
 
-/** raea's shape module: the glue wasm-bindgen wrote for engine/shape-web (sdk/r3f/tools/shape-wasm.sh), by its url or
+/** raea's shape module: the glue wasm-bindgen wrote for apps/shape-web (sdk/r3f/tools/shape-wasm.sh), by its url or
  * as the module itself. Call once; until it resolves, shapes other than the primitives aren't drawn. */
 export function loadShapes(from: string | { default: (url?: unknown) => Promise<unknown>; mesh: ShapeModule["mesh"] }): Promise<ShapeModule> {
   loading ??= (async () => {

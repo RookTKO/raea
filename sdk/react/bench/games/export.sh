@@ -12,10 +12,9 @@
 # build's ships ~128 MB, and export-game takes whichever is newer):
 #   cargo build --release && cargo build --profile game -p raea-app-game --bin raea-game --features player
 cd "$(dirname "$0")/../.." || exit 1
-# pixel checks: no Content Credentials or TrustMark id in the frames (a still's mark moves its pixels: 0.997 for 1.0)
-export RAEA_SIGN=0 RAEA_MARK=0
 REACT=$(pwd)
 ROOT=$(cd .. && pwd)
+. "$ROOT/tools/bench/lib/compare.sh"
 SECS=${SECS:-5}
 # outside the repo, and away from TMPDIR's other users
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/raea-game-export.XXXXXX")
@@ -82,7 +81,7 @@ for edit in "${GAMES[@]}"; do
     f=$(python3 -c "print(round($s * $fps))")
     if [ ! -f "$run/snap-$s.png" ]; then eq="$eq $f:none"; worst=0; continue; fi
     RAEA_READBACK=rgba nice -n 15 target/release/raea render "$edit" --frame "$f" --input "$run/input.json" -o "$run/render-$s.png" > "$run/render-$s.log" 2>&1
-    v=$(ffmpeg -hide_banner -i "$run/snap-$s.png" -i "$run/render-$s.png" -lavfi ssim -f null - 2>&1 | grep -o 'All:[0-9.]*' | cut -d: -f2)
+    v=$(ssim "$run/snap-$s.png" "$run/render-$s.png")
     eq="$eq $f:${v:-err}"
     worst=$(python3 -c "print(min($worst, float('${v:-0}')))")
   done

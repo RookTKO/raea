@@ -1,4 +1,4 @@
-// Bevy's names for 3D (docs/sdk.feature S2a): Transform and Quat as Bevy's, and Mesh3d, Camera3d, StandardMaterial and
+// Bevy's names for 3D: Transform and Quat as Bevy's, and Mesh3d, Camera3d, StandardMaterial and
 // the shape primitives drawing what the three.js-shaped names draw for the same scene.
 import { describe, expect, test } from "bun:test";
 import * as three from "@raea/render/three";
@@ -15,7 +15,7 @@ import { track } from "raea";
 
 const close = (a: number[], b: number[], eps = 1e-9) => a.every((x, i) => Math.abs(x - b[i]) < eps);
 const html = (el: React.ReactElement) => renderFrame(el, { frame: 0, width: 320, height: 240, fps: 30, durationInFrames: 30 });
-/** a Bevy StandardMaterial's emissive strength as written, which the old material takes as emissive_nits (core/scene emissive_power) */
+/** a Bevy StandardMaterial's emissive strength as written, which the old material takes as emissive_nits (engine/core/scene emissive_power) */
 const nits = (k: number) => ({ emissive_nits: k }) as object;
 
 describe("Quat and Transform", () => {
@@ -127,8 +127,7 @@ describe("Mesh3d, Camera3d and StandardMaterial", () => {
 
   test("Mesh3d's transform is the Mesh's place; Hidden draws nothing", () => {
     const q = Quat.fromRotationY(0.5);
-    // the rotation stays Bevy's quaternion (docs/control.feature FC1d); one an `animate` turns keeps the Euler angles
-    // its tracks patch
+    // the rotation stays Bevy's quaternion; one an `animate` turns keeps the Euler angles its tracks patch
     expect(html(<Mesh3d transform={Transform.fromXyz(1, 2, 3).withRotation(q)}><Sphere radius={0.5} /></Mesh3d>)).toBe(
       html(<Mesh position={[1, 2, 3]} quaternion={q} scale={[1, 1, 1]}><Sphere args={[0.5]} /></Mesh>),
     );
@@ -166,6 +165,18 @@ describe("Mesh3d, Camera3d and StandardMaterial", () => {
   test("WearExtension is the old material's wear, its colours camelCase there", () => {
     expect(html(<ExtendedMaterial base={<StandardMaterial base_color="#d9c69c" perceptual_roughness={0.55} />} extension={<WearExtension amount={0.6} chip_color="#333333" seed={2} />} />)).toBe(html(<MeshStandardMaterial color="#d9c69c" roughness={0.55} metalness={0} wear={{ amount: 0.6, seed: 2, chipColor: "#333333" }} />));
     expect(() => html(<ExtendedMaterial base={<StandardMaterial unlit />} extension={<WearExtension amount={0.5} />} />)).toThrow(/unlit/);
+  });
+
+  test("wear is a surface shader of raea's own (EX9): its uniforms, none at amount 0, alone", () => {
+    const out = html(<MeshStandardMaterial color="#d9c69c" wear={{ amount: 0.6, seed: 2, chipColor: "#333333" }} />);
+    expect(out).not.toContain("wear&quot;:{");
+    expect(out).toContain("fn surface(in: VertexOutput, pbr: ptr&lt;function, PbrInput&gt;)");
+    expect(out).toContain("&quot;wear&quot;:[0.6,0.08,0.6,0.5]");
+    expect(out).toContain("&quot;wear2&quot;:[0.25,2,0,0]");
+    expect(out).toContain("&quot;chip_color&quot;:&quot;#333333&quot;");
+    expect(html(<MeshStandardMaterial color="#d9c69c" wear={{ amount: 0 }} />)).toBe(html(<MeshStandardMaterial color="#d9c69c" />));
+    expect(() => html(<MeshStandardMaterial wear={{ amount: 0.5 }} shader={{ wesl: "fn surface(in: VertexOutput, pbr: ptr<function, PbrInput>) {}" }} />)).toThrow(/wear or shader/);
+    expect(() => html(<MeshStandardMaterial wear={{ amount: 0.5 }} grid={{ cell: 0.5 }} />)).toThrow(/grid or wear/);
   });
 
   test("inside a Model a StandardMaterial re-covers with only the fields given, as the old material did", () => {
@@ -223,7 +234,7 @@ describe("Mesh3d, Camera3d and StandardMaterial", () => {
     const tint = track({ 0: "#ffffff", 30: "#ff0000" });
     const h = html(<StandardMaterial animate={{ clearcoat: coat, specular_tint: tint, metallic: coat }} />);
     const attr = (name: string) => JSON.parse(new RegExp(`${name}="([^"]*)"`).exec(h)![1].replace(/&quot;/g, '"'));
-    // the engine samples them (runtime/react animate.rs) onto the props, which start at frame 0's value
+    // the engine samples them (engine/runtime/react animate.rs) onto the props, which start at frame 0's value
     expect(attr("data-raea-anim").tracks.map((t: { prop: string }) => t.prop).sort()).toEqual(["field:clearcoat", "field:specular_tint", "metalness"]);
     expect(attr("data-props")["field:clearcoat"]).toBe(0);
     expect(() => html(<StandardMaterial animate={{ clearcoat: tint as never }} />)).toThrow(/clearcoat keys are numbers/);
@@ -301,7 +312,7 @@ describe("Mesh3d, Camera3d and StandardMaterial", () => {
 describe("Bevy's lights, in Bevy's units", () => {
   const props = (h: string) => JSON.parse(h.match(/data-props="([^"]*)"/)![1].replace(/&quot;/g, '"'));
 
-  test("the units go to the rows as written (docs/control.feature FC1f): lux, lumens and cd/m², no hidden scale", () => {
+  test("the units go to the rows as written: lux, lumens and cd/m², no hidden scale", () => {
     expect(props(html(<DirectionalLight illuminance={light_consts.lux.DIRECT_SUNLIGHT} />)).lux).toBe(100_000);
     expect(props(html(<PointLight intensity={800} />)).lumens).toBe(800);
     expect(props(html(<SpotLight intensity={light_consts.lumens.VERY_LARGE_CINEMA_LIGHT} />)).lumens).toBe(1_000_000);
@@ -347,7 +358,7 @@ describe("Bevy's lights, in Bevy's units", () => {
   });
 });
 
-describe("one tree (docs/sdk.feature S3a)", () => {
+describe("one tree", () => {
   const panel = <div style={{ width: 320, height: 200, background: "#1d2a44" }}>HELLO</div>;
   test("a page element inside an entity is a page layer in the world: a flat Screen at it, 100 px to the metre", () => {
     const out = html(<Mesh3d name="crate"><Cuboid />{panel}</Mesh3d>);

@@ -1,8 +1,8 @@
 ---
 title: "raea media"
-summary: "Probe, cut, measure and encode media natively, the same on the Mac and the iPhone, with no ffmpeg."
+summary: "Probe, cut, measure and encode media natively, with no ffmpeg."
 order: 62
-sources: ["io/media/src", "engine/cli/src/cli.rs"]
+sources: ["engine/io/media/src", "apps/cli/src/cli.rs"]
 ---
 
 `raea media` does the media work agents used to reach for ffmpeg and ffprobe for, on raea's own decoders and
@@ -26,18 +26,21 @@ what they can't read is refused with the verb or edit that does it.
 ## Usage
 
 ```sh
-`raea media VERB ...`: the agent's media work, native and the same on the Mac and the iPhone (docs/media.feature M1).
+`raea media VERB ...`: the agent's media work, native.
 What agents used ffmpeg and ffprobe for, on raea-media (the platform's decoders and encoders, Symphonia's audio):
 
   raea media probe FILE                                   duration, size, fps, codec, audio (JSON)
-  raea media still FILE --at S -o OUT.png|.jpg            the frame showing at S
-  raea media sheet FILE... [--n 12] [--width 240] -o OUT  a contact sheet (n frames of one file, or each file's middle)
+  raea media still FILE --at S [--width W] -o OUT.png|.jpg   the frame showing at S (an image: itself), W px wide at most
+  raea media sheet FILE... [--n 12] [--width 240] -o OUT  a contact sheet (n frames of one file, or each file's middle),
+                                                          and OUT.labels.json: each cell's time or file, for raea show
   raea media audio FILE [--rate 16000] [--mono] [--from S --to S] -o OUT.wav|-   (- is f32le on stdout)
   raea media loudness FILE [--from S --to S]              integrated LUFS, mean and peak dB, true peak
   raea media motion FILE [--from S --to S] [--fps 6]      how much the picture changes (mean luma difference, YDIF)
   raea media cuts FILE [--threshold 0.08]                 shot changes (ffmpeg's scene score)
   raea media freezes FILE [--noise 0.001] [--min 2]       held pictures (ffmpeg's freezedetect)
   raea media proxy FILE [--height 720] -o OUT.mp4         a smaller copy
+  raea media share FILE [--kbps 2600] [--height H] -o OUT.mp4   a copy to send: any player takes it, held to a bitrate
+  raea media lod MODEL.glb [--level 1] [--texture 1024] -o OUT.glb   a model at a lower level of detail (triangles halved a level)
   raea media trim FILE --from S --to S -o OUT.mp4         a stretch, frame-exact (re-encoded)
   raea media concat A B ... -o OUT.mp4                    one after another (same aspect)
   raea media encode --size WxH [--fps 60] [--quality Q] [--audio FILE] -o OUT.mp4   raw RGBA frames on stdin, signed

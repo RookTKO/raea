@@ -1,8 +1,8 @@
 ---
 title: "raea context"
 summary: "Print what to read before working on a project: its taste, brief and look, the floor and its modes' guides."
-order: 123
-sources: ["engine/cli/src/guide.rs", "apps/workspace/src/doctor.rs"]
+order: 124
+sources: ["apps/cli/src/guide.rs", "engine/io/workspace/src/doctor.rs"]
 ---
 
 `raea context` gathers, in reading order, everything an agent should read before it touches a project: the person's
@@ -10,7 +10,7 @@ taste and the workspace's house rules, the project's brief and look, the floor a
 runs [`raea doctor`](doctor.md)'s checks too, and prints `CONTEXT_STALE` when they find something to fix first.
 
 ```sh
-raea context ~/Studio/acme/projects/spring-launch
+raea context ~/Documents/raea/acme/projects/spring-launch
 ```
 
 <!-- generated:begin by tools/manual-ref/cli.ts from `raea help --json`; edit only the flag descriptions -->
