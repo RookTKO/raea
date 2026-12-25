@@ -10,7 +10,7 @@ what a viewer goes through: **someone wants something, something is in the way, 
 changed, ideally the viewer's understanding.** The most common failure is filming the information: each fact gets a
 picture and a caption, in the order it was written. The result is accurate and nobody feels anything.
 
-raea's own `craft/modes/story.md` and `craft/rubric.md` (in `skills/skills/raea/`) say what a story must do. This
+raea's own `craft/modes/story.md` and `craft/rubric.md` (in `skills/raea/`) say what a story must do. This
 skill is the method for getting there from raw material. Work through the steps in order and write each one down:
 the outputs are files, not thoughts.
 

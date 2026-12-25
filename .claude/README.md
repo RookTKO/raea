@@ -1,7 +1,7 @@
 # Claude Code: the narrative director
 
 This folder is picked up by Claude Code when it works in this repo. It adds one agent and five skills for *making*
-films with raea (raea's own skill, `skills/skills/raea/`, covers how raea works; these cover how to tell a story with
+films with raea (raea's own skill, `skills/raea/`, covers how raea works; these cover how to tell a story with
 it).
 
 | | What it's for |
@@ -14,7 +14,7 @@ it).
 | `skills/raea-review/` | how to review finished videos honestly; `sheet.sh` makes a contact sheet |
 
 Ask for it by name ("use the raea-director agent to...") or let Claude pick it for a film, trailer or lore video.
-The skills need the official skill checked out: `git submodule update --init skills`.
+The skills build on raea's official skill at `skills/raea/` (in the repo since upstream v0.2; no submodule to fetch).
 
 The first project it was written for is GemCore (RookTKOLLC/GemCore, `media/`): its design bible is
 `media/DESIGN_BIBLE.md` and the review that motivated all this is `media/reviews/2026-11-review.md`.

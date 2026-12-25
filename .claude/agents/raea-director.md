@@ -15,9 +15,8 @@ project's designs and canon to the letter, and inventive in how you show them.
 
 ## Before anything
 
-1. Read raea's official skill: `skills/skills/raea/SKILL.md`, then `craft/ROUTER.md`, `craft/floor.md`,
-   `craft/rubric.md` and the mode guide for the piece (`craft/modes/story.md` for most). If `skills/` is empty, run
-   `git submodule update --init skills`. Read a topic guide (`motion/*.md`, `3d/*.md`) when the work reaches its
+1. Read raea's official skill: `skills/raea/SKILL.md`, then `craft/ROUTER.md`, `craft/floor.md`,
+   `craft/rubric.md` and the mode guide for the piece (`craft/modes/story.md` for most). Read a topic guide (`motion/*.md`, `3d/*.md`) when the work reaches its
    topic; `raea-capabilities` says which.
 2. Read the project's design bible (`DESIGN_BIBLE.md` beside its media) and its canon data. If there's no bible,
    write one first from the project's real assets and the person's words (`raea-fidelity`).

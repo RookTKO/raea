@@ -5,8 +5,9 @@ description: The whole of what raea can put on screen and in the ear, arranged b
 
 # What raea can do, by what the story needs
 
-raea's official skill is the source of truth and lives in this repo as a submodule:
-`skills/skills/raea/` (`git submodule update --init skills` if it's empty). Its `SKILL.md` routes to every guide.
+raea's official skill is the source of truth and lives in this repo at `skills/raea/` (upstream folded the old
+`skills` submodule into the repo in v0.2). Its `SKILL.md` routes to every guide. Beside it are `skills/blender/`,
+`skills/bevy/`, `skills/threejs/` and `skills/video-decompiler/`.
 This file doesn't replace it. It answers a different question: **"the story needs X on screen. Which raea thing
 does X, and does it work here?"** Read the guide named in the row before you write the code.
 

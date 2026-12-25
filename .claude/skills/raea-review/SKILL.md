@@ -5,7 +5,7 @@ description: Reviewing finished raea videos honestly: contact sheets, stills at 
 
 # Reviewing a piece
 
-raea's `craft/rubric.md` (in `skills/skills/raea/`) defines how a piece is judged: measured facts, judged questions
+raea's `craft/rubric.md` (in `skills/raea/`) defines how a piece is judged: measured facts, judged questions
 and written issues. This is the procedure for doing it on several finished videos at once, honestly, and turning the
 result into the next version's plan.
 
